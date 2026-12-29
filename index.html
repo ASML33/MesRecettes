@@ -447,6 +447,15 @@ footer a{font-weight:700;text-underline-offset:4px}
 #reader button,#reader select{font-family:DMSans,system-ui}
 #reader .timeValue{font-family:DMSans,system-ui;font-weight:700}
 #reader .qty{font-size:1rem}
+#reader.immersive{grid-template-rows:3px minmax(0,1fr);padding-bottom:env(safe-area-inset-bottom)}
+#reader.immersive #controls,#reader.immersive #turn{display:none}
+#stage,#instructions{touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain}
+#stage{user-select:none;-webkit-user-select:none;overflow-x:hidden}
+#visual{position:relative}
+#photo{-webkit-user-drag:none}
+#reader #expand{position:absolute;top:10px;left:max(10px,env(safe-area-inset-left));width:44px;height:44px;min-height:44px;display:grid;place-items:center;padding:0;border:1px solid #ffffff70;border-radius:50%;color:white;background:#123d34d9;box-shadow:0 2px 6px #0002}
+#reader:not(.immersive) .shrink,#reader.immersive .enlarge{display:none}
+
 @media screen and (min-width:801px) and (max-width:1020px){
  main{width:93%}.cover{gap:3%;margin-block:28px}.switch{gap:21px}.switch .logo{font-size:1.5rem}.sections{gap:17px}
  .start{gap:13px}.start a,.start button{font-size:.93rem}#topGuide{padding:10px 15px}.meta{margin:15px 0}
@@ -494,7 +503,7 @@ footer a{font-weight:700;text-underline-offset:4px}
 @media print{
  html,body,body.reading{overflow:visible;background:white;color:#1c342b;print-color-adjust:exact;-webkit-print-color-adjust:exact;font-size:10pt;line-height:1.32}
  body main#accueil,body main#accueil[hidden]{display:block!important;max-width:none;width:100%;margin:0;padding:0}
- .switch,button,footer,#reader,dialog,#running,.fields,.tips,details,.cartActions,.meta,.start,.method>p:last-of-type,#settingTitle{display:none!important}
+ .switch,button,footer,#reader,dialog,#running,.fields,.tips,details,.cartActions,.meta,.start,.guideHelp,#timerHelp,#settingTitle{display:none!important}
  .cover{display:grid;grid-template-columns:1fr 54mm;gap:4mm;margin:0 0 3mm;padding:0}
  .cover .intro{padding:0}.cover header{font-size:8pt;letter-spacing:1pt}
  .cover h1{font-size:22pt;line-height:1.08;letter-spacing:-.7pt;margin:2.5mm 0}
@@ -592,14 +601,15 @@ footer a{font-weight:700;text-underline-offset:4px}
 <p><b>La veille</b> · Prévois 3 à 4 h de congélation pour le cœur de poire puis 8 à 12 h au frais pour le gâteau monté.</p>
 <p><b>Le jour J</b> · Prépare la gelée le matin. Laisse-la prendre au moins 3 h. Démoule le soir et ajoute les amandes réservées avec le décor juste avant le service.</p>
 <small>La gelée contient du champagne non cuit. Le dessert contient du lait, des œufs, du blé et des amandes. Vérifie les sulfites sur la bouteille. Illustrations générées par IA. Suis les mesures et températures écrites.</small>
-<p><b>En mode pas à pas</b> · Touche la durée pour la modifier, puis « Démarrer ». Dans « Minuteurs », teste la sonnerie et vérifie que l’écran reste allumé. Garde la page visible pour entendre l’alarme.</p><button class="primary" id="resume"></button><button id="restart" hidden>Recommencer à l’étape 1</button>
+<p class="guideHelp"><b>En mode pas à pas</b> · Glisse vers la gauche pour avancer ou vers la droite pour revenir. Double-clique ou touche deux fois la photo ou le texte pour passer en plein écran ou en sortir.</p>
+<p id="timerHelp"><b>Minuteurs</b> · Touche la durée pour la modifier, puis « Démarrer ». Dans « Minuteurs », teste la sonnerie et vérifie que l’écran reste allumé. Garde la page visible pour entendre l’alarme.</p><button class="primary" id="resume"></button><button id="restart" hidden>Recommencer à l’étape 1</button>
 <section id="steps"></section><footer><a href="#accueil">Retour aux réglages</a></footer>
 </section>
 </main>
 <section id="reader" aria-label="Recette pas à pas" hidden>
 <div id="controls"><button id="exit">Recette</button><select aria-label="Choisir une étape" id="picker"></select><button id="allClocks" aria-label="Minuteurs, alarme et écran"><svg width="18" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 2h4M12 2v3M18 7l2-2"/><circle cx="12" cy="14" r="8"/><path d="M12 9v5l3 2"/></svg><span id="clockLabel">Minuteurs</span><span id="clockCount" hidden></span></button></div>
 <div class="track"><div id="progress"></div></div>
-<div id="stage"><div id="visual"><img id="photo" alt=""><div id="timed" hidden></div><button id="soundProblem" hidden>Son inactif · Vérifier</button></div><div id="instructions" tabindex="0" aria-live="polite"></div></div>
+<div id="stage"><div id="visual"><img id="photo" alt="" draggable="false"><button type="button" id="expand" title="Plein écran" aria-label="Plein écran"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="enlarge" d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/><path class="shrink" d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button><div id="timed" hidden></div><button id="soundProblem" hidden>Son inactif · Vérifier</button></div><div id="instructions" tabindex="0" aria-live="polite"></div></div>
 <div id="turn"><button id="prev">Précédente</button><div id="middle"><span id="now"></span><button id="wakeInfo" aria-label="Veille de l’écran et son"></button></div><button class="primary" id="next"></button></div>
 </section>
 <dialog id="clockPanel" aria-labelledby="clockTitle">
@@ -856,7 +866,99 @@ function resume(){
  $('#guideLabel').textContent=index===0?'Pas à pas':'Pas à pas · '+(index+1)+'/'+recipe.length
  $('#restart').hidden=!index
 }
+// Le mode de lecture fonctionne aussi si le navigateur refuse le plein écran natif.
+const reader=$('#reader'),stage=$('#stage'),expand=$('#expand');
+let nativeReader=false;
+function immersive(){return reader.classList.contains('immersive')}
+function setReadingMode(on){
+ reader.classList.toggle('immersive',on)
+ const label=on?'Quitter le plein écran':'Plein écran'
+ expand.setAttribute('aria-label',label)
+ expand.title=label
+}
+function toggleReadingMode(){
+ const on=!immersive()
+ setReadingMode(on)
+ if(on){
+  if(document.fullscreenEnabled&&!document.fullscreenElement){
+   // La racine contient aussi les fenêtres des minuteurs et des alarmes.
+   document.documentElement.requestFullscreen().then(()=>{
+    nativeReader=true
+    if(!immersive())exitReaderFullscreen()
+   }).catch(()=>{})
+  }
+ }else exitReaderFullscreen()
+}
+function exitReaderFullscreen(){
+ if(nativeReader&&document.fullscreenElement===document.documentElement){
+  document.exitFullscreen().catch(()=>{})
+ }
+ nativeReader=false
+}
+document.addEventListener('fullscreenchange',()=>{
+ if(nativeReader&&!document.fullscreenElement){
+  nativeReader=false
+  setReadingMode(false)
+ }
+})
+expand.onclick=toggleReadingMode
+
+// Un geste horizontal change d’étape. Le navigateur conserve le défilement vertical et le zoom.
+let gesture=null,lastTap=null,ignoreDoubleUntil=0
+const interactive='button,input,select,textarea,a,[role="button"]'
+function cancelGesture(){gesture=null;lastTap=null}
+stage.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0||e.target.closest(interactive)){
+  cancelGesture()
+  return
+ }
+ gesture={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,moved:false}
+ stage.setPointerCapture(e.pointerId)
+})
+stage.addEventListener('pointermove',e=>{
+ if(!gesture||gesture.id!==e.pointerId)return
+ const dx=Math.abs(e.clientX-gesture.x),dy=Math.abs(e.clientY-gesture.y)
+ if(dy>14&&dy>dx){cancelGesture();return}
+ if(dx>12||dy>12)gesture.moved=true
+})
+stage.addEventListener('pointercancel',cancelGesture)
+window.addEventListener('blur',cancelGesture)
+stage.addEventListener('pointerup',e=>{
+ const g=gesture
+ if(!g||g.id!==e.pointerId)return
+ gesture=null
+ const dx=e.clientX-g.x,dy=e.clientY-g.y
+ const threshold=Math.max(40,Math.min(80,stage.clientWidth*.1))
+ if(g.moved||Math.hypot(dx,dy)>12){
+  lastTap=null
+  if(e.pointerType!=="mouse")ignoreDoubleUntil=e.timeStamp+350
+  if(Math.abs(dx)>=threshold&&Math.abs(dx)>Math.abs(dy)*1.4){
+   const direction=dx<0?1:-1
+   const dest=index+direction
+   if(dest<0||dest>=recipe.length)return
+   show(dest)
+   if(stage.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    stage.animate([{transform:'translateX('+direction*18+'px)',opacity:.78},{transform:'none',opacity:1}],{duration:160,easing:'ease-out'})
+   }
+  }
+  return
+ }
+ if(e.pointerType==='mouse')return
+ // Sur écran tactile, éviter une seconde bascule avec le dblclick émulé.
+ ignoreDoubleUntil=e.timeStamp+600
+ if(e.timeStamp-g.time>320){lastTap=null;return}
+ if(lastTap&&e.timeStamp-lastTap.time<360&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<32){
+  lastTap=null
+  toggleReadingMode()
+ }else lastTap={x:e.clientX,y:e.clientY,time:e.timeStamp}
+})
+stage.addEventListener('dblclick',e=>{
+ if(e.target.closest(interactive)||e.timeStamp<ignoreDoubleUntil)return
+ e.preventDefault()
+ toggleReadingMode()
+})
 function show(i){
+ cancelGesture()
  if(i<0||i>=recipe.length)return
  index=i
  const s=recipe[i]
@@ -877,6 +979,8 @@ function show(i){
  remember();resume()
 }
 function leave(done=false){
+ cancelGesture()
+ if(immersive())toggleReadingMode()
  const target='#step'+current
  $('#reader').hidden=true
  closeKitchen()
@@ -894,7 +998,10 @@ $('#next').onclick=()=>index===recipe.length-1?leave(true):show(index+1)
 $('#prev').onclick=()=>show(index-1)
 document.addEventListener('keydown',e=>{
  if($('#reader').hidden||e.target.tagName==='SELECT'||document.querySelector('dialog[open]'))return
- if(e.key==='Escape')leave()
+ if(e.key==='Escape'){
+  if(immersive())toggleReadingMode()
+  else leave()
+ }
  if(e.key==='ArrowRight')show(index+1)
  if(e.key==='ArrowLeft')show(index-1)
 })
