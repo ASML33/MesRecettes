@@ -683,6 +683,19 @@ footer a{font-weight:700;text-underline-offset:4px}
 @media screen and (max-width:400px){.profileModes span{font-size:.82rem}}
 @media screen and (max-width:380px){.switch .logo .wordmark{font-size:1.05em}}
 @media screen and (min-width:681px) and (max-width:735px){.switch .logo .wordmark{font-size:1.03em}}
+/* Le mode texte reste lisible indépendamment de l’état de synchronisation. */
+.switch #accountButton.named,.switch #accountButton.named:hover,.switch #accountButton.named:focus-visible{
+ background:#fff;border:2px solid #aa3025;color:#103e34;filter:none;box-shadow:none
+}
+.switch #accountButton.named .accountName{color:inherit;font-weight:700}
+.switch #accountButton.named[data-mode="wait"]::after{right:1px;top:-3px;background:#d9910c;border-color:#fff}
+#accountPanel .legalLinks,footer.siteFooter .legalLinks{display:flex;flex-wrap:wrap;gap:7px 20px;align-items:center}
+#accountPanel .legalLinks{margin:12px 0 0;font-size:.88rem}
+#accountPanel .legalLinks a,footer.siteFooter a{font-weight:650;text-decoration:underline;text-underline-offset:3px;color:var(--green)}
+footer.siteFooter{margin-top:22px;padding:24px 0 0;text-align:left;line-height:1.55;font-size:.95rem;color:#39534a}
+footer.siteFooter p{margin:0 0 14px;max-width:760px;font-size:.97rem}
+footer.siteFooter .legalLinks a:last-child{margin-left:auto}
+@media(max-width:680px){footer.siteFooter .legalLinks{flex-direction:column;align-items:flex-start;gap:12px}footer.siteFooter .legalLinks a:last-child{margin-left:0}}
 
 </style></head>
 <body><main id="accueil">
@@ -751,7 +764,7 @@ footer a{font-weight:700;text-underline-offset:4px}
 <small>La gelée contient du champagne non cuit. Le dessert contient du lait, des œufs, du blé et des amandes. Vérifie les sulfites sur la bouteille. Illustrations générées par IA. Suis les mesures et températures écrites.</small>
 <p class="guideHelp"><b>En mode pas à pas</b> · Glisse vers la gauche pour avancer ou vers la droite pour revenir. Double-clique ou touche deux fois la photo ou le texte pour passer en plein écran ou en sortir.</p>
 <p id="timerHelp"><b>Minuteurs</b> · Touche la durée pour la modifier, puis « Démarrer ». Dans « Minuteurs », teste la sonnerie et vérifie que l’écran reste allumé. Garde la page visible pour entendre l’alarme.</p><button class="primary" id="resume"></button><button id="restart" hidden>Recommencer à l’étape 1</button>
-<section id="steps"></section><footer><a href="#accueil">Retour aux réglages</a></footer>
+<section id="steps"></section><footer class="siteFooter"><p><b>MesRecettes</b> te permet d’adapter les quantités, de préparer tes courses et de suivre la recette pas à pas. La connexion à Google Drive est facultative.</p><div class="legalLinks"><a target="_blank" rel="noopener noreferrer" href="https://mesrecettes.rondolat.com/confidentialite.html">Politique de confidentialité</a><a target="_blank" rel="noopener noreferrer" href="https://mesrecettes.rondolat.com/conditions.html">Conditions d’utilisation</a><a href="#accueil">Retour aux réglages ↑</a></div></footer>
 </section>
 </main>
 <section id="reader" aria-label="Recette pas à pas" hidden>
@@ -801,11 +814,12 @@ footer a{font-weight:700;text-underline-offset:4px}
   <button id="syncDrive" type="button" class="primary" hidden>Synchroniser maintenant</button>
   <button id="quitDrive" type="button" hidden>Se déconnecter</button>
  </div>
- <small>Connexion facultative. Sans compte, toutes les fonctions de la recette restent utilisables sur cet appareil.</small>
+ <small>Connexion facultative. Avec ton accord, MesRecettes utilise ton identité Google pour afficher ton compte et enregistre ton profil et tes données de recette dans ton dossier Drive privé. La recette reste accessible sans compte.</small>
+ <div class="legalLinks"><a target="_blank" rel="noopener noreferrer" href="https://mesrecettes.rondolat.com/confidentialite.html">Politique de confidentialité</a><a target="_blank" rel="noopener noreferrer" href="https://mesrecettes.rondolat.com/conditions.html">Conditions d’utilisation</a></div>
  <details><summary>Confidentialité et fonctionnement</summary>
- <p>Tes données sont stockées dans le dossier choisi, avec un fichier JSON par navigateur. Garde ce dossier privé et évite de modifier les fichiers à la main. Le site accède uniquement aux éléments qu’il crée ou que tu sélectionnes. Ton compte sert à identifier cet espace. Aucune note n’est envoyée à GitHub.</p>
+ <p>Tes données sont stockées dans le dossier choisi, avec un fichier de recette par navigateur et un profil commun. Ton choix d’affichage et ton surnom sont enregistrés dans Drive. Ta photo reste chez Google. Garde ce dossier privé et évite de modifier les fichiers à la main. Le site accède uniquement aux éléments qu’il crée ou que tu sélectionnes. Ton compte sert à identifier cet espace. Aucune note n’est envoyée à GitHub.</p>
  <p>Les données déjà présentes ici rejoignent ton compte à la première synchronisation. Sur un appareil partagé, utilise ton propre profil de navigateur. Déconnecter ce navigateur arrête les échanges et conserve les données locales.</p>
- <p>Les changements hors ligne sont repris à la prochaine connexion au même compte. Si deux notes concurrentes diffèrent, les deux textes sont conservés dans la note. Pour les cases et la progression, la dernière modification prévaut.</p>
+ <p>Les modifications de la recette hors ligne sont reprises à la prochaine connexion au même compte. Pour le profil, attends la confirmation de Drive avant de quitter la page. Si deux notes concurrentes diffèrent, les deux textes sont conservés dans la note. Pour les cases et la progression, la dernière modification prévaut.</p>
  <p>L’autorisation est temporaire. Après expiration ou fermeture de la page, reconnecte-toi pour reprendre les échanges. Tu peux aussi <a href="https://myaccount.google.com/connections" rel="noopener noreferrer" target="_blank">retirer l’accès dans Google</a>.</p></details>
 </dialog>
 <dialog id="notebook" aria-labelledby="bookTitle">
@@ -1830,37 +1844,56 @@ function readLocal(){
 function localSave(doc){
  localStorage.setItem(storeKey,JSON.stringify(doc))
 }
-// Ce réglage d'affichage est propre au compte et au navigateur.
+// Profil du compte, commun à toutes les recettes. L’ancien réglage local
+// est uniquement lu pour la migration. Les nouveaux choix restent en
+// mémoire le temps d’être enregistrés dans le dossier privé de Drive.
 const profileSettings=$('#profileSettings'),nickInput=$('#profileNick')
 const profileKey=owner=>'mesrecettes:badge:v1:'+owner
+const profileTag='profile-v1'
+function preference(value){
+ if(!value||!['photo','nick','account'].includes(value.mode)||typeof value.nick!=='string'||value.nick.length>16)return null
+ return {mode:value.mode,nick:value.nick.trim()}
+}
+function profileInfo(){
+ const s=session
+ if(!s?.owner)return
+ const help=[]
+ if(!s.photoReady&&s.photoFinished)help.push('Photo indisponible sur cet appareil.')
+ if(s.pref.mode==='nick'&&!s.pref.nick)help.push('Saisis ton surnom pour remplacer « MonCompte ».')
+ if(s.confirmed&&!s.pending)help.push('Choix enregistré dans Google Drive.')
+ else if(!s.folder)help.push('Crée ton dossier puis lance la synchronisation pour enregistrer ton choix dans Drive.')
+ else if(!running)help.push('Lance la synchronisation pour enregistrer ton choix dans Drive.')
+ else if(!navigator.onLine)help.push('Choix en attente de connexion. Garde cette page ouverte.')
+ else if(s.failed)help.push('Enregistrement dans Drive à vérifier. Garde cette page ouverte et réessaie.')
+ else help.push('Synchronisation du profil avec Drive…')
+ $('#profileHelp').textContent=help.join(' ')
+}
 function setBadge(){
  const s=session
  if(!s?.owner)return
- const mode=profileSettings.querySelector('input:checked').value
- const nick=nickInput.value.trim()
+ const {mode,nick}=s.pref
  const withPhoto=mode==='photo'&&s.photoReady
  const label=mode==='nick'&&nick?nick:'MonCompte'
- badge.classList.toggle('profile',withPhoto)
+ badge.classList.toggle('profile',!!withPhoto)
  badge.classList.toggle('named',!withPhoto)
  badge.querySelector('.accountName').textContent=label
  if(s.photo)s.photo.hidden=!withPhoto
  badge.setAttribute('aria-label',(withPhoto?'MonCompte':label)+' · '+status.textContent)
  $('#nickField').hidden=mode!=='nick'
- const help=[]
- if(!s.photoReady)help.push('Photo indisponible.')
- if(mode==='nick'&&!nick)help.push('Saisis ton surnom pour remplacer « MonCompte ».')
- help.push(s.profileError?'Choix temporaire. Stockage local indisponible.':'Choix mémorisé dans ce navigateur pour ce compte.')
- $('#profileHelp').textContent=help.join(' ')
+ $(mode==='nick'?'#useNick':withPhoto?'#usePhoto':'#useAccount').checked=true
+ profileInfo()
 }
 function saveBadge(){
- if(!session?.owner)return
+ const s=session
+ if(!s?.owner)return
  const mode=profileSettings.querySelector('input:checked').value
- session.profileChanged=true
- try{
-  localStorage.setItem(profileKey(session.owner),JSON.stringify({mode,nick:nickInput.value.trim()}))
-  session.profileError=false
- }catch{session.profileError=true}
+ s.pref={mode,nick:nickInput.value.trim()}
+ s.pending=true
  setBadge()
+ if(running){
+  display(navigator.onLine?'Profil en attente d’enregistrement…':'Hors connexion. Garde cette page ouverte pour enregistrer le profil.','wait')
+  plan(850)
+ }
 }
 profileSettings.addEventListener('change',e=>{
  if(e.target.name!=='badgeMode')return
@@ -1868,44 +1901,97 @@ profileSettings.addEventListener('change',e=>{
  if(e.target.value==='nick')nickInput.focus()
 })
 nickInput.addEventListener('input',saveBadge)
+panel.addEventListener('close',()=>{if(session?.pending)plan(50)})
 function avatar(user){
  badge.querySelectorAll('img,.accountName').forEach(child=>child.remove())
  badge.classList.remove('profile','named')
  profileSettings.hidden=true
  nickInput.value=''
+ $('#profileHelp').textContent=''
  if(!user)return
  const s=session
- let pref
- try{pref=JSON.parse(localStorage.getItem(profileKey(s.owner)))}catch{s.profileError=true}
- if(typeof pref?.nick==='string')nickInput.value=pref.nick.slice(0,16)
+ try{s.legacy=localStorage.getItem(profileKey(s.owner));s.pref=preference(JSON.parse(s.legacy))}catch{}
+ s.pref||={mode:user.photoLink?'photo':'account',nick:''}
+ nickInput.value=s.pref.nick
  const label=document.createElement('b')
  label.className='accountName'
  badge.append(label)
  $('#usePhoto').disabled=true
- $(pref?.mode==='nick'?'#useNick':'#useAccount').checked=true
  profileSettings.hidden=false
+ s.photoFinished=!user.photoLink
  setBadge()
  if(!user.photoLink)return
  try{
   const url=new URL(user.photoLink)
-  if(url.protocol!=='https:'||!/(^|\.)(googleusercontent\.com|ggpht\.com|google\.com)$/.test(url.hostname))return
+  if(url.protocol!=='https:'||!/(^|\.)(googleusercontent\.com|ggpht\.com|google\.com)$/.test(url.hostname))throw Error()
   const image=s.photo=new Image(40,40)
   image.referrerPolicy='no-referrer'
   image.alt=''
   image.hidden=true
   image.onload=()=>{
    if(session!==s)return
-   s.photoReady=true
+   s.photoReady=s.photoFinished=true
    $('#usePhoto').disabled=false
-   if(!s.profileChanged&&(!pref||pref.mode==='photo'))$('#usePhoto').checked=true
    setBadge()
   }
-  image.onerror=()=>image.remove()
+  image.onerror=()=>{image.remove();if(session===s){s.photoFinished=true;profileInfo()}}
   badge.append(image)
   image.src=url.href
- }catch{}
+ }catch{s.photoFinished=true;profileInfo()}
+}
+function applyDriveProfile(s,pref){
+ if(!s.pending&&pref){
+  s.pref=pref
+  if(nickInput.value.trim()!==pref.nick)nickInput.value=pref.nick
+  s.confirmed=true
+  setBadge()
+ }
+}
+function profileFile(files,s){
+ const matches=files.filter(f=>f.appProperties?.mesrecettes===profileTag)
+ if(matches.length>1)throw tip('Plusieurs profils MesRecettes détectés. Vérifie ton dossier Drive avant de reprendre.')
+ const file=matches[0]
+ if(!file)return
+ mustPrivate(file)
+ if(file.mimeType!=='application/json'||!file.parents?.includes(s.folder))throw badData()
+ return file
+}
+async function loadProfile(s,file){
+ if(!file)return null
+ if(s.cloud?.id===file.id&&file.version&&s.cloud.version===file.version)return s.cloud.pref
+ const data=await request(s,root+'files/'+file.id+'?alt=media')
+ const pref=preference(data)
+ if(!pref||data.format!==profileTag)throw badData()
+ s.cloud={id:file.id,version:file.version,pref}
+ return pref
+}
+async function syncProfile(s,files){
+ const file=profileFile(files,s)
+ const remote=await loadProfile(s,file)
+ same(s)
+ if(!file&&s.confirmed&&!s.pending)throw tip('Le fichier de profil a été déplacé ou supprimé. Vérifie ton dossier Drive.')
+ if(remote&&!s.pending)applyDriveProfile(s,remote)
+ const chosen=s.pref
+ if(!remote||remote.mode!==chosen.mode||remote.nick!==chosen.nick){
+  const payload=JSON.stringify({format:profileTag,...chosen})
+  const saved=await writeJSON(s,file,payload,'Profil MesRecettes.json',{mesrecettes:profileTag})
+  same(s)
+  s.cloud={id:saved.id,version:saved.version,pref:chosen}
+ }
+ // Un autre caractère a pu être saisi pendant la requête.
+ if(chosen!==s.pref){again=true;return}
+ s.pending=false
+ s.confirmed=true
+ if(s.legacy){
+  try{
+   if(localStorage.getItem(profileKey(s.owner))===s.legacy)localStorage.removeItem(profileKey(s.owner))
+   s.legacy=null
+  }catch{}
+ }
+ profileInfo()
 }
 function display(msg,mode='idle'){
+ if(session){session.failed=mode==='error';profileInfo()}
  status.textContent=msg
  status.toggleAttribute('data-error',mode==='error')
  const label=session?.who?'MonCompte':'Connexion'
@@ -2022,7 +2108,10 @@ badge.onclick=()=>{
  else if(session&&running&&!busy)plan(500)
 }
 $('#retryDrive').onclick=prepare
-$('#quitDrive').onclick=()=>logout('Déconnecté. La copie locale et les données de Drive sont conservées.')
+$('#quitDrive').onclick=()=>{
+ if(session?.pending&&!confirm('Le choix d’affichage n’est pas encore enregistré dans Drive. Quitter sans l’enregistrer ?'))return
+ logout('Déconnecté. La copie locale de la recette et les données de Drive sont conservées.')
+}
 function presentFolder(s,folder){
  same(s)
  mustPrivate(folder)
@@ -2059,7 +2148,15 @@ async function authorize(response){
   if(prior&&!homes.some(f=>f.id===prior.home))throw tip('Ton dossier d’origine est introuvable. Vérifie la corbeille de Drive avant de te reconnecter.')
   if(!prior&&homes.length>1)throw tip('Plusieurs dossiers MesRecettes détectés. Conserve un seul dossier actif avant de reconnecter cet appareil.')
   const folder=prior?homes.find(f=>f.id===prior.home):homes[0]
-  if(folder)presentFolder(s,folder)
+  if(folder){
+   presentFolder(s,folder)
+   if(!prior){
+    const files=await list(s,"'"+s.folder+"' in parents and appProperties has { key='mesrecettes' and value='"+profileTag+"' }")
+    const pref=await loadProfile(s,profileFile(files,s))
+    same(s)
+    applyDriveProfile(s,pref)
+   }
+  }
   s.ready=true;busy=false
   $('#pickParent').hidden=!config.pickerKey
   $('#destination').textContent='Dans Mon Drive'
@@ -2241,8 +2338,7 @@ new MutationObserver(()=>{
   try{restoreGuide(readLocal()?.fields.guide?.[0].value)}catch{}
  }
 }).observe(reader,{attributes:true,attributeFilter:['hidden']})
-async function publish(s,doc,file){
- const content=JSON.stringify({format,device:doc.device,fields:doc.fields})
+async function writeJSON(s,file,content,name,appProperties){
  const fields='&fields='+encodeURIComponent(meta)
  const headers={}
  let url,body
@@ -2252,12 +2348,17 @@ async function publish(s,doc,file){
   body=content
  }else{
   const boundary='mr_'+newID()
-  const info={name:'Entremets poire • '+doc.device.slice(0,8)+'.json',mimeType:'application/json',parents:[s.folder],appProperties:{mesrecettes:project,device:doc.device}}
+  const info={name,mimeType:'application/json',parents:[s.folder],appProperties}
   url=upload+'?uploadType=multipart'+fields
   headers['Content-Type']='multipart/related; boundary='+boundary
   body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(info)+'\r\n--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+content+'\r\n--'+boundary+'--'
  }
  const saved=mustPrivate(await request(s,url,{method:file?'PATCH':'POST',headers,body}))
+ return saved
+}
+async function publish(s,doc,file){
+ const content=JSON.stringify({format,device:doc.device,fields:doc.fields})
+ const saved=await writeJSON(s,file,content,'Entremets poire • '+doc.device.slice(0,8)+'.json',{mesrecettes:project,device:doc.device})
  recent.set(saved.id,{version:saved.version,doc:JSON.parse(content)})
 }
 function plan(ms){
@@ -2270,7 +2371,8 @@ async function reconcile(s){
  if(book.open){again=true;return}
  const folder=mustPrivate(await metadata(s,s.folder))
  presentFolder(s,folder)
- const files=await list(s,"'"+s.folder+"' in parents and appProperties has { key='mesrecettes' and value='"+project+"' }")
+ const all=await list(s,"'"+s.folder+"' in parents and (appProperties has { key='mesrecettes' and value='"+project+"' } or appProperties has { key='mesrecettes' and value='"+profileTag+"' })")
+ const files=all.filter(f=>f.appProperties?.mesrecettes===project)
  const docs=[]
  for(const file of files){
   mustPrivate(file)
@@ -2290,16 +2392,21 @@ async function reconcile(s){
  if(local.owner!==s.owner||local.home!==s.folder)throw tip('Compte ou dossier différent. Aucun transfert effectué.')
  const ours=files.filter(f=>f.appProperties.device===local.device)
  if(ours.length>1)throw tip('Plusieurs fichiers pour ce navigateur. Vérifie ton dossier Drive.')
- const merged=combine(local,docs)
+ await syncProfile(s,all)
+ same(s)
+ if(book.open){again=true;return}
+ const updated=parse(readLocal())
+ if(updated.owner!==local.owner||updated.home!==local.home||updated.device!==local.device)throw tip('La configuration a changé. Reconnecte ce compte.')
+ const merged=combine(updated,docs)
  if(!merged.fields.guide)edit(merged,'guide',settings())
- if(JSON.stringify(merged.fields)!==JSON.stringify(local.fields)){
+ if(JSON.stringify(merged.fields)!==JSON.stringify(updated.fields)){
   restore(merged)
   localSave(merged)
  }
  const before=ours.length?recent.get(ours[0].id).doc.fields:null
  if(JSON.stringify(before)!==JSON.stringify(merged.fields))await publish(s,merged,ours[0])
  same(s)
- if(JSON.stringify(readLocal()?.fields)!==JSON.stringify(merged.fields))again=true
+ if(s.pending||JSON.stringify(readLocal()?.fields)!==JSON.stringify(merged.fields))again=true
 }
 async function sync(){
  if(!running||!session)return
@@ -2334,7 +2441,7 @@ function start(){
 $('#startDrive').onclick=start
 $('#syncDrive').onclick=sync
 book.addEventListener('close',()=>plan(150))
-window.addEventListener('online',()=>{if(running)plan(300);else if(panel.open&&!session)prepare()})
+window.addEventListener('online',()=>{if(running){profileInfo();plan(300)}else if(panel.open&&!session)prepare()})
 window.addEventListener('offline',()=>{if(running){clearTimeout(timer);display('Hors connexion. Modifications conservées ici.','wait')}})
 window.addEventListener('pagehide',()=>{if(session)logout('Reconnecte-toi pour reprendre la synchronisation.',true)})
 document.addEventListener('visibilitychange',()=>{
