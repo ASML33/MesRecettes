@@ -1,6 +1,6 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#144b47"><meta name="description" content="Entremets champagne, poire et vanille. Recette illustrée, pesées adaptées aux cercles, liste de courses et minuteurs pas à pas."><meta name="referrer" content="no-referrer"><link rel="icon" href="./favicon.ico?v=piment" sizes="16x16 32x32 48x48 64x64">
 <link rel="icon" type="image/png" sizes="192x192" href="./mesrecettes-192.png?v=piment">
-<link rel="apple-touch-icon" sizes="192x192" href="./mesrecettes-192.png?v=piment"><title>Entremets champagne, poire et vanille · Mes Recettes</title><style>
+<link rel="apple-touch-icon" sizes="192x192" href="./mesrecettes-192.png?v=piment"><title>Entremets champagne, poire et vanille · MesRecettes</title><style>
 *{box-sizing:border-box}body{background:#f9f7f1;color:#203b3a;font:16px/1.45 system-ui,sans-serif;margin:0}main{max-width:740px;padding:24px 18px 70px;margin:auto}h1,h2,h3{font-family:Georgia,serif;line-height:1.13;color:#143f3c}h1{font-size:clamp(29px,6vw,42px);margin:10px 0 16px}h2{font-size:26px;margin:27px 0 12px}h3{font-size:20px;margin-bottom:8px}b,strong{color:#145550}small{font-size:13px;color:#516663;display:block}header{font-weight:bold;font-size:12px;color:#885521;letter-spacing:2px}.opts,.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stats{grid-template-columns:repeat(3,1fr);background:#144b47;padding:14px 6px;color:white;text-align:center;border-radius:12px;font-size:14px}.stats strong{display:block;color:white;font:26px Georgia,serif}select,button{font-size:16px;border:1px solid #c9c7bc;background:white;color:#174e49;border-radius:8px;padding:10px;width:100%;margin:5px 0 14px}button{width:auto;margin:8px 0;cursor:pointer}.opts label{font-size:14px;font-weight:600}.item{display:grid;grid-template-columns:22px 1fr auto;gap:11px;padding:10px 0;border-bottom:1px solid #d6ddd9;align-items:center}.item a{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8baca0}.item input{accent-color:#175945;width:19px;height:19px;margin:0}.item:has(:checked) :is(a,b){text-decoration:line-through;color:#62807d}.item span:last-child{text-align:right;font-size:15px}.note{border-left:3px solid #b37937;padding:10px 15px;background:#f4ebd9}.line{padding:10px 0;border-bottom:1px solid #d6ddd9}.line span{display:inline-block;margin:2px 6px 3px 0}#context{line-height:1.5}a{color:#155850}details{margin-top:15px}summary{cursor:pointer} @media print{body{background:white;font-size:10pt}main{padding:0}button,.opts,details{display:none}.stats,.stats strong{background:white;color:#164945}.item,.line{break-inside:avoid;padding:4px}h2,h3{break-after:avoid}}
 .schema img,textarea{width:100%;display:block;margin:10px auto}textarea{font:15px/1.45 system-ui;border:1px solid #879990;padding:10px;box-sizing:border-box;border-radius:6px;color:#143f3c}summary,#status{font-weight:600;color:#145550}.schema{padding:5px 0}.links a{margin:4px 8px 4px 0;display:inline-block}select{max-width:100%}.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.opts label{font-size:14px}.item span:last-child{max-width:105px} @media print{.schema,.links{display:none}}select{appearance:none;padding-right:28px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23145550' stroke-width='1.7' fill='none'/%3E%3C/svg%3E") right 10px center no-repeat}#shopping{font-size:16px}#copy{min-height:48px;cursor:pointer}#status{font-size:16px}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #af752c;outline-offset:3px}.item strong{text-align:right;font-size:15px;max-width:95px}.item:has(:checked) strong{color:#607772}.item span{min-width:0}.item small{font-size:14px} @media print{.item{break-inside:avoid}}[hidden]{display:none!important}
 :root{--green:#144b47;--paper:#f9f7f1;--gold:#865320;--line:#d5d9d2}
@@ -630,9 +630,9 @@ footer a{font-weight:700;text-underline-offset:4px}
 #destination{font-size:.92rem}
 .switch .accountButton.profile{height:44px;width:44px;padding:2px;box-shadow:0 0 0 1px #adbbad55;position:relative}
 .switch .accountButton.profile>svg,.switch .accountButton.profile>span{display:none}
-.switch .accountButton.profile .fullName,.switch .accountButton.named>span,.switch .accountButton.named>svg{display:none}
+.switch .accountButton.profile .accountName,.switch .accountButton.named>span,.switch .accountButton.named>svg{display:none}
 .switch .accountButton.named{white-space:normal;overflow-wrap:anywhere;line-height:1.2;max-width:208px;min-width:0;padding:7px 14px}
-.switch .accountButton.named .fullName{font:inherit}
+.switch .accountButton.named .accountName{font:inherit}
 @media screen and (min-width:681px) and (max-width:1179px){
  .switch:has(.named){gap:10px}
  .switch:has(.named) .sections{gap:13px}
@@ -655,11 +655,39 @@ footer a{font-weight:700;text-underline-offset:4px}
 }
 .accountButton img{position:absolute;inset:2px;width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--paper)}
 .switch .accountButton.profile[data-mode="ok"]:after{content:'';position:absolute;bottom:0;right:-1px;width:10px;height:10px;border-radius:100%;background:#28734e;border:2px solid var(--paper)}
+.switch .logo .wordmark{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:1.13em;letter-spacing:-.043em;white-space:nowrap;line-height:1.25;filter:drop-shadow(0 1px 0 #53361033)}
+.wordmark b{display:inline-block;font-weight:inherit;padding-inline:1px;margin-inline:-1px}
+.mrGold{color:#89520d}
+.mrSilver{color:#595652}
+@supports ((background-clip:text) or (-webkit-background-clip:text)){
+ .wordmark .mrGold{background-image:linear-gradient(180deg,#88500d 4%,#e0b24d 24%,#ffea9d 36%,#d89f30 54%,#a96511 76%,#814407 91%);-webkit-text-stroke:.62px #69400a}
+ .wordmark .mrSilver{background-image:linear-gradient(180deg,#696660 7%,#c2beb6 28%,#e2dfd8 38%,#aaa8a1 54%,#787570 76%,#534e48 93%);-webkit-text-stroke:.62px #44413b}
+ .wordmark b{-webkit-background-clip:text;background-clip:text;color:transparent}
+}
+@media (forced-colors:active){.wordmark b{color:LinkText!important;background:none!important;-webkit-text-stroke:0!important}}
+#profileSettings{padding:0 0 15px;border:0;margin:15px 0 8px;min-width:0}
+#profileSettings legend,#nickField label{display:block;font-weight:700;color:var(--green);padding:0;margin:0 0 8px}
+.profileModes{display:flex;gap:4px;padding:4px;background:#ecece4;border-radius:26px}
+.profileModes label{flex:1;position:relative;cursor:pointer;margin:0}
+.profileModes label:last-child{flex:1.28}
+.profileModes input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.profileModes span{display:flex;justify-content:center;align-items:center;font-size:.93rem;min-height:40px;border-radius:24px;color:var(--green);font-weight:700}
+.profileModes input:checked+span{background:var(--green);color:white;box-shadow:0 1px 4px #163e3420}
+.profileModes input:focus-visible+span{outline:3px solid #bc8839;outline-offset:1px}
+.profileModes input:disabled,.profileModes input:disabled+span{cursor:not-allowed}
+.profileModes input:disabled+span{color:#73766e;text-decoration:line-through}
+#nickField{margin:12px 0 0}
+#profileNick{background:white;border:1px solid #aebfb4;border-radius:10px;padding:10px 12px;font:inherit;width:100%;color:var(--green)}
+#profileHelp{margin-top:8px;display:block}
+#accountPanel:has(#profileSettings:not([hidden])) :is(.accountIntro,.benefits){display:none}
+@media screen and (max-width:400px){.profileModes span{font-size:.82rem}}
+@media screen and (max-width:380px){.switch .logo .wordmark{font-size:1.05em}}
+@media screen and (min-width:681px) and (max-width:735px){.switch .logo .wordmark{font-size:1.03em}}
 
 </style></head>
 <body><main id="accueil">
 <nav class="switch" aria-label="Sommaire">
-<a class="logo" href="#accueil"><img src="./mesrecettes-192.png?v=piment" width="44" height="44" alt="" style="object-fit:contain;flex:none"><span>Mes Recettes</span></a>
+<a class="logo" href="#accueil"><img src="./mesrecettes-192.png?v=piment" width="44" height="44" alt="" style="object-fit:contain;flex:none"><span class="wordmark"><b class="mrGold">Mes</b><b class="mrSilver">Recettes</b></span></a>
 <div class="sections"><a href="#liste">Courses</a><a href="#materiel">Ustensiles</a><a href="#pesees">Pesées</a><a href="#recipe">Préparation</a></div>
 <button type="button" class="print" aria-label="Imprimer la recette" onclick="window.print()"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 11.6h.4"/></svg><span>Imprimer</span></button>
 <button type="button" class="accountButton" id="accountButton" aria-haspopup="dialog" aria-controls="accountPanel" aria-label="Connexion et synchronisation Google Drive">
@@ -734,6 +762,19 @@ footer a{font-weight:700;text-underline-offset:4px}
 </section>
 <dialog id="accountPanel" aria-labelledby="accountTitle">
  <div class="dlgHead"><h2 id="accountTitle">Mes appareils</h2><button type="button" data-close>Fermer</button></div>
+ <fieldset id="profileSettings" hidden>
+  <legend>Affichage du compte</legend>
+  <div class="profileModes">
+   <label><input id="usePhoto" name="badgeMode" type="radio" value="photo"><span>Photo</span></label>
+   <label><input id="useNick" name="badgeMode" type="radio" value="nick"><span>Surnom</span></label>
+   <label><input id="useAccount" name="badgeMode" type="radio" value="account"><span>MonCompte</span></label>
+  </div>
+  <div id="nickField" hidden>
+   <label for="profileNick">Ton surnom</label>
+   <input id="profileNick" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="16 caractères maximum" aria-describedby="profileHelp">
+  </div>
+  <small id="profileHelp" role="status"></small>
+ </fieldset>
  <p class="accountIntro">Retrouve ta recette sur ton téléphone, ta tablette et ton ordinateur en choisissant le même compte Google.</p>
  <ul class="benefits">
   <li><b>Notes personnelles</b>Retrouve tes remarques sur la recette et sur chaque étape, y compris les modifications et suppressions.</li>
@@ -1789,29 +1830,77 @@ function readLocal(){
 function localSave(doc){
  localStorage.setItem(storeKey,JSON.stringify(doc))
 }
+// Ce réglage d'affichage est propre au compte et au navigateur.
+const profileSettings=$('#profileSettings'),nickInput=$('#profileNick')
+const profileKey=owner=>'mesrecettes:badge:v1:'+owner
+function setBadge(){
+ const s=session
+ if(!s?.owner)return
+ const mode=profileSettings.querySelector('input:checked').value
+ const nick=nickInput.value.trim()
+ const withPhoto=mode==='photo'&&s.photoReady
+ const label=mode==='nick'&&nick?nick:'MonCompte'
+ badge.classList.toggle('profile',withPhoto)
+ badge.classList.toggle('named',!withPhoto)
+ badge.querySelector('.accountName').textContent=label
+ if(s.photo)s.photo.hidden=!withPhoto
+ badge.setAttribute('aria-label',(withPhoto?'MonCompte':label)+' · '+status.textContent)
+ $('#nickField').hidden=mode!=='nick'
+ const help=[]
+ if(!s.photoReady)help.push('Photo indisponible.')
+ if(mode==='nick'&&!nick)help.push('Saisis ton surnom pour remplacer « MonCompte ».')
+ help.push(s.profileError?'Choix temporaire. Stockage local indisponible.':'Choix mémorisé dans ce navigateur pour ce compte.')
+ $('#profileHelp').textContent=help.join(' ')
+}
+function saveBadge(){
+ if(!session?.owner)return
+ const mode=profileSettings.querySelector('input:checked').value
+ session.profileChanged=true
+ try{
+  localStorage.setItem(profileKey(session.owner),JSON.stringify({mode,nick:nickInput.value.trim()}))
+  session.profileError=false
+ }catch{session.profileError=true}
+ setBadge()
+}
+profileSettings.addEventListener('change',e=>{
+ if(e.target.name!=='badgeMode')return
+ saveBadge()
+ if(e.target.value==='nick')nickInput.focus()
+})
+nickInput.addEventListener('input',saveBadge)
 function avatar(user){
- badge.querySelectorAll('img,.fullName').forEach(child=>child.remove())
+ badge.querySelectorAll('img,.accountName').forEach(child=>child.remove())
  badge.classList.remove('profile','named')
+ profileSettings.hidden=true
+ nickInput.value=''
  if(!user)return
- badge.classList.add('named')
+ const s=session
+ let pref
+ try{pref=JSON.parse(localStorage.getItem(profileKey(s.owner)))}catch{s.profileError=true}
+ if(typeof pref?.nick==='string')nickInput.value=pref.nick.slice(0,16)
  const label=document.createElement('b')
- label.className='fullName'
- label.textContent=user.displayName?.trim()||'Mon compte'
+ label.className='accountName'
  badge.append(label)
+ $('#usePhoto').disabled=true
+ $(pref?.mode==='nick'?'#useNick':'#useAccount').checked=true
+ profileSettings.hidden=false
+ setBadge()
  if(!user.photoLink)return
  try{
   const url=new URL(user.photoLink)
   if(url.protocol!=='https:'||!/(^|\.)(googleusercontent\.com|ggpht\.com|google\.com)$/.test(url.hostname))return
-  const image=new Image(40,40)
+  const image=s.photo=new Image(40,40)
   image.referrerPolicy='no-referrer'
   image.alt=''
   image.hidden=true
   image.onload=()=>{
-   if(!badge.contains(image))return
-   badge.classList.replace('named','profile')
-   image.hidden=false
+   if(session!==s)return
+   s.photoReady=true
+   $('#usePhoto').disabled=false
+   if(!s.profileChanged&&(!pref||pref.mode==='photo'))$('#usePhoto').checked=true
+   setBadge()
   }
-  image.onerror=()=>{if(badge.contains(image))badge.classList.replace('profile','named');image.remove()}
+  image.onerror=()=>image.remove()
   badge.append(image)
   image.src=url.href
  }catch{}
@@ -1819,11 +1908,11 @@ function avatar(user){
 function display(msg,mode='idle'){
  status.textContent=msg
  status.toggleAttribute('data-error',mode==='error')
- const label=session?.who?'Mon compte':'Connexion'
+ const label=session?.who?'MonCompte':'Connexion'
  badge.querySelector('span').textContent=label
  badge.dataset.mode=session?(mode==='ok'?'ok':'wait'):(mode==='expired'?'wait':'idle')
  badge.title=msg
- badge.setAttribute('aria-label',(session?.who?'Compte Google · '+(session.fullName||session.who):label)+' · '+msg)
+ badge.setAttribute('aria-label',(badge.querySelector('.accountName')?.textContent||label)+' · '+msg)
  $('#driveUser').textContent=session?.who||'Sur cet appareil'
  $('#connectDrive').hidden=!!session||!config||loading
  $('#connectDrive').disabled=connecting
@@ -1964,7 +2053,6 @@ async function authorize(response){
   if(prior&&prior.owner!==user.permissionId)throw tip('Ces données sont liées à un autre compte. Utilise le compte initial ou un autre profil de navigateur. Aucun transfert effectué.')
   s.owner=user.permissionId
   s.who=user.emailAddress||user.displayName||'Google Drive'
-  s.fullName=user.displayName
   avatar(user)
   const homes=await list(s,"mimeType = '"+folderType+"' and appProperties has { key='mesrecettes' and value='home' }")
   same(s)
