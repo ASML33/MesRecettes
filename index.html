@@ -576,6 +576,7 @@ footer a{font-weight:700;text-underline-offset:4px}
   <button type="button" class="primary" id="copy">Copier les ingrédients</button>
  </div>
  <a href="https://app.listonic.com/" target="_blank" rel="noopener">Gestionnaire de courses</a>
+ <small hidden id="cartWarning" role="status">Le navigateur ne permet pas de sauvegarder les cases cochées. Les changements restent sur cette page.</small>
  <div id="status" role="status" aria-live="polite"></div>
  <textarea id="shopping" rows="8" readonly hidden aria-label="Ingrédients à copier"></textarea>
 </div>
@@ -718,12 +719,12 @@ const rows=[
 ];
 if(mode==='b')rows.push(['Isomalt alimentaire',null,100,'g','En poudre, pour les bulles soufflées.']);
 // Un seul libellé et une seule quantité pour la page, l’impression et le presse-papiers.
-const list=$('#courses'),saved=new Map([...list.querySelectorAll('input')].map(e=>[e.name,e.checked]));
+const list=$('#courses');
 list.replaceChildren();
 for(const [name,q,value,unit,help] of rows){
  const qty=value.toLocaleString('fr-FR',{useGrouping:false})+(unit?' '+unit:'');
  const row=document.createElement('div'),c=document.createElement('input'),label=document.createElement('span'),title=document.createElement(q?'a':'b'),more=document.createElement('small'),amount=document.createElement('strong');
- row.className='item';c.type='checkbox';c.value=name+' '+qty;c.name=q||name;c.checked=!!saved.get(c.name);c.setAttribute('aria-label',name);
+ row.className='item';c.type='checkbox';c.value=name+' '+qty;c.name=q||name;c.autocomplete='off';c.checked=checkedItems.has(c.name);c.setAttribute('aria-label',name);
  if(q){title.href='https://fd16-courses.leclercdrive.fr/magasin-153301-153301-Lesparre-Medoc/recherche.aspx?TexteRecherche='+encodeURIComponent(q);title.target='_blank';title.rel='noopener';}
  title.textContent=name;more.textContent=help;amount.textContent=qty;
  label.append(title,more);row.append(c,label,amount);list.append(row);
@@ -741,11 +742,49 @@ function updateCart(){
  $('#status').textContent=remaining.length?'':'Tout est coché. Aucun ingrédient à copier.';
  return remaining;
 }
-$('#courses').addEventListener('change',updateCart);
-$('#clear').onclick=()=>{
- document.querySelectorAll('#courses input').forEach(c=>c.checked=false);
+// Les identifiants restent stables quand les quantités ou le décor changent.
+// Garder aussi les ingrédients temporairement absents (isomalt).
+const cartKey='mesrecettes:poire-champagne-vanille:courses:v1';
+let checkedItems=new Set(),cartUnsaved=false;
+function readCart(){
+ if(cartUnsaved)return;
+ try{
+  const names=JSON.parse(localStorage.getItem(cartKey)||'[]');
+  if(Array.isArray(names))checkedItems=new Set(names.filter(name=>typeof name==='string'));
+ }catch{} // Stockage inaccessible ou données illisibles.
+}
+function saveCart(){
+ try{
+  if(checkedItems.size)localStorage.setItem(cartKey,JSON.stringify([...checkedItems]));
+  else localStorage.removeItem(cartKey);
+  cartUnsaved=false;
+ }catch{cartUnsaved=true}
+ $('#cartWarning').hidden=!cartUnsaved;
+}
+function applyCart(){
+ for(const c of document.querySelectorAll('#courses input'))c.checked=checkedItems.has(c.name);
  updateCart();
+}
+readCart();
+$('#courses').addEventListener('change',e=>{
+ const c=e.target;
+ if(c.type!=='checkbox')return;
+ readCart();
+ if(c.checked)checkedItems.add(c.name);
+ else checkedItems.delete(c.name);
+ saveCart();
+ applyCart();
+});
+$('#clear').onclick=()=>{
+ checkedItems.clear();
+ saveCart();
+ applyCart();
 };
+function restoreCart(){readCart();applyCart()}
+window.addEventListener('storage',e=>{
+ if(e.key===cartKey||e.key===null)restoreCart();
+});
+window.addEventListener('pageshow',restoreCart);
 $('#copy').onclick=async()=>{
  const count=updateCart().length;
  if(!count)return;
