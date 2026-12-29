@@ -704,21 +704,13 @@ footer.siteFooter .legalLinks a:last-child{margin-left:auto}
 #rememberHelp{display:block;line-height:1.42;margin:6px 0 0 30px}
 
 /* Menu du compte */
-.accountTools{display:flex;align-items:center;justify-content:flex-end;justify-self:end;min-width:0;gap:12px}
-#accountMenu{margin:0;position:relative;flex:none;z-index:1}
-#accountMenu summary{display:grid;place-items:center;list-style:none;padding:0;width:44px;height:44px;border:1px solid #d4d4d8;background:white;color:#ae7710}
-#accountMenu summary::-webkit-details-marker{display:none}
-#accountMenu[open] summary,#accountMenu summary:hover{border-color:#b99752;background:#fffbf1}
-#accountMenu summary:focus-visible{outline:3px solid #bc8839;outline-offset:3px}
-#accountActions{position:absolute;right:0;top:calc(100% + 8px);width:min(18rem,calc(100vw - 32px));padding:16px;background:white;border:1px solid #d4d4d8;box-shadow:0 12px 30px #15251c24}
-#menuLogout{display:block;width:100%;margin:0;min-height:44px;padding:10px 12px;border:1px solid #bd871d;border-radius:6px;color:#291f0c;background:linear-gradient(#f2cf76,#d4a135);font-size:.9rem}
-@media screen and (max-width:639px){
- .accountTools{gap:8px}
- .switch .brandRow .accountButton.named{max-width:min(210px,calc(100vw - 232px))}
-}
-@media screen and (max-width:349px){
- .switch .brandRow .accountButton.named{max-width:calc(100vw - 207px);padding-inline:6px}
-}
+.accountTools{position:relative;justify-self:end;min-width:0;z-index:1}
+#accountActions{position:absolute;right:0;top:calc(100% + 8px);width:min(17rem,calc(100vw - 32px));padding:10px;background:white;border:1px solid #d8dfd8;border-radius:16px;box-shadow:0 12px 30px #15251c24}
+#accountActions button{width:100%;margin:0;min-height:44px;padding:10px 12px;font-size:.94rem;border-radius:9px}
+#menuProfile{display:flex;align-items:center;gap:10px;border:none;background:white;color:var(--ink)}
+#menuProfile:hover,#menuProfile:focus-visible{background:#edf4ee}
+#menuProfile svg:last-child{margin-left:auto}
+#accountActions #menuLogout{margin-top:7px;border:1px solid #bd871d;color:#291f0c;background:linear-gradient(#f2cf76,#d4a135)}
 </style></head>
 <body><main id="accueil">
 <header class="switch">
@@ -730,14 +722,14 @@ footer.siteFooter .legalLinks a:last-child{margin-left:auto}
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" width="19" height="19" aria-hidden="true"><circle cx="12" cy="7.5" r="4.3"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>
  <span>Connexion</span>
 </button>
-<details id="accountMenu" hidden>
- <summary aria-label="Menu du compte" aria-controls="accountActions">
-  <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 4.5h20M0 10h20M0 15.5h20"/></svg>
- </summary>
- <div id="accountActions">
-  <button type="button" id="menuLogout">Déconnexion</button>
- </div>
-</details>
+<div id="accountActions" role="group" aria-label="Menu du compte" hidden>
+ <button type="button" id="menuProfile" aria-haspopup="dialog" aria-controls="accountPanel">
+  <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>
+  Profil et synchronisation
+  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+ </button>
+ <button type="button" id="menuLogout">Déconnexion</button>
+</div>
 </div>
 </div>
 <div class="app-header-divider" aria-hidden="true"></div>
@@ -1876,17 +1868,30 @@ if(window.ResizeObserver)new ResizeObserver(()=>{
 // Portée limitée aux fichiers créés ou sélectionnés avec MesRecettes.
 // La reprise de session est facultative et respecte l’expiration de Google.
 const panel=$('#accountPanel'),badge=$('#accountButton'),status=$('#driveState')
-const accountMenu=$('#accountMenu')
+const accountMenu=$('#accountActions'),tools=badge.closest('.accountTools')
+function toggleActions(show){
+ accountMenu.hidden=!show
+ if(session?.owner)badge.setAttribute('aria-expanded',String(show))
+ else badge.removeAttribute('aria-expanded')
+}
+function accountLabel(label){
+ const connected=!!session?.owner
+ badge.setAttribute('aria-label',(connected?'Menu du compte · ':'')+label+' · '+status.textContent)
+ badge.setAttribute('aria-controls',connected?'accountActions':'accountPanel')
+ if(connected)badge.removeAttribute('aria-haspopup')
+ else badge.setAttribute('aria-haspopup','dialog')
+ toggleActions(connected&&!accountMenu.hidden)
+}
 function dismissMenu(e){
- if(accountMenu.open&&!accountMenu.contains(e.target))accountMenu.open=false
+ if(!accountMenu.hidden&&!tools.contains(e.target))toggleActions(false)
 }
 document.addEventListener('pointerdown',dismissMenu,true)
 document.addEventListener('focusin',dismissMenu)
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&accountMenu.open){
+ if(e.key==='Escape'&&!accountMenu.hidden){
   e.preventDefault()
-  accountMenu.open=false
-  accountMenu.querySelector('summary').focus({preventScroll:true})
+  toggleActions(false)
+  badge.focus({preventScroll:true})
  }
 })
 const scope='https://www.googleapis.com/auth/drive.file'
@@ -1942,7 +1947,7 @@ function setBadge(){
  badge.classList.toggle('named',!withPhoto)
  badge.querySelector('.accountName').textContent=label
  if(s.photo)s.photo.hidden=!withPhoto
- badge.setAttribute('aria-label',(withPhoto?'MonCompte':label)+' · '+status.textContent)
+ accountLabel(withPhoto?'MonCompte':label)
  $('#nickField').hidden=mode!=='nick'
  $(mode==='nick'?'#useNick':withPhoto?'#usePhoto':'#useAccount').checked=true
  profileInfo()
@@ -2230,7 +2235,7 @@ function display(msg,mode='idle'){
  badge.querySelector('span').textContent=label
  badge.dataset.mode=session?(mode==='ok'?'ok':'wait'):(mode==='expired'?'wait':'idle')
  badge.title=msg
- badge.setAttribute('aria-label',(badge.querySelector('.accountName')?.textContent||label)+' · '+msg)
+ accountLabel(badge.querySelector('.accountName')?.textContent||label)
  $('#driveUser').textContent=session?.who||'Sur cet appareil'
  $('#connectDrive').hidden=!!session||!config||loading||restoring||!window.google?.accounts?.oauth2
  $('#connectDrive').textContent=hint&&remember.checked?'Continuer avec Google':'Se connecter avec Google'
@@ -2238,8 +2243,6 @@ function display(msg,mode='idle'){
  $('#connectDrive').disabled=connecting
  $('#retryDrive').hidden=!!session||mode!=='error'
  $('#quitDrive').hidden=!session
- accountMenu.hidden=!session?.owner
- if(accountMenu.hidden)accountMenu.open=false
  $('#folderSetup').hidden=!session?.ready||!!session.folder
  $('#folderReady').hidden=!session?.folder
  $('#startDrive').hidden=running
@@ -2353,6 +2356,15 @@ async function prepare(){
  }
 }
 badge.onclick=()=>{
+ if(!session?.owner){openAccount();return}
+ toggleActions(accountMenu.hidden)
+}
+$('#menuProfile').onclick=()=>{
+ toggleActions(false)
+ badge.focus({preventScroll:true})
+ openAccount()
+}
+function openAccount(){
  // Les habitués retrouvent les commandes avant la liste des fonctions.
  if(marker()||session)panel.querySelector('.accountIntro').before(panel.querySelector('.driveBox'))
  panel.showModal()
