@@ -546,6 +546,43 @@ footer a{font-weight:700;text-underline-offset:4px}
  #steps p{font-size:10pt;line-height:1.3;margin:1.3mm 0 0}
  #steps .caution{font-size:9pt;padding:1.2mm 2mm}
 }
+#personalTools,.guideActions,.stepTools,.quietAction,.editStep,.noteLine,.voiceTool{display:flex;align-items:center}
+#personalTools{margin:12px 0 0;gap:4px 20px;flex-wrap:wrap}
+.quietAction,.editStep,.voiceTool{margin:0;gap:7px;background:transparent;color:var(--green);border:0;font:700 .93rem DMSans,system-ui;padding:6px 0}
+[data-icon]{display:inline-flex;flex-shrink:0}
+.quietAction:hover,.editStep:hover{text-decoration:underline;text-underline-offset:4px}
+#noteCount{border-radius:1em;padding:1px 7px;background:#dcece1;font-size:.81rem}
+#offlineInfo{color:#53685c;font-size:.87rem;font-weight:400}
+#offlineInfo[data-state="ok"]{color:#21694a}
+#offlineInfo[data-state="error"],#saveNoteStatus[data-error]{color:#8f4316}
+#notebook label{display:block;font-weight:700;margin:16px 0 4px}
+#notebook select{margin-bottom:4px;font-weight:400;text-overflow:ellipsis}
+#noteText{font:1rem/1.5 DMSans,system-ui;max-height:37dvh;min-height:88px;resize:vertical;padding:12px;border-color:#94af9d}
+#noteText:focus{outline:2px solid #417258}
+#notebook small,#speechHelp small,#offlinePanel small{font-size:.92rem;line-height:1.55}
+#notebook .finePrint{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+#eraseNote{background:none;border:0;color:#9e431f;padding-inline:0;text-decoration:underline;text-underline-offset:3px;margin:6px 0 0}
+#confirmErase{padding-top:13px}#doErase{background:#973d21;color:white;border:0}
+.guideActions{gap:4px 22px;flex-wrap:wrap;margin-top:8px}
+.guideActions .enter{margin:0}
+.stepTools{justify-content:space-between;gap:12px;margin:0 0 9px;border-bottom:1px solid var(--line);padding:0 0 6px}
+#reader .stepTools button{min-height:40px;padding:4px 2px;font-size:.91rem}
+#reader .voiceTool{border:1px solid #b5c8bb;background:#fff;padding-inline:12px;border-radius:22px}
+#reader .voiceTool[aria-pressed=true]{color:white;background:#9c381f;border-color:#9c381f}
+#voiceMessage:not(:empty){background:#e5eee7;font-size:.94rem;line-height:1.4;padding:8px 11px;color:#143f36;margin:5px 0 12px;border-radius:8px}
+.commands{padding-left:22px;margin:10px 0}.commands li{margin:6px 0}
+#startVoice{width:100%;margin:16px 0 0}
+.noteLine{display:block;white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid #b27b32;background:#f6efdf;padding:10px 14px;margin-top:14px;font-size:1rem;line-height:1.52;color:#503b24}
+.noteLine::before{content:'Ma note';display:block;font-size:.84rem;font-weight:700;color:#80501a;margin-bottom:3px}
+@media(max-width:480px){
+ #personalTools{justify-content:space-between;gap:4px 9px;margin-top:6px}
+ .quietAction,#offlineInfo{font-size:.85rem;gap:5px}
+ .guideActions{gap:0 16px}
+}
+@media(max-width:365px){#personalTools{justify-content:start}#reader .stepTools button{font-size:.84rem}}
+@media print{#personalTools,.guideActions,.noteLine,#notebook,#speechHelp,#offlinePanel{display:none!important}}
+.stepTools:has([aria-pressed=true]){position:sticky;top:0;z-index:2;background:var(--paper);padding-block:5px}
+
 </style></head>
 <body><main id="accueil">
 <nav class="switch" aria-label="Sommaire">
@@ -561,6 +598,10 @@ footer a{font-weight:700;text-underline-offset:4px}
 <small>Financier aux amandes, cœur de poire et mousse vanillée sous une fine gelée au champagne.</small>
 <div class="meta"><span><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 15h2m4 0h3"/></svg>Sur 2 jours</span><i></i><span><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg><span id="stepTotal">30 étapes</span></span></div>
 <div class="start"><button class="primary" id="topGuide" type="button"><svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m10 8 6 4-6 4z" stroke-width="1" fill="currentColor"/></svg><span id="guideLabel">Pas à pas</span></button><a href="#liste"><svg aria-hidden="true" focusable="false" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h20l-3 11H5zM6 9l4-6m8 6-4-6M9 13l.5 3m5.5-3-.5 3"/></svg>Liste de courses</a></div>
+<div id="personalTools">
+ <button type="button" class="quietAction" id="myNotes" data-note="0"><i data-icon="pen"></i>Mes notes<span id="noteCount" hidden></span></button>
+ <button type="button" class="quietAction" id="offlineInfo"><i data-icon="download"></i><span id="offlineLabel">Accès hors connexion</span></button>
+</div>
 </div>
 <img id="cover" alt="" fetchpriority="high">
 </div>
@@ -614,6 +655,45 @@ footer a{font-weight:700;text-underline-offset:4px}
 <div id="stage"><div id="visual"><img id="photo" alt="" draggable="false"><span id="photoStep" role="img"></span><button type="button" id="expand" title="Plein écran" aria-label="Plein écran"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="enlarge" d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/><path class="shrink" d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button><div id="timed" hidden></div><button id="soundProblem" hidden>Son inactif · Vérifier</button></div><div id="instructions" tabindex="0" aria-live="polite"></div></div>
 <div id="turn"><button id="prev">Précédente</button><div id="middle"><span id="now"></span><button id="wakeInfo" aria-label="Veille de l’écran et son"></button></div><button class="primary" id="next"></button></div>
 </section>
+<dialog id="notebook" aria-labelledby="bookTitle">
+ <div class="dlgHead"><h2 id="bookTitle">Mes notes</h2><button type="button" data-close>Fermer</button></div>
+ <label for="noteTarget">Note pour</label>
+ <select id="noteTarget"></select>
+ <textarea id="noteText" spellcheck="true" rows="6" aria-label="Ma note" placeholder="Ce qui a bien marché, un ajustement à essayer…"></textarea>
+ <small id="saveNoteStatus" role="status"></small>
+ <div id="eraseRow"><button type="button" id="eraseNote">Effacer cette note</button></div>
+ <div id="confirmErase" hidden>
+  <b>Effacer définitivement cette note ?</b>
+  <div class="soundControls"><button type="button" id="cancelErase">Annuler</button><button type="button" id="doErase">Effacer</button></div>
+ </div>
+ <small class="finePrint">Enregistrement automatique dans ce navigateur uniquement. Tes notes restent privées et ne figurent ni sur la recette imprimée ni dans la liste de courses. Effacer les données du site les supprime.</small>
+</dialog>
+<dialog id="speechHelp" aria-labelledby="speechTitle">
+ <div class="dlgHead"><h2 id="speechTitle">Commandes vocales</h2><button type="button" data-close>Fermer</button></div>
+ <div id="speechAvailable">
+  <p>Active le micro, puis prononce une commande à la fois.</p>
+  <ul class="commands">
+   <li>« Étape suivante » ou « Étape précédente »</li>
+   <li>« Démarre le minuteur »</li>
+   <li>« Mets le minuteur en pause » ou « Reprends le minuteur »</li>
+   <li>« Coupe le micro »</li>
+  </ul>
+  <p>Pour deux minuteurs, précise « le premier minuteur » ou « le deuxième minuteur ».</p>
+  <small>Le navigateur peut transmettre ta voix à son service de reconnaissance. Une connexion peut être nécessaire. Le site ne conserve aucun enregistrement. L’écoute s’arrête quand tu quittes le pas à pas ou changes d’onglet.</small>
+  <button type="button" class="primary" id="startVoice">Activer le micro</button>
+ </div>
+ <div id="speechAlternative" hidden>
+  <p>Ce navigateur ne propose pas la reconnaissance vocale pour ce site. Tu peux essayer Chrome ou Samsung Internet.</p>
+  <p>Sur Android, tu peux aussi activer <a href="https://support.google.com/accessibility/android/answer/6151854?hl=fr" target="_blank" rel="noopener">Voice Access</a>. Ferme cette fenêtre, affiche les boutons et dis « Appuyer sur Suivante » ou « Appuyer sur Précédente ».</p>
+ </div>
+</dialog>
+<dialog id="offlinePanel" aria-labelledby="offlineTitle">
+ <div class="dlgHead"><h2 id="offlineTitle">Hors connexion</h2><button type="button" data-close>Fermer</button></div>
+ <p id="offlineDetail" role="status"></p>
+ <p>Retrouve cette page dans le même navigateur, par exemple depuis tes favoris. Les photos, les quantités, la liste de courses, les notes et les minuteurs fonctionnent hors connexion.</p>
+ <small>Les liens externes et certaines commandes vocales nécessitent Internet. Le navigateur peut supprimer sa copie locale si l’espace vient à manquer.</small>
+ <button type="button" id="retryOffline" hidden>Réessayer</button>
+</dialog>
 <dialog id="clockPanel" aria-labelledby="clockTitle">
  <div class="dlgHead"><h2 id="clockTitle">Minuteurs</h2><button id="closeClock">Fermer</button></div>
  <div id="clockRows"></div>
@@ -834,6 +914,113 @@ function category(id){
 function illustration(s){
  return '<img src="'+pictures[s.pic]+'" alt="'+s.title+'" loading="eager" decoding="sync">'
 }
+// Une clé par étape, indépendante de la position de l’étape dans le décor choisi.
+const notePrefix='mesrecettes:poire-champagne-vanille:note:'
+const noteIDs=['0',...Object.keys(steps)]
+const unsavedNotes=new Map()
+const book=$('#notebook'),noteTarget=$('#noteTarget'),noteText=$('#noteText')
+function readNote(id){
+ id=String(id)
+ if(unsavedNotes.has(id))return unsavedNotes.get(id)
+ try{return localStorage.getItem(notePrefix+id)||''}catch{return ''}
+}
+function refreshNotes(){
+ const count=noteIDs.filter(id=>readNote(id).trim()).length
+ $('#noteCount').textContent=count
+ $('#noteCount').hidden=!count
+ document.querySelectorAll('[data-note-line]').forEach(node=>{
+  const note=readNote(node.dataset.noteLine)
+  node.textContent=note
+  node.hidden=!note.trim()
+ })
+ document.querySelectorAll('[data-edit-label]').forEach(node=>{
+  node.textContent=readNote(node.dataset.editLabel).trim()?'Modifier ma note':'Ma note'
+ })
+}
+function noteHeading(id){
+ if(id==='0')return 'Recette entière'
+ const i=recipe.findIndex(s=>String(s.id)===id)
+ return (i===-1?'Autre décor':'Étape '+(i+1))+' · '+steps[id].title
+}
+function noteOptions(id){
+ const visible=recipe.map(s=>String(s.id))
+ const other=noteIDs.filter(key=>key!=='0'&&!visible.includes(key)&&(readNote(key)||key===id))
+ noteTarget.replaceChildren(...['0',...visible,...other].map(key=>new Option((readNote(key).trim()?'●  ':'')+noteHeading(key),key)))
+ noteTarget.value=id
+}
+function noteStatus(){
+ const id=noteTarget.value
+ const failed=unsavedNotes.has(id)
+ $('#saveNoteStatus').toggleAttribute('data-error',failed)
+ $('#saveNoteStatus').textContent=failed?'Sauvegarde impossible. Copie tes modifications avant de fermer la page.':noteText.value?'Enregistrée sur cet appareil.':'Aucune note pour le moment.'
+ $('#eraseRow').hidden=!noteText.value
+ $('#confirmErase').hidden=true
+}
+function loadNote(id){
+ noteOptions(String(id))
+ noteText.value=readNote(id)
+ noteStatus()
+}
+function saveNote(){
+ const id=noteTarget.value,text=noteText.value
+ try{
+  if(text)localStorage.setItem(notePrefix+id,text)
+  else localStorage.removeItem(notePrefix+id)
+  unsavedNotes.delete(id)
+ }catch{unsavedNotes.set(id,text)}
+ noteTarget.selectedOptions[0].textContent=(text.trim()?'●  ':'')+noteHeading(id)
+ noteStatus()
+ refreshNotes()
+}
+noteText.oninput=saveNote
+noteTarget.onchange=()=>loadNote(noteTarget.value)
+$('#eraseNote').onclick=()=>{
+ $('#confirmErase').hidden=false
+ $('#eraseRow').hidden=true
+ $('#cancelErase').focus()
+}
+$('#cancelErase').onclick=()=>{noteStatus();$('#eraseNote').focus()}
+$('#doErase').onclick=()=>{
+ noteText.value=''
+ saveNote()
+ if(!unsavedNotes.has(noteTarget.value))$('#saveNoteStatus').textContent='Note effacée.'
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('button')
+ if(!button)return
+ if(button.hasAttribute('data-close'))button.closest('dialog').close()
+ if(button.dataset.note){
+  stopVoice()
+  loadNote(button.dataset.note)
+  book.showModal()
+  book.scrollTop=0
+ }
+})
+window.addEventListener('storage',e=>{
+ if(e.key!==null&&!e.key.startsWith(notePrefix))return
+ refreshNotes()
+ if(book.open&&(e.key===null||e.key===notePrefix+noteTarget.value)){
+  if(document.activeElement!==noteText)loadNote(noteTarget.value)
+  else $('#saveNoteStatus').textContent='Note modifiée dans un autre onglet. Ferme et rouvre pour la relire avant de continuer.'
+ }
+})
+const symbols={
+ pen:'<path d="M12 20H4v-8M14 5l5 5M8 16l1-5L18 2l4 4-9 9-5 1Z"/>',
+ mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>',
+ download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+ check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'
+}
+function toolIcon(type){
+ return '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+symbols[type]+'</svg>'
+}
+document.querySelectorAll('[data-icon]').forEach(t=>t.innerHTML=toolIcon(t.dataset.icon))
+function noteButton(id){
+ return '<button class="editStep" type="button" data-note="'+id+'">'+toolIcon('pen')+'<span data-edit-label="'+id+'">Ma note</span></button>'
+}
+function noteLine(id){
+ return '<aside class="noteLine" data-note-line="'+id+'" hidden></aside>'
+}
+
 function words(s,i){
  return '<div class="over">'+day(s.id)+' &nbsp;·&nbsp; '+category(s.id)+'</div><h3>'+s.title+'</h3><div class="qty">'+s.qty.split(' | ').map(x=>'<span>'+x+'</span>').join('')+'</div>'+(s.warn?'<p class="caution">'+s.warn+'</p>':'')+'<p>'+s.body+'</p>'
 }
@@ -855,7 +1042,8 @@ function renderRecipe(nums,mode){
  $('#cover').alt=mode==='b'?'Entremets aux poires et bulles en isomalt':mode==='g'?'Entremets aux poires et dômes de gelée':'Entremets avec des poires en éventail et des pastilles dorées'
  $('#photo').removeAttribute('src')
  $('#picker').replaceChildren(...recipe.map((step,i)=>new Option((i+1)+' · '+step.title,i)))
- $('#steps').innerHTML=recipe.map((s,i)=>'<article id="step'+s.id+'"><div class="photobox">'+illustration(s)+'<b>'+String(i+1).padStart(2,'0')+'</b></div><div>'+words(s,i)+'<button class="enter" data-i="'+i+'">Pas à pas dès cette étape</button></div></article>').join('')
+ $('#steps').innerHTML=recipe.map((s,i)=>'<article id="step'+s.id+'"><div class="photobox">'+illustration(s)+'<b>'+String(i+1).padStart(2,'0')+'</b></div><div>'+words(s,i)+noteLine(s.id)+'<div class="guideActions"><button class="enter" data-i="'+i+'">Pas à pas dès cette étape</button>'+noteButton(s.id)+'</div></div></article>').join('')
+ refreshNotes()
  index=ids.indexOf(current)
  if(index<0) index=ids.indexOf(mode==='g'?35:mode==='b'?30:25)
  current=ids[index]
@@ -924,6 +1112,17 @@ if('ResizeObserver' in window){
 
 // Un geste horizontal change d’étape. Le navigateur conserve le défilement vertical et le zoom.
 let gesture=null,lastTap=null,ignoreDoubleUntil=0
+// Après une double touche, le changement de mise en page peut placer un
+// bouton sous le doigt avant l’émission du clic de compatibilité.
+let modeTap=null
+document.addEventListener('pointerdown',()=>{modeTap=null},true)
+document.addEventListener('click',e=>{
+ const tap=modeTap
+ modeTap=null
+ if(!tap||!e.detail||e.timeStamp-tap.time>550||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>32)return
+ e.preventDefault()
+ e.stopImmediatePropagation()
+},true)
 const interactive='button,input,select,textarea,a,[role="button"]'
 function cancelGesture(){gesture=null;lastTap=null}
 stage.addEventListener('pointerdown',e=>{
@@ -968,6 +1167,7 @@ stage.addEventListener('pointerup',e=>{
  if(e.timeStamp-g.time>320){lastTap=null;return}
  if(lastTap&&e.timeStamp-lastTap.time<360&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<32){
   lastTap=null
+  modeTap={x:e.clientX,y:e.clientY,time:e.timeStamp}
   toggleReadingMode()
  }else lastTap={x:e.clientX,y:e.clientY,time:e.timeStamp}
 })
@@ -992,7 +1192,8 @@ function show(i){
  $('#progress').style.width=((i+1)*100/recipe.length)+'%'
  $('#photo').src=pictures[s.pic]
  $('#photo').alt=s.title
- $('#instructions').innerHTML=words(s,i)
+ $('#instructions').innerHTML='<div class="stepTools">'+noteButton(s.id)+voiceButton()+'</div><div id="voiceMessage" role="status"></div>'+words(s,i)+noteLine(s.id)
+ refreshNotes()
  openKitchen()
  $('#stage').scrollTop=0;$('#instructions').scrollTop=0
  $('#prev').disabled=i===0
@@ -1000,6 +1201,7 @@ function show(i){
  remember();resume()
 }
 function leave(done=false){
+ stopVoice()
  cancelGesture()
  if(immersive())toggleReadingMode()
  const target='#step'+current
@@ -1107,6 +1309,7 @@ $('#testSound').onclick=async()=>{
  else $('#soundHelp').textContent='Le navigateur bloque le son. Vérifie les autorisations audio du site.'
 }
 function announce(k){
+ stopVoice()
  ringingKey=k
  $('#finishedTitle').textContent=clocks[k][1]
  $('#finishedText').textContent=clocks[k][3]
@@ -1161,7 +1364,7 @@ function buildPanel(focusKey){
  }).join('')||'<p>Aucun minuteur en cours. Les étapes chronométrées proposent une durée préréglée.</p>'
  soundState()
 }
-function openClocks(key){buildPanel(key);panel.showModal();panel.scrollTop=0}
+function openClocks(key){stopVoice();buildPanel(key);panel.showModal();panel.scrollTop=0}
 $('#clockRows').oninput=e=>{
  const input=e.target,k=input.dataset.min
  if(!k)return
@@ -1254,5 +1457,196 @@ function openKitchen(){
 function closeKitchen(){wake();tick()}
 setInterval(tick,500)
 tick();screenStatus();soundState()
+
+// Écoute facultative en français, limitée au lecteur visible.
+const SpeechEngine=window.SpeechRecognition||window.webkitSpeechRecognition
+let listening=false,recognition=null,retryVoice=0,quickStops=0
+function voiceButton(){
+ return '<button type="button" class="voiceTool" aria-pressed="'+listening+'">'+toolIcon('mic')+'<span>'+(listening?'Couper le micro':'Commandes vocales')+'</span></button>'
+}
+function voiceNotice(message){
+ const box=$('#voiceMessage')
+ if(box)box.textContent=message
+}
+function voiceState(on){
+ listening=on
+ const button=$('#instructions .voiceTool')
+ if(button){
+  button.setAttribute('aria-pressed',String(on))
+  button.querySelector('span').textContent=on?'Couper le micro':'Commandes vocales'
+ }
+}
+function stopVoice(message=''){
+ clearTimeout(retryVoice)
+ const previous=recognition
+ recognition=null
+ voiceState(false)
+ if(previous)try{previous.abort()}catch{}
+ voiceNotice(message)
+}
+function handleVoice(text){
+ const cmd=text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()
+ if(/^(coupe|arrete|desactive) (le )?(micro|microphone|commandes vocales)$/.test(cmd)){
+  stopVoice('Micro coupé.')
+  return
+ }
+ const next=/^(etape suivante|suivante?|passe a l etape suivante|avance)$/.test(cmd)
+ const previous=/^(etape precedente|precedente?|reviens a l etape precedente|recule)$/.test(cmd)
+ if(next||previous){
+  const destination=index+(next?1:-1)
+  if(destination<0||destination>=recipe.length)return voiceNotice(next?'Dernière étape.':'Première étape.')
+  show(destination)
+  return
+ }
+ const timer=cmd.match(/^(demarre|demarrer|lance|lancer|reprends?|reprendre|pause|mets?|mettre) (?:le )?(?:(premier|deuxieme|second|1er|1|2) )?(?:minuteur|chrono)(?: (un|deux|1|2))?( en pause)?$/)
+ if(!timer)return voiceNotice('Commande non reconnue. Essaie « Étape suivante ».')
+ const [,verb,before,after,paused]=timer
+ const pause=verb==='pause'||!!paused, resume=/^repr/.test(verb)
+ if(/^met/.test(verb)&&!paused)return voiceNotice('Dis « Mets le minuteur en pause ».')
+ const keys=idsHere(),ordinal=before||after
+ if(!keys.length)return voiceNotice('Aucun minuteur sur cette étape.')
+ if(keys.length>1&&!ordinal)return voiceNotice('Précise « premier minuteur » ou « deuxième minuteur ».')
+ const key=keys[/^(deuxieme|second|deux|2)$/.test(ordinal)?1:0]
+ if(!key)return voiceNotice('Cette étape a un seul minuteur.')
+ const phase=timers[key].phase
+ if(phase==='done')return
+ // Une reconnaissance répétée ne doit jamais inverser le dernier ordre.
+ if((pause&&phase==='run')||(!pause&&resume&&phase==='pause')||(!pause&&!resume&&phase==='idle'))act(key,'toggle')
+ const label={idle:'à démarrer',run:'en cours',pause:'en pause',done:'terminé'}
+ voiceNotice(clocks[key][1]+' · '+label[timers[key].phase]+'.')
+}
+function voiceAllowed(){
+ return !reader.hidden&&!document.hidden&&!document.querySelector('dialog[open]')
+}
+function startListening(){
+ if(!listening||!voiceAllowed()){stopVoice();return}
+ try{
+  const rec=new SpeechEngine()
+  recognition=rec
+  rec.lang='fr-FR'
+  rec.continuous=true
+  rec.interimResults=false
+  rec.maxAlternatives=1
+  let started=Date.now(),firstUnseen=0
+  rec.onstart=()=>{
+   if(rec!==recognition)return
+   started=Date.now()
+   voiceNotice('')
+  }
+  rec.onresult=e=>{
+   if(rec!==recognition||!voiceAllowed())return
+   for(let i=Math.max(firstUnseen,e.resultIndex||0);i<e.results.length;i++){
+    const result=e.results[i]
+    if(!result.isFinal||!result[0])continue
+    firstUnseen=i+1
+    quickStops=0
+    handleVoice(result[0].transcript)
+    if(!listening)break
+   }
+  }
+  rec.onerror=e=>{
+   if(rec!==recognition||e.error==='no-speech')return
+   const message={
+    'not-allowed':'Accès au micro refusé. Vérifie les autorisations du site.',
+    'service-not-allowed':'Le service vocal est bloqué dans ce navigateur.',
+    'audio-capture':'Micro indisponible. Vérifie ton appareil.',
+    'network':'Le service vocal est inaccessible. Vérifie ta connexion.',
+    'language-not-supported':'Le français est indisponible sur cet appareil.'
+   }
+   stopVoice(message[e.error]||'Écoute interrompue. Réactive le micro pour réessayer.')
+  }
+  rec.onend=()=>{
+   if(rec!==recognition)return
+   recognition=null
+   if(!listening||!voiceAllowed()){stopVoice();return}
+   quickStops=Date.now()-started<1800?quickStops+1:0
+   if(quickStops>=3){stopVoice('Le service vocal ne démarre pas. Réessaie dans un autre navigateur.');return}
+   retryVoice=setTimeout(startListening,400)
+  }
+  rec.start()
+ }catch{stopVoice('Impossible d’activer le micro. Vérifie les autorisations du navigateur.')}
+}
+$('#instructions').addEventListener('click',e=>{
+ if(!e.target.closest('.voiceTool'))return
+ if(listening){stopVoice('Micro coupé.');return}
+ $('#speechAvailable').hidden=!SpeechEngine
+ $('#speechAlternative').hidden=!!SpeechEngine
+ $('#speechHelp').showModal()
+ $('#speechHelp').scrollTop=0
+})
+$('#startVoice').onclick=()=>{
+ $('#speechHelp').close()
+ if(!SpeechEngine||!voiceAllowed())return
+ enableSound()
+ quickStops=0
+ voiceState(true)
+ voiceNotice('Activation du micro…')
+ startListening()
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&listening)stopVoice('Micro coupé en arrière-plan.')})
+window.addEventListener('pagehide',()=>stopVoice())
+
+
+// La vérification est effectuée par le service worker qui sert la recette.
+const offlineButton=$('#offlineInfo')
+const offlineRetry=$('#retryOffline')
+function offlineStatus(state,label,detail,retry=false){
+ offlineButton.dataset.state=state
+ $('#offlineLabel').textContent=label
+ offlineButton.querySelector('i').innerHTML=toolIcon(state==='ok'?'check':'download')
+ $('#offlineDetail').textContent=detail
+ offlineRetry.hidden=!retry
+}
+offlineButton.onclick=()=>$('#offlinePanel').showModal()
+function waitForRecipe(worker){
+ return new Promise((resolve,reject)=>{
+  const channel=new MessageChannel()
+  const finish=ok=>{
+   clearTimeout(timeout)
+   channel.port1.close()
+   ok?resolve():reject()
+  }
+  const timeout=setTimeout(()=>finish(false),30000)
+  channel.port1.onmessage=e=>finish(e.data===true)
+  worker.postMessage('check-recipe',[channel.port2])
+ })
+}
+async function prepareOffline(){
+ if(offlineButton.dataset.state==='busy')return
+ if(!window.isSecureContext||!('serviceWorker' in navigator)||location.protocol==='file:'){
+  offlineStatus('error','Hors connexion indisponible','Ouvre le site en HTTPS dans un navigateur compatible qui autorise le stockage local.')
+  return
+ }
+ offlineStatus('busy','Préparation hors ligne…','Enregistrement de la recette et de ses photos sur cet appareil. Garde cette page ouverte.')
+ try{
+  const sw=navigator.serviceWorker
+  let worker=sw.controller
+  if(!worker){
+   const reg=await sw.register('./sw.js',{scope:'./',updateViaCache:'none'})
+   worker=reg.active
+   if(!worker)worker=await new Promise((resolve,reject)=>{
+    const installing=reg.installing||reg.waiting
+    const timeout=setTimeout(reject,45000)
+    const check=()=>{
+     if(reg.active||installing?.state==='redundant'){
+      clearTimeout(timeout)
+      installing?.removeEventListener('statechange',check)
+      reg.active?resolve(reg.active):reject()
+     }
+    }
+    installing?.addEventListener('statechange',check)
+    check()
+   })
+  }
+  await waitForRecipe(worker)
+  offlineStatus('ok','Disponible hors connexion','La recette et ses photos sont enregistrées dans ce navigateur. Tu peux maintenant fermer la page et la rouvrir sans réseau.')
+ }catch{
+  offlineStatus('error','Hors connexion indisponible','La copie locale n’a pas pu être vérifiée. Vérifie ta connexion et l’espace disponible, puis réessaie.',true)
+ }
+}
+offlineRetry.onclick=prepareOffline
+window.addEventListener('online',prepareOffline)
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',prepareOffline)
+prepareOffline()
 
 </script></body></html>
