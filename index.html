@@ -583,12 +583,89 @@ footer a{font-weight:700;text-underline-offset:4px}
 @media print{#personalTools,.guideActions,.noteLine,#notebook,#speechHelp,#offlinePanel{display:none!important}}
 .stepTools:has([aria-pressed=true]){position:sticky;top:0;z-index:2;background:var(--paper);padding-block:5px}
 
+.switch .accountButton{margin:0 0 0 -18px;border:0;border-radius:30px;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 18px;color:white;background:linear-gradient(112deg,#804707,#a9321d 56%,#892020);box-shadow:0 2px 6px #672e1117;position:relative}
+.switch .accountButton[data-mode="ok"]{background:linear-gradient(110deg,#416635,#13554b)}
+.switch .accountButton[data-mode="wait"]:after{content:'';position:absolute;top:0;right:2px;width:10px;height:10px;border-radius:100%;background:#ffcb54;border:2px solid var(--paper)}
+#accountPanel{padding:0 24px 21px;width:min(516px,94vw);line-height:1.48}
+#accountPanel .dlgHead{align-items:center;gap:5px}
+#accountPanel .dlgHead h2{font-size:clamp(1.34rem,6vw,1.9rem)}
+#accountPanel p{margin:11px 0}
+#accountPanel .accountIntro{font-size:1.02rem}
+.benefits{list-style:none;padding:0;margin:16px 0;display:grid;gap:14px}
+.benefits li{position:relative;padding-left:34px;font-size:.95rem;color:#39534a}
+.benefits b{display:block;color:#154b42;font-size:1rem}
+.benefits li:before{content:'✓';position:absolute;top:0;left:0;line-height:24px;width:24px;text-align:center;border-radius:50%;background:#dfece0;color:#194d37;font-weight:700}
+.driveBox{padding:15px 16px;margin:6px 0 12px;border-radius:14px;background:#e6efe7;overflow-wrap:anywhere}
+.driveBox strong{display:block;color:var(--green)}
+#driveState{font-size:.94rem;margin-top:3px}
+#driveState[data-error]{color:#8e3518}
+.driveBox button{width:100%;margin:12px 0 0;border-radius:24px;font-size:1rem}
+#connectDrive{background:#fff;border:1px solid #747775;color:#1f1f1f;font-weight:500}
+#quitDrive{border:0;background:none;text-decoration:underline;text-underline-offset:3px;margin:3px 0 -6px}
+#accountPanel small,#accountPanel details{font-size:.9rem;color:#456056}
+#accountPanel details{margin-top:14px}
+#accountPanel summary{cursor:pointer}
+@media screen and (min-width:681px) and (max-width:1080px){
+ .switch{gap:14px}.switch .accountButton{margin:0;padding:0 13px}.switch .print{padding-inline:13px}.sections{gap:15px}
+}
+@media screen and (min-width:681px) and (max-width:945px){
+ .switch .accountButton span,.switch .print span{display:none}
+ .switch .accountButton,.switch .print{width:46px;padding:0;justify-content:center}
+ .switch{gap:8px}.sections{gap:12px}.switch .logo{font-size:1.36rem}
+}
+@media screen and (max-width:680px){
+ .switch .accountButton{margin:0;padding:0 12px;font-size:.87rem;gap:5px;min-height:40px}
+ .switch .logo{gap:4px;font-size:1.43rem}
+}
+@media screen and (max-width:380px){
+ .switch .logo{font-size:1.32rem}.switch .accountButton{padding-inline:10px}
+ .switch .accountButton svg{display:none}#accountPanel{padding-inline:14px}
+}
+@media screen and (max-width:342px){
+ .switch .accountButton span{display:none}.switch .accountButton svg{display:block}.switch .accountButton{width:46px}
+}
+#folderSetup,#folderReady{margin-top:12px}
+#folderName{margin:4px 0;padding:9px 10px;width:100%;font:inherit;color:var(--green);border:1px solid #9db7a7;border-radius:8px}
+#folderReady a{display:inline-block;font-weight:700;margin-bottom:6px;color:var(--green)}
+#destination{font-size:.92rem}
+.switch .accountButton.profile{height:44px;width:44px;padding:2px;box-shadow:0 0 0 1px #adbbad55;position:relative}
+.switch .accountButton.profile>svg,.switch .accountButton.profile>span{display:none}
+.switch .accountButton.profile .fullName,.switch .accountButton.named>span,.switch .accountButton.named>svg{display:none}
+.switch .accountButton.named{white-space:normal;overflow-wrap:anywhere;line-height:1.2;max-width:208px;min-width:0;padding:7px 14px}
+.switch .accountButton.named .fullName{font:inherit}
+@media screen and (min-width:681px) and (max-width:1179px){
+ .switch:has(.named){gap:10px}
+ .switch:has(.named) .sections{gap:13px}
+ .switch:has(.named) .logo{font-size:1.33rem}
+ .switch:has(.named) .print{width:44px;padding:0;justify-content:center}
+ .switch:has(.named) .print span{display:none}
+ .switch .accountButton.named{width:auto;margin:0;font-size:.88rem;max-width:clamp(72px,calc(93vw - 595px),194px);padding-inline:9px}
+}
+@media screen and (min-width:681px) and (max-width:788px){
+ .switch:has(.named){flex-wrap:wrap;gap:6px;padding-block:6px}
+ .switch:has(.named) .sections{flex:0 0 100%;order:3;justify-content:space-between}
+ .switch:has(.named) .sections a{padding:3px 0}
+ .switch .accountButton.named{max-width:270px}
+}
+@media screen and (max-width:680px){
+ .switch .accountButton.named{width:auto;font-size:.84rem;max-width:min(210px,calc(100% - 212px));padding:6px 9px}
+}
+@media screen and (max-width:380px){
+ .switch .accountButton.named{max-width:calc(100% - 185px);font-size:.8rem}
+}
+.accountButton img{position:absolute;inset:2px;width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--paper)}
+.switch .accountButton.profile[data-mode="ok"]:after{content:'';position:absolute;bottom:0;right:-1px;width:10px;height:10px;border-radius:100%;background:#28734e;border:2px solid var(--paper)}
+
 </style></head>
 <body><main id="accueil">
 <nav class="switch" aria-label="Sommaire">
 <a class="logo" href="#accueil"><img src="./mesrecettes-192.png?v=piment" width="44" height="44" alt="" style="object-fit:contain;flex:none"><span>Mes Recettes</span></a>
 <div class="sections"><a href="#liste">Courses</a><a href="#materiel">Ustensiles</a><a href="#pesees">Pesées</a><a href="#recipe">Préparation</a></div>
 <button type="button" class="print" aria-label="Imprimer la recette" onclick="window.print()"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 11.6h.4"/></svg><span>Imprimer</span></button>
+<button type="button" class="accountButton" id="accountButton" aria-haspopup="dialog" aria-controls="accountPanel" aria-label="Connexion et synchronisation Google Drive">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" width="19" height="19" aria-hidden="true"><circle cx="12" cy="7.5" r="4.3"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>
+ <span>Connexion</span>
+</button>
 </nav>
 <button id="running" hidden></button>
 <div class="cover">
@@ -655,6 +732,41 @@ footer a{font-weight:700;text-underline-offset:4px}
 <div id="stage"><div id="visual"><img id="photo" alt="" draggable="false"><span id="photoStep" role="img"></span><button type="button" id="expand" title="Plein écran" aria-label="Plein écran"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="enlarge" d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/><path class="shrink" d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button><div id="timed" hidden></div><button id="soundProblem" hidden>Son inactif · Vérifier</button></div><div id="instructions" tabindex="0" aria-live="polite"></div></div>
 <div id="turn"><button id="prev">Précédente</button><div id="middle"><span id="now"></span><button id="wakeInfo" aria-label="Veille de l’écran et son"></button></div><button class="primary" id="next"></button></div>
 </section>
+<dialog id="accountPanel" aria-labelledby="accountTitle">
+ <div class="dlgHead"><h2 id="accountTitle">Mes appareils</h2><button type="button" data-close>Fermer</button></div>
+ <p class="accountIntro">Retrouve ta recette sur ton téléphone, ta tablette et ton ordinateur en choisissant le même compte Google.</p>
+ <ul class="benefits">
+  <li><b>Notes personnelles</b>Retrouve tes remarques sur la recette et sur chaque étape, y compris les modifications et suppressions.</li>
+  <li><b>Liste de courses</b>Garde les mêmes ingrédients cochés et les bonnes quantités grâce aux réglages de la recette.</li>
+  <li><b>Pas à pas</b>Reprends à la dernière étape consultée. Les minuteurs restent sur l’appareil qui les a lancés.</li>
+ </ul>
+ <div class="driveBox">
+  <strong id="driveUser">Sur cet appareil</strong>
+  <div id="driveState" role="status" aria-live="polite"></div>
+  <div id="folderSetup" hidden>
+   <label for="folderName">Nom du dossier à créer</label>
+   <input type="text" id="folderName" value="MesRecettes" maxlength="70" autocomplete="off">
+   <div id="destination">Dans Mon Drive</div>
+   <button id="pickParent" type="button" hidden>Choisir le dossier parent</button>
+   <button id="createFolder" type="button" class="primary">Créer le dossier</button>
+  </div>
+  <div id="folderReady" hidden>
+   <a id="openFolder" rel="noopener noreferrer" target="_blank">Ouvrir le dossier</a>
+   <small>Pour changer son emplacement, déplace ce dossier dans Google Drive. MesRecettes suivra le déplacement.</small>
+   <button id="startDrive" type="button" class="primary">Synchroniser dans ce dossier</button>
+  </div>
+  <button id="connectDrive" type="button" hidden>Se connecter avec Google</button>
+  <button id="retryDrive" type="button" hidden>Réessayer</button>
+  <button id="syncDrive" type="button" class="primary" hidden>Synchroniser maintenant</button>
+  <button id="quitDrive" type="button" hidden>Se déconnecter</button>
+ </div>
+ <small>Connexion facultative. Sans compte, toutes les fonctions de la recette restent utilisables sur cet appareil.</small>
+ <details><summary>Confidentialité et fonctionnement</summary>
+ <p>Tes données sont stockées dans le dossier choisi, avec un fichier JSON par navigateur. Garde ce dossier privé et évite de modifier les fichiers à la main. Le site accède uniquement aux éléments qu’il crée ou que tu sélectionnes. Ton compte sert à identifier cet espace. Aucune note n’est envoyée à GitHub.</p>
+ <p>Les données déjà présentes ici rejoignent ton compte à la première synchronisation. Sur un appareil partagé, utilise ton propre profil de navigateur. Déconnecter ce navigateur arrête les échanges et conserve les données locales.</p>
+ <p>Les changements hors ligne sont repris à la prochaine connexion au même compte. Si deux notes concurrentes diffèrent, les deux textes sont conservés dans la note. Pour les cases et la progression, la dernière modification prévaut.</p>
+ <p>L’autorisation est temporaire. Après expiration ou fermeture de la page, reconnecte-toi pour reprendre les échanges. Tu peux aussi <a href="https://myaccount.google.com/connections" rel="noopener noreferrer" target="_blank">retirer l’accès dans Google</a>.</p></details>
+</dialog>
 <dialog id="notebook" aria-labelledby="bookTitle">
  <div class="dlgHead"><h2 id="bookTitle">Mes notes</h2><button type="button" data-close>Fermer</button></div>
  <label for="noteTarget">Note pour</label>
@@ -666,7 +778,7 @@ footer a{font-weight:700;text-underline-offset:4px}
   <b>Effacer définitivement cette note ?</b>
   <div class="soundControls"><button type="button" id="cancelErase">Annuler</button><button type="button" id="doErase">Effacer</button></div>
  </div>
- <small class="finePrint">Enregistrement automatique dans ce navigateur uniquement. Tes notes restent privées et ne figurent ni sur la recette imprimée ni dans la liste de courses. Effacer les données du site les supprime.</small>
+ <small class="finePrint">Enregistrement automatique sur cet appareil. La connexion facultative à Google Drive permet de retrouver tes notes ailleurs. Elles ne figurent ni sur la recette imprimée ni dans la liste de courses.</small>
 </dialog>
 <dialog id="speechHelp" aria-labelledby="speechTitle">
  <div class="dlgHead"><h2 id="speechTitle">Commandes vocales</h2><button type="button" data-close>Fermer</button></div>
@@ -836,6 +948,7 @@ function updateCart(){
 }
 // Les identifiants restent stables quand les quantités ou le décor changent.
 // Garder aussi les ingrédients temporairement absents (isomalt).
+let driveEdit=()=>{}
 const cartKey='mesrecettes:poire-champagne-vanille:courses:v1';
 let checkedItems=new Set(),cartUnsaved=false;
 function readCart(){
@@ -866,11 +979,13 @@ $('#courses').addEventListener('change',e=>{
  else checkedItems.delete(c.name);
  saveCart();
  applyCart();
+ driveEdit('check',c.name);
 });
 $('#clear').onclick=()=>{
  checkedItems.clear();
  saveCart();
  applyCart();
+ driveEdit('clear');
 };
 function restoreCart(){readCart();applyCart()}
 window.addEventListener('storage',e=>{
@@ -971,6 +1086,7 @@ function saveNote(){
  noteTarget.selectedOptions[0].textContent=(text.trim()?'●  ':'')+noteHeading(id)
  noteStatus()
  refreshNotes()
+ driveEdit('note',id)
 }
 noteText.oninput=saveNote
 noteTarget.onchange=()=>loadNote(noteTarget.value)
@@ -1198,7 +1314,7 @@ function show(i){
  $('#stage').scrollTop=0;$('#instructions').scrollTop=0
  $('#prev').disabled=i===0
  $('#next').textContent=i===recipe.length-1?'Terminer ✓':'Suivante'
- remember();resume()
+ remember();resume();driveEdit("progress")
 }
 function leave(done=false){
  stopVoice()
@@ -1209,7 +1325,7 @@ function leave(done=false){
  closeKitchen()
  $('main').hidden=false
  document.body.classList.remove('reading')
- if(done){index=0;current=1;resume();remember();window.scrollTo(0,0)}
+ if(done){index=0;current=1;resume();remember();driveEdit("progress");window.scrollTo(0,0)}
  else $(target).scrollIntoView({block:'center'})
 }
 $('#steps').onclick=e=>{if(e.target.matches('[data-i]'))show(+e.target.dataset.i)}
@@ -1228,7 +1344,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight')show(index+1)
  if(e.key==='ArrowLeft')show(index-1)
 })
-for(const k of prefs)$('#'+k).onchange=change
+for(const k of prefs)$('#'+k).onchange=()=>{change();driveEdit('progress')}
 change()
 
 const clocks={
@@ -1649,4 +1765,495 @@ window.addEventListener('online',prepareOffline)
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',prepareOffline)
 prepareOffline()
 
+
+;(()=>{
+// Portée limitée aux fichiers créés ou sélectionnés avec MesRecettes.
+// Aucun jeton OAuth n'est conservé après fermeture de la page.
+const panel=$('#accountPanel'),badge=$('#accountButton'),status=$('#driveState')
+const scope='https://www.googleapis.com/auth/drive.file'
+const root='https://www.googleapis.com/drive/v3/',upload='https://www.googleapis.com/upload/drive/v3/files'
+const folderType='application/vnd.google-apps.folder'
+const meta='id,name,mimeType,shared,ownedByMe,trashed,parents,appProperties,version'
+const project='poire-vanille-1',storeKey='mesrecettes:drive:'+project
+const products=new Set([...Array.from(document.querySelectorAll('#courses input'),c=>c.name),'Isomalt alimentaire'])
+const validID=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,200}$/.test(id)
+const newID=()=>crypto.randomUUID()
+const format='mesrecettes/poire/1'
+let config,session,connecting=false,loading=false,busy=false,running=false
+let timer,expiry,again=false,backoff=0,delayed=false
+const recent=new Map()
+function readLocal(){
+ const raw=localStorage.getItem(storeKey)
+ return raw?JSON.parse(raw):null
+}
+function localSave(doc){
+ localStorage.setItem(storeKey,JSON.stringify(doc))
+}
+function avatar(user){
+ badge.querySelectorAll('img,.fullName').forEach(child=>child.remove())
+ badge.classList.remove('profile','named')
+ if(!user)return
+ badge.classList.add('named')
+ const label=document.createElement('b')
+ label.className='fullName'
+ label.textContent=user.displayName?.trim()||'Mon compte'
+ badge.append(label)
+ if(!user.photoLink)return
+ try{
+  const url=new URL(user.photoLink)
+  if(url.protocol!=='https:'||!/(^|\.)(googleusercontent\.com|ggpht\.com|google\.com)$/.test(url.hostname))return
+  const image=new Image(40,40)
+  image.referrerPolicy='no-referrer'
+  image.alt=''
+  image.hidden=true
+  image.onload=()=>{
+   if(!badge.contains(image))return
+   badge.classList.replace('named','profile')
+   image.hidden=false
+  }
+  image.onerror=()=>{if(badge.contains(image))badge.classList.replace('profile','named');image.remove()}
+  badge.append(image)
+  image.src=url.href
+ }catch{}
+}
+function display(msg,mode='idle'){
+ status.textContent=msg
+ status.toggleAttribute('data-error',mode==='error')
+ const label=session?.who?'Mon compte':'Connexion'
+ badge.querySelector('span').textContent=label
+ badge.dataset.mode=session?(mode==='ok'?'ok':'wait'):(mode==='expired'?'wait':'idle')
+ badge.title=msg
+ badge.setAttribute('aria-label',(session?.who?'Compte Google · '+(session.fullName||session.who):label)+' · '+msg)
+ $('#driveUser').textContent=session?.who||'Sur cet appareil'
+ $('#connectDrive').hidden=!!session||!config||loading
+ $('#connectDrive').disabled=connecting
+ $('#retryDrive').hidden=!!session||mode!=='error'
+ $('#quitDrive').hidden=!session
+ $('#folderSetup').hidden=!session?.ready||!!session.folder
+ $('#folderReady').hidden=!session?.folder
+ $('#startDrive').hidden=running
+ $('#syncDrive').hidden=!running
+ for(const el of panel.querySelectorAll('#syncDrive,#createFolder,#startDrive,#pickParent'))el.disabled=busy
+}
+function tip(text){return Object.assign(new Error(text),{userText:text})}
+function logout(message,expired=false){
+ const old=session
+ avatar(null)
+ session=null
+ old?.abort.abort()
+ running=busy=again=connecting=false
+ clearTimeout(timer);clearTimeout(expiry)
+ recent.clear()
+ display(message,expired?'expired':'idle')
+}
+function same(s){if(session!==s||s.abort.signal.aborted)throw tip('Session terminée.')}
+function mustPrivate(item){
+ if(!item||!validID(item.id)||!item.ownedByMe||item.shared||item.trashed)
+  throw tip('Synchronisation suspendue. Choisis un emplacement privé dans ton Drive et vérifie que les fichiers ne sont ni partagés ni supprimés.')
+ return item
+}
+async function request(s,url,opts={}){
+ same(s)
+ if(Date.now()>s.until)throw Object.assign(new Error(),{code:401})
+ const ctrl=new AbortController(),abort=()=>ctrl.abort()
+ s.abort.signal.addEventListener('abort',abort,{once:true})
+ const timeout=setTimeout(abort,20000)
+ try{
+  const res=await fetch(url,{...opts,headers:{...opts.headers,Authorization:'Bearer '+s.token},cache:'no-store',credentials:'omit',signal:ctrl.signal})
+  same(s)
+  if(!res.ok)throw Object.assign(new Error(),{code:res.status})
+  const result=await res.json()
+  same(s)
+  return result
+ }finally{clearTimeout(timeout);s.abort.signal.removeEventListener('abort',abort)}
+}
+function fail(s,e){
+ if(s!==session)return
+ if(e.code===401){logout('Autorisation expirée. Reconnecte-toi pour reprendre la synchronisation.',true);return}
+ const messages={403:'Accès refusé ou limite Drive atteinte. Vérifie les autorisations et l’espace disponible.',404:'Dossier ou fichier introuvable. Vérifie son emplacement et sa présence dans la corbeille.',429:'Limite de requêtes atteinte. Nouvel essai automatique plus tard.'}
+ const msg=e.userText||messages[e.code]||'Échange avec Drive interrompu. Tes modifications locales seront reprises à la prochaine synchronisation.'
+ if(!s.ready){logout(msg,true);return}
+ busy=false
+ backoff=Math.min(300000,Math.max(30000,backoff*2))
+ display(msg,'error')
+ if(running)plan(backoff)
+}
+async function list(s,q){
+ const items=[]
+ let pageToken
+ do{
+  const params=new URLSearchParams({spaces:'drive',q:'trashed = false and '+q,pageSize:'100',fields:'nextPageToken,incompleteSearch,files('+meta+')'})
+  if(pageToken)params.set('pageToken',pageToken)
+  const out=await request(s,root+'files?'+params)
+  if(out.incompleteSearch||!Array.isArray(out.files))throw tip('Lecture Drive incomplète. Réessaie dans un instant.')
+  items.push(...out.files)
+  pageToken=out.nextPageToken
+ }while(pageToken)
+ return items
+}
+function script(src,test){
+ if(test())return Promise.resolve()
+ return new Promise((ok,no)=>{
+  const el=document.createElement('script')
+  el.src=src;el.async=true
+  const stop=setTimeout(()=>{el.remove();no()},15000)
+  el.onload=()=>{clearTimeout(stop);test()?ok():no()}
+  el.onerror=()=>{clearTimeout(stop);el.remove();no()}
+  document.head.append(el)
+ })
+}
+async function prepare(){
+ if(loading||session||connecting)return
+ if(!navigator.onLine){display('Hors connexion. Tu peux continuer sur cet appareil et te reconnecter plus tard.','error');return}
+ if(!window.isSecureContext||location.protocol==='file:'){display('Ouvre MesRecettes en ligne pour connecter Google Drive.');return}
+ loading=true
+ display('Vérification de la connexion…')
+ try{
+  const res=await fetch('./google.json',{cache:'no-store',credentials:'omit'})
+  if(!res.ok)throw Error()
+  const cfg=await res.json()
+  if(!/^\d+-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(cfg.clientId)){
+   loading=false
+   display('La connexion Google n’est pas encore activée pour ce site. Tes données restent sur cet appareil.')
+   return
+  }
+  await script('https://accounts.google.com/gsi/client',()=>window.google?.accounts?.oauth2)
+  config=cfg
+  loading=false
+  display(readLocal()?'Reconnecte ton compte pour synchroniser les modifications.':'Choisis ton compte, puis le dossier où enregistrer tes données.')
+ }catch{
+  loading=false
+  display('Connexion indisponible. Vérifie le réseau, le stockage local et les autorisations Google de ton navigateur.','error')
+ }
+}
+badge.onclick=()=>{
+ panel.showModal()
+ panel.scrollTop=0
+ if(!config)prepare()
+ else if(session&&running&&!busy)plan(500)
+}
+$('#retryDrive').onclick=prepare
+$('#quitDrive').onclick=()=>logout('Déconnecté. La copie locale et les données de Drive sont conservées.')
+function presentFolder(s,folder){
+ same(s)
+ mustPrivate(folder)
+ if(folder.mimeType!==folderType||folder.appProperties?.mesrecettes!=='home')throw tip('Ce dossier ne correspond pas à MesRecettes.')
+ s.folder=folder.id
+ $('#openFolder').href='https://drive.google.com/drive/folders/'+folder.id
+ $('#openFolder').textContent='Ouvrir « '+folder.name+' » dans Drive ↗'
+}
+function metadata(s,id){
+ if(!validID(id))throw tip('Identifiant Drive invalide.')
+ return request(s,root+'files/'+id+'?fields='+encodeURIComponent(meta))
+}
+async function authorize(response){
+ connecting=false
+ if(response.error||!response.access_token||!google.accounts.oauth2.hasGrantedAllScopes(response,scope)){
+  display('Accès à Drive non accordé. La recette reste disponible sur cet appareil.','error');return
+ }
+ const duration=Math.max(1000,(Number(response.expires_in)||3600)*1000-15000)
+ const s=session={token:response.access_token,abort:new AbortController(),until:Date.now()+duration}
+ expiry=setTimeout(()=>{if(session===s)logout('Autorisation expirée. Reconnecte ton compte pour synchroniser.',true)},duration)
+ busy=true
+ display('Recherche de ton dossier MesRecettes…')
+ try{
+  const {user}=await request(s,root+'about?fields=user(permissionId,emailAddress,displayName,photoLink)')
+  same(s)
+  if(!validID(user?.permissionId))throw tip('Impossible d’identifier le compte Drive.')
+  const prior=readLocal()
+  if(prior&&prior.owner!==user.permissionId)throw tip('Ces données sont liées à un autre compte. Utilise le compte initial ou un autre profil de navigateur. Aucun transfert effectué.')
+  s.owner=user.permissionId
+  s.who=user.emailAddress||user.displayName||'Google Drive'
+  s.fullName=user.displayName
+  avatar(user)
+  const homes=await list(s,"mimeType = '"+folderType+"' and appProperties has { key='mesrecettes' and value='home' }")
+  same(s)
+  if(prior&&!homes.some(f=>f.id===prior.home))throw tip('Ton dossier d’origine est introuvable. Vérifie la corbeille de Drive avant de te reconnecter.')
+  if(!prior&&homes.length>1)throw tip('Plusieurs dossiers MesRecettes détectés. Conserve un seul dossier actif avant de reconnecter cet appareil.')
+  const folder=prior?homes.find(f=>f.id===prior.home):homes[0]
+  if(folder)presentFolder(s,folder)
+  s.ready=true;busy=false
+  $('#pickParent').hidden=!config.pickerKey
+  $('#destination').textContent='Dans Mon Drive'
+  if(prior){start();return}
+  display(folder?'Dossier retrouvé. Tes données locales seront réunies avec celles de Drive.':'Crée un dossier privé. Tu peux le déplacer dans Drive avant de lancer la première synchronisation.')
+ }catch(e){fail(s,e)}
+}
+$('#connectDrive').onclick=()=>{
+ if(!config||connecting||session)return
+ try{
+  localStorage.getItem(storeKey)
+  connecting=true;display('Choisis ton compte dans la fenêtre Google.')
+  const client=google.accounts.oauth2.initTokenClient({
+   client_id:config.clientId,scope,include_granted_scopes:false,callback:authorize,
+   error_callback:()=>{connecting=false;display('Fenêtre fermée ou bloquée. Autorise les fenêtres Google puis réessaie.','error')}
+  })
+  client.requestAccessToken({prompt:'select_account'})
+ }catch{connecting=false;display('Impossible de lancer Google. Vérifie le stockage et les fenêtres autorisées.','error')}
+}
+$('#pickParent').onclick=async()=>{
+ const s=session
+ if(!s||busy)return
+ busy=true;display('Ouverture du sélecteur Google…')
+ try{
+  await script('https://apis.google.com/js/api.js',()=>window.gapi?.load)
+  await new Promise((ok,no)=>gapi.load('picker',{callback:ok,onerror:no,timeout:14000,ontimeout:no}))
+  same(s)
+  const type=google.picker
+  const view=new type.DocsView(type.ViewId.FOLDERS).setIncludeFolders(true).setSelectFolderEnabled(true).setOwnedByMe(true)
+  const picker=new type.PickerBuilder().setAppId(config.clientId.split('-')[0]).setDeveloperKey(config.pickerKey)
+   .setOAuthToken(s.token).setLocale('fr').setTitle('Choisir un dossier privé').addView(view)
+   .setCallback(async result=>{
+    if(session!==s||!['picked','cancel','error'].includes(result.action))return
+    if(!panel.open)panel.showModal()
+    try{
+     if(result.action==='error')throw tip('Sélection indisponible. Tu peux déplacer le dossier dans Drive après sa création.')
+     if(result.action==='picked'){
+      const dest=mustPrivate(await metadata(s,result.docs[0].id))
+      if(dest.mimeType!==folderType)throw tip('Choisis un dossier.')
+      s.parent=dest.id
+      $('#destination').textContent='Dans « '+dest.name+' »'
+     }
+     busy=false;display('Vérifie le nom et l’emplacement avant la création.')
+    }catch(e){fail(s,e)}
+   }).build()
+  panel.close();picker.setVisible(true)
+ }catch{if(session===s&&!panel.open)panel.showModal();fail(s,tip('Sélecteur indisponible. Tu peux déplacer le dossier dans Drive avant de synchroniser.'))}
+}
+$('#createFolder').onclick=async()=>{
+ const s=session,name=$('#folderName').value.trim()
+ if(!s||busy||s.folder)return
+ if(!name||name.includes('/')){display('Saisis un nom de dossier sans barre oblique.','error');return}
+ busy=true;display('Création du dossier…')
+ try{
+  const homes=await list(s,"mimeType = '"+folderType+"' and appProperties has { key='mesrecettes' and value='home' }")
+  if(homes.length>1)throw tip('Plusieurs dossiers MesRecettes détectés. Vérifie ton Drive.')
+  if(s.parent)mustPrivate(await metadata(s,s.parent))
+  const folder=homes[0]||await request(s,root+'files?fields='+encodeURIComponent(meta),{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({name,mimeType:folderType,parents:[s.parent||'root'],appProperties:{mesrecettes:'home'}})
+  })
+  presentFolder(s,folder)
+  busy=false;display('Dossier prêt. Tu peux le déplacer dans Drive dès maintenant, avant d’y envoyer tes données.')
+ }catch(e){fail(s,e)}
+}
+// Chaque navigateur écrit uniquement sa propre réplique. Les versions des
+// notes distinguent une correction d’une modification concurrente hors ligne.
+function settings(){
+ return Object.fromEntries([...prefs.map(k=>[k,$('#'+k).value]),['step',current]])
+}
+function valid(key,v){
+ if(key==='guide')return v&&typeof v==='object'&&prefs.every(k=>[...$('#'+k).options].some(o=>o.value===v[k]))&&Number.isInteger(v.step)&&Object.hasOwn(steps,String(v.step))
+ if(key.startsWith('note:'))return noteIDs.includes(key.slice(5))&&typeof v==='string'
+ return key.startsWith('item:')&&products.has(key.slice(5))&&typeof v==='boolean'
+}
+const badData=()=>tip('Un fichier de synchronisation est illisible ou incompatible. Aucun remplacement automatique.')
+const deviceOK=d=>typeof d==='string'&&/^[a-f0-9-]{36}$/.test(d)
+function parse(doc){
+ if(!doc||doc.format!==format||!deviceOK(doc.device)||!doc.fields||typeof doc.fields!=='object'||Array.isArray(doc.fields))throw badData()
+ for(const [k,versions] of Object.entries(doc.fields)){
+  if(!Array.isArray(versions)||!versions.length)throw badData()
+  for(const item of versions){
+   if(!item||!deviceOK(item.by)||!Number.isSafeInteger(item.time)||item.time<1||!valid(k,item.value))throw badData()
+   if(!item.seen||typeof item.seen!=='object'||Object.entries(item.seen).some(([id,t])=>!deviceOK(id)||!Number.isSafeInteger(t)||t<1||t>=item.time))throw badData()
+  }
+ }
+ return doc
+}
+function edit(doc,key,value,initial=false){
+ const seen={}
+ for(const it of doc.fields[key]||[]){
+  for(const [id,t] of Object.entries(it.seen))seen[id]=Math.max(t,seen[id]||0)
+  seen[it.by]=Math.max(it.time,seen[it.by]||0)
+ }
+ const time=initial?1:Math.max(Date.now(),...Object.values(seen).map(t=>t+1))
+ doc.fields[key]=[{by:doc.device,time,value,seen}]
+}
+function seed(s){
+ const doc={format,home:s.folder,owner:s.owner,device:newID(),fields:{}}
+ for(const id of noteIDs)if(readNote(id))edit(doc,'note:'+id,readNote(id),true)
+ for(const name of checkedItems)if(products.has(name))edit(doc,'item:'+name,true,true)
+ const guide=settings()
+ if(guide.step!==1||guide.decor!=='p'||guide.n!=='6'||guide.d!=='24'||guide.insert!=='20')edit(doc,'guide',guide,true)
+ return doc
+}
+function combine(doc,others){
+ const result={...doc,fields:{}}
+ const sources=[doc,...others].map(x=>x.fields)
+ const keys=new Set(sources.flatMap(src=>Object.keys(src)))
+ for(const key of [...keys].sort()){
+  const all=sources.flatMap(src=>src[key]||[])
+  const unique=[...new Map(all.map(it=>[it.by+'-'+it.time,it])).values()]
+  unique.sort((a,b)=>b.time-a.time||b.by.localeCompare(a.by))
+  const versions=key.startsWith('note:')?unique.filter(it=>!unique.some(other=>other.seen[it.by]>=it.time)):unique.slice(0,1)
+  if(!versions.length)throw badData()
+  result.fields[key]=versions
+ }
+ return result
+}
+function noteValue(versions){
+ return [...new Set(versions.map(x=>x.value).filter(Boolean))].join('\n\n— Autre version —\n\n')
+}
+function restoreGuide(guide){
+ if(!guide)return
+ if(!reader.hidden){delayed=true;return}
+ delayed=false
+ if(prefs.every(k=>$('#'+k).value===guide[k])&&current===guide.step)return
+ for(const k of prefs)$('#'+k).value=guide[k]
+ current=guide.step
+ change()
+}
+function restore(doc){
+ const items=new Set(checkedItems)
+ for(const [key,versions] of Object.entries(doc.fields)){
+  if(key.startsWith('note:')){
+   const id=key.slice(5),value=noteValue(versions)
+   if(value===readNote(id))continue
+   if(value)localStorage.setItem(notePrefix+id,value)
+   else localStorage.removeItem(notePrefix+id)
+  }else if(key.startsWith('item:')){
+   const name=key.slice(5)
+   if(versions[0].value)items.add(name)
+   else items.delete(name)
+  }
+ }
+ if(items.size!==checkedItems.size||[...items].some(x=>!checkedItems.has(x))){
+  checkedItems=items;saveCart();applyCart()
+ }
+ restoreGuide(doc.fields.guide?.[0].value)
+ refreshNotes()
+}
+driveEdit=(kind,id)=>{
+ try{
+  const doc=readLocal()
+  if(!doc)return
+  if(kind==='note')edit(doc,'note:'+id,readNote(id))
+  if(kind==='check')edit(doc,'item:'+id,checkedItems.has(id))
+  if(kind==='clear')for(const name of products)edit(doc,'item:'+name,false)
+  if(kind==='progress'){delayed=false;edit(doc,'guide',settings())}
+  localSave(doc)
+  if(running){
+   display(navigator.onLine?'Modifications en attente…':'Hors connexion. Modifications conservées ici.','wait')
+   plan(1300)
+  }
+ }catch{if(session)display('Sauvegarde locale impossible. Vérifie l’espace disponible.','error')}
+}
+window.addEventListener('storage',e=>{
+ if(e.key!==storeKey&&e.key!==null)return
+ try{
+  const doc=readLocal()
+  if(!doc){if(session)logout('Données locales effacées.');return}
+  if(session&&session.owner!==doc.owner){logout('Changement de compte dans un autre onglet.');return}
+  restoreGuide(parse(doc).fields.guide?.[0].value)
+  if(running)plan(1800)
+ }catch{if(session)logout('Vérifie les données locales.')}
+})
+new MutationObserver(()=>{
+ if(delayed&&reader.hidden){
+  try{restoreGuide(readLocal()?.fields.guide?.[0].value)}catch{}
+ }
+}).observe(reader,{attributes:true,attributeFilter:['hidden']})
+async function publish(s,doc,file){
+ const content=JSON.stringify({format,device:doc.device,fields:doc.fields})
+ const fields='&fields='+encodeURIComponent(meta)
+ const headers={}
+ let url,body
+ if(file){
+  url=upload+'/'+file.id+'?uploadType=media'+fields
+  headers['Content-Type']='application/json; charset=UTF-8'
+  body=content
+ }else{
+  const boundary='mr_'+newID()
+  const info={name:'Entremets poire • '+doc.device.slice(0,8)+'.json',mimeType:'application/json',parents:[s.folder],appProperties:{mesrecettes:project,device:doc.device}}
+  url=upload+'?uploadType=multipart'+fields
+  headers['Content-Type']='multipart/related; boundary='+boundary
+  body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(info)+'\r\n--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+content+'\r\n--'+boundary+'--'
+ }
+ const saved=mustPrivate(await request(s,url,{method:file?'PATCH':'POST',headers,body}))
+ recent.set(saved.id,{version:saved.version,doc:JSON.parse(content)})
+}
+function plan(ms){
+ if(!running)return
+ clearTimeout(timer)
+ timer=setTimeout(sync,ms)
+}
+async function reconcile(s){
+ same(s)
+ if(book.open){again=true;return}
+ const folder=mustPrivate(await metadata(s,s.folder))
+ presentFolder(s,folder)
+ const files=await list(s,"'"+s.folder+"' in parents and appProperties has { key='mesrecettes' and value='"+project+"' }")
+ const docs=[]
+ for(const file of files){
+  mustPrivate(file)
+  if(file.mimeType!=='application/json'||!file.parents?.includes(s.folder))throw badData()
+  let cached=recent.get(file.id)
+  if(!cached||!file.version||cached.version!==file.version){
+   const data=await request(s,root+'files/'+file.id+'?alt=media')
+   if(parse(data).device!==file.appProperties?.device)throw badData()
+   cached={version:file.version,doc:data}
+   recent.set(file.id,cached)
+  }
+  docs.push(cached.doc)
+ }
+ same(s)
+ if(book.open){again=true;return}
+ const local=parse(readLocal())
+ if(local.owner!==s.owner||local.home!==s.folder)throw tip('Compte ou dossier différent. Aucun transfert effectué.')
+ const ours=files.filter(f=>f.appProperties.device===local.device)
+ if(ours.length>1)throw tip('Plusieurs fichiers pour ce navigateur. Vérifie ton dossier Drive.')
+ const merged=combine(local,docs)
+ if(!merged.fields.guide)edit(merged,'guide',settings())
+ if(JSON.stringify(merged.fields)!==JSON.stringify(local.fields)){
+  restore(merged)
+  localSave(merged)
+ }
+ const before=ours.length?recent.get(ours[0].id).doc.fields:null
+ if(JSON.stringify(before)!==JSON.stringify(merged.fields))await publish(s,merged,ours[0])
+ same(s)
+ if(JSON.stringify(readLocal()?.fields)!==JSON.stringify(merged.fields))again=true
+}
+async function sync(){
+ if(!running||!session)return
+ if(busy){again=true;return}
+ clearTimeout(timer)
+ if(book.open){display('Synchronisation à la fermeture des notes.','wait');return}
+ if(!navigator.onLine){display('Hors connexion. Modifications conservées ici.','wait');return}
+ const s=session
+ busy=true;again=false
+ display('Synchronisation en cours…','wait')
+ try{
+  if(unsavedNotes.size||cartUnsaved)throw tip('Sauvegarde locale impossible. Vérifie l’espace disponible avant de continuer.')
+  if(navigator.locks)await navigator.locks.request(storeKey,{signal:s.abort.signal},()=>reconcile(s))
+  else await reconcile(s)
+  same(s)
+  busy=false;backoff=0
+  if(again){display('Mise à jour en attente…','wait');plan(1200);return}
+  display('Synchronisé à '+new Date().toLocaleTimeString('fr-FR')+'.','ok')
+  if(!document.hidden)plan(60000)
+ }catch(e){fail(s,e)}
+}
+function start(){
+ if(!session?.folder||busy||running)return
+ try{
+  const doc=readLocal()
+  if(doc&&(doc.owner!==session.owner||doc.home!==session.folder))throw tip('Le compte ou le dossier a changé. Aucun transfert effectué.')
+  if(!doc)localSave(seed(session))
+  running=true
+  sync()
+ }catch(e){display(e.userText||'Stockage indisponible. Vérifie les réglages du navigateur.','error')}
+}
+$('#startDrive').onclick=start
+$('#syncDrive').onclick=sync
+book.addEventListener('close',()=>plan(150))
+window.addEventListener('online',()=>{if(running)plan(300);else if(panel.open&&!session)prepare()})
+window.addEventListener('offline',()=>{if(running){clearTimeout(timer);display('Hors connexion. Modifications conservées ici.','wait')}})
+window.addEventListener('pagehide',()=>{if(session)logout('Reconnecte-toi pour reprendre la synchronisation.',true)})
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)plan(500)
+ else if(running&&!busy&&!book.open&&badge.dataset.mode==='wait')sync()
+})
+try{if(readLocal())display('Reconnecte-toi pour mettre à jour tes données.','expired')}catch{}
+
+})()
 </script></body></html>
