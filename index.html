@@ -628,11 +628,6 @@ footer a{font-weight:700;text-underline-offset:4px}
 .switch .accountButton{margin:0;justify-self:end;border:0;border-radius:30px;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 18px;color:white;background:linear-gradient(112deg,#804707,#a9321d 56%,#892020);box-shadow:0 2px 6px #672e1117;position:relative}
 .switch .accountButton[data-mode="ok"]{background:linear-gradient(110deg,#416635,#13554b)}
 .switch .accountButton[data-mode="wait"]:after{content:'';position:absolute;top:0;right:2px;width:10px;height:10px;border-radius:100%;background:#ffcb54;border:2px solid var(--paper)}
-#accountPanel{padding:0 24px 21px;width:min(516px,94vw);line-height:1.48}
-#accountPanel .dlgHead{align-items:center;gap:5px}
-#accountPanel .dlgHead h2{font-size:clamp(1.34rem,6vw,1.9rem)}
-#accountPanel p{margin:11px 0}
-#accountPanel .accountIntro{font-size:1.02rem}
 .benefits{list-style:none;padding:0;margin:16px 0;display:grid;gap:14px}
 .benefits li{position:relative;padding-left:34px;font-size:.95rem;color:#39534a}
 .benefits b{display:block;color:#154b42;font-size:1rem}
@@ -643,10 +638,6 @@ footer a{font-weight:700;text-underline-offset:4px}
 #driveState[data-error]{color:#8e3518}
 .driveBox button{width:100%;margin:12px 0 0;border-radius:24px;font-size:1rem}
 #connectDrive{background:#fff;border:1px solid #747775;color:#1f1f1f;font-weight:500}
-#quitDrive{border:0;background:none;text-decoration:underline;text-underline-offset:3px;margin:3px 0 -6px}
-#accountPanel small,#accountPanel details{font-size:.9rem;color:#456056}
-#accountPanel details{margin-top:14px}
-#accountPanel summary{cursor:pointer}
 #folderSetup,#folderReady{margin-top:12px}
 #folderName{margin:4px 0;padding:9px 10px;width:100%;font:inherit;color:var(--green);border:1px solid #9db7a7;border-radius:8px}
 #folderReady a{display:inline-block;font-weight:700;margin-bottom:6px;color:var(--green)}
@@ -668,22 +659,6 @@ footer a{font-weight:700;text-underline-offset:4px}
  .wordmark b{-webkit-background-clip:text;background-clip:text;color:transparent}
 }
 @media (forced-colors:active){.wordmark b{color:LinkText!important;background:none!important;-webkit-text-stroke:0!important}}
-#profileSettings{padding:0 0 15px;border:0;margin:15px 0 8px;min-width:0}
-#profileSettings legend,#nickField label{display:block;font-weight:700;color:var(--green);padding:0;margin:0 0 8px}
-.profileModes{display:flex;gap:4px;padding:4px;background:#ecece4;border-radius:26px}
-.profileModes label{flex:1;position:relative;cursor:pointer;margin:0}
-.profileModes label:last-child{flex:1.28}
-.profileModes input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
-.profileModes span{display:flex;justify-content:center;align-items:center;font-size:.93rem;min-height:40px;border-radius:24px;color:var(--green);font-weight:700}
-.profileModes input:checked+span{background:var(--green);color:white;box-shadow:0 1px 4px #163e3420}
-.profileModes input:focus-visible+span{outline:3px solid #bc8839;outline-offset:1px}
-.profileModes input:disabled,.profileModes input:disabled+span{cursor:not-allowed}
-.profileModes input:disabled+span{color:#73766e;text-decoration:line-through}
-#nickField{margin:12px 0 0}
-#profileNick{background:white;border:1px solid #aebfb4;border-radius:10px;padding:10px 12px;font:inherit;width:100%;color:var(--green)}
-#profileHelp{margin-top:8px;display:block}
-#accountPanel:has(#profileSettings:not([hidden])) :is(.accountIntro,.benefits){display:none}
-@media screen and (max-width:400px){.profileModes span{font-size:.82rem}}
 /* Le mode texte reste lisible indépendamment de l’état de synchronisation. */
 .switch #accountButton.named,.switch #accountButton.named:hover,.switch #accountButton.named:focus-visible{
  background:#fff;border:2px solid #aa3025;color:#103e34;filter:none;box-shadow:none
@@ -698,19 +673,44 @@ footer.siteFooter p{margin:0 0 14px;max-width:760px;font-size:.97rem}
 footer.siteFooter .legalLinks a:last-child{margin-left:auto}
 @media(max-width:680px){footer.siteFooter .legalLinks{flex-direction:column;align-items:flex-start;gap:12px}footer.siteFooter .legalLinks a:last-child{margin-left:0}}
 
-.rememberBox{border-top:1px solid #c8d8cd;margin-top:12px;padding-top:12px}
-.rememberBox label{display:flex;align-items:center;gap:10px;font-size:.95rem;line-height:1.35;color:#123e34;font-weight:700;cursor:pointer}
-#rememberDrive{width:20px;height:20px;flex-shrink:0;margin:0;accent-color:#175043}
-#rememberHelp{display:block;line-height:1.42;margin:6px 0 0 30px}
-
-/* Menu du compte */
 .accountTools{position:relative;justify-self:end;min-width:0;z-index:1}
-#accountActions{position:absolute;right:0;top:calc(100% + 8px);width:min(17rem,calc(100vw - 32px));padding:10px;background:white;border:1px solid #d8dfd8;border-radius:16px;box-shadow:0 12px 30px #15251c24}
-#accountActions button{width:100%;margin:0;min-height:44px;padding:10px 12px;font-size:.94rem;border-radius:9px}
-#menuProfile{display:flex;align-items:center;gap:10px;border:none;background:white;color:var(--ink)}
-#menuProfile:hover,#menuProfile:focus-visible{background:#edf4ee}
-#menuProfile svg:last-child{margin-left:auto}
-#accountActions #menuLogout{margin-top:7px;border:1px solid #bd871d;color:#291f0c;background:linear-gradient(#f2cf76,#d4a135)}
+#accountActions{position:absolute;right:0;top:calc(100% + 8px);width:min(19rem,calc(100vw - 32px));max-height:calc(100dvh - 106px);overflow:auto;overscroll-behavior:contain;padding:9px;background:white;border:1px solid #d8dfd8;border-radius:16px;box-shadow:0 12px 30px #15251c24}
+#accountActions :is(a,button){display:flex;align-items:center;text-align:left;gap:11px;width:100%;margin:0;min-height:46px;padding:10px 11px;font-size:.965rem;line-height:1.35;white-space:normal;border:none;background:white;color:var(--ink);border-radius:9px}
+#accountActions svg{flex:none;color:#366557}
+#accountActions span{flex:1}
+#accountActions :is(a,button):is(:hover,:focus-visible){background:#edf4ee}
+#accountActions .backMenu{border-radius:0;border-bottom:1px solid #dce5dc;color:#77511b;margin-bottom:5px}
+#accountActions .backMenu svg{color:inherit}
+#accountActions #menuLogout{justify-content:center;margin-top:7px;border:1px solid #bd871d;color:#291f0c;background:linear-gradient(#f2cf76,#d4a135)}
+.accountDialog{width:min(460px,94vw);padding:0 clamp(16px,5vw,25px) 22px;line-height:1.47;box-shadow:0 14px 50px #06281d33}
+.accountDialog .dlgHead{padding:14px 0;margin-bottom:17px}
+.accountDialog .dlgHead h2{font-size:clamp(1.38rem,5.75vw,1.8rem);line-height:1.14;text-wrap:balance}
+.accountDialog .dlgHead button{display:grid;place-items:center;min-height:40px;width:40px;height:40px;flex:none;padding:0;border-radius:50%;margin:0}
+.accountDialog small,#loginDetails p{font-size:.94rem;color:#425b53;line-height:1.42}
+.accountDialog p{margin:12px 0}
+.accountDialog .driveBox{margin:0;padding:16px}
+#driveUser{font-size:1.07rem}
+#driveState{font-size:1rem}
+#syncDrive{display:flex;gap:9px;justify-content:center;align-items:center;line-height:1.25;padding:11px 8px;margin:17px 0 0}
+#syncDrive svg{flex:none}
+#folderReady{margin-top:18px;border-top:1px solid #c8d7ce;padding-top:15px}
+#folderReady a{text-underline-offset:3px;line-height:1.45}
+#rememberHelp:not(:empty){margin-top:10px}
+#rememberHelp:empty{display:none}
+#profileSettings{display:grid;gap:10px;padding:0;border:0;margin:0;min-width:0}
+.profileOption{border:1px solid #d7dfd9;padding:12px 14px;border-radius:14px;background:white;min-height:58px}
+.profileOption:has(input:checked){background:#eaf2eb;border-color:#508272}
+label.profileOption,.nickOption label{display:flex;align-items:center;gap:12px;cursor:pointer}
+.profileOption span{color:var(--ink);font-weight:700;font-size:1.05rem}
+.profileOption small{display:block;font-weight:400;margin-top:2px}
+.profileOption input[type=radio]{width:20px;height:20px;flex:none;margin:0;accent-color:var(--green)}
+.profileOption input:disabled+span{color:#64736c}
+#photoPreview{margin-left:auto;border-radius:50%;object-fit:cover}
+#profileNick{background:#fff;border:1px solid #aebfb4;border-radius:9px;padding:9px 11px;font:inherit;width:100%;margin:10px 0 2px;color:var(--green)}
+#profileHelp{display:block;margin-top:16px}
+#infoPanel h3{margin:18px 0 5px;font:700 1.06rem DMSans,system-ui}
+#infoPanel p{margin:0 0 9px}
+@media(max-width:365px){.accountDialog .driveBox{padding:13px}#syncDrive{font-size:.93rem}#syncDrive svg{display:none}.accountDialog .profileOption{padding:11px}}
 </style></head>
 <body><main id="accueil">
 <header class="switch">
@@ -723,12 +723,22 @@ footer.siteFooter .legalLinks a:last-child{margin-left:auto}
  <span>Connexion</span>
 </button>
 <div id="accountActions" role="group" aria-label="Menu du compte" hidden>
- <button type="button" id="menuProfile" aria-haspopup="dialog" aria-controls="accountPanel">
-  <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>
-  Profil et synchronisation
-  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
- </button>
- <button type="button" id="menuLogout">Déconnexion</button>
+ <div id="mainMenu">
+  <button type="button" id="menuProfile" aria-controls="profileMenu" aria-expanded="false"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg><span>Profil et synchronisation</span><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+  <button type="button" id="menuLogout">Déconnexion</button>
+ </div>
+ <div id="profileMenu" hidden>
+  <button type="button" class="backMenu" data-back="mainMenu" aria-label="Profil et synchronisation, retour au menu du compte"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Profil et synchronisation</button>
+  <button type="button" id="showProfile" aria-haspopup="dialog" aria-controls="profilePanel"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg><span>Affichage du compte</span></button>
+  <button type="button" id="showSync" aria-haspopup="dialog" aria-controls="accountPanel"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5v6h-6M3 19v-6h6M5 8a8.3 8.3 0 0 1 15.5 2M19 16a8.3 8.3 0 0 1-15.5-2"/></svg><span>Synchroniser</span></button>
+  <button type="button" id="showLegal" aria-controls="legalMenu" aria-expanded="false"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H5V2h1m8 0v6h5M9 12h6m-6 5h6"/></svg><span>Informations légales</span><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+ </div>
+ <div id="legalMenu" hidden>
+  <button type="button" class="backMenu" data-back="profileMenu" aria-label="Informations légales, retour à Profil et synchronisation"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Informations légales</button>
+  <a id="privacyLink" href="https://mesrecettes.rondolat.com/confidentialite.html" target="_blank" rel="noopener noreferrer">Politique de confidentialité<svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L9 15M10 5H4v15h15v-6"/></svg></a>
+  <a href="https://mesrecettes.rondolat.com/conditions.html" target="_blank" rel="noopener noreferrer">Conditions d’utilisation<svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L9 15M10 5H4v15h15v-6"/></svg></a>
+  <button type="button" id="showInfo" aria-haspopup="dialog" aria-controls="infoPanel"><span>Confidentialité et fonctionnement</span></button>
+ </div>
 </div>
 </div>
 </div>
@@ -807,34 +817,20 @@ footer.siteFooter .legalLinks a:last-child{margin-left:auto}
 <div id="stage"><div id="visual"><img id="photo" alt="" draggable="false"><span id="photoStep" role="img"></span><button type="button" id="expand" title="Plein écran" aria-label="Plein écran"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="enlarge" d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/><path class="shrink" d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button><div id="timed" hidden></div><button id="soundProblem" hidden>Son inactif · Vérifier</button></div><div id="instructions" tabindex="0" aria-live="polite"></div></div>
 <div id="turn"><button id="prev">Précédente</button><div id="middle"><span id="now"></span><button id="wakeInfo" aria-label="Veille de l’écran et son"></button></div><button class="primary" id="next"></button></div>
 </section>
-<dialog id="accountPanel" aria-labelledby="accountTitle">
- <div class="dlgHead"><h2 id="accountTitle">Mes appareils</h2><button type="button" data-close>Fermer</button></div>
- <fieldset id="profileSettings" hidden>
-  <legend>Affichage du compte</legend>
-  <div class="profileModes">
-   <label><input id="usePhoto" name="badgeMode" type="radio" value="photo"><span>Photo</span></label>
-   <label><input id="useNick" name="badgeMode" type="radio" value="nick"><span>Surnom</span></label>
-   <label><input id="useAccount" name="badgeMode" type="radio" value="account"><span>MonCompte</span></label>
-  </div>
-  <div id="nickField" hidden>
-   <label for="profileNick">Ton surnom</label>
-   <input id="profileNick" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="16 caractères maximum" aria-describedby="profileHelp">
-  </div>
-  <small id="profileHelp" role="status"></small>
- </fieldset>
- <p class="accountIntro">Retrouve ta recette sur ton téléphone, ta tablette et ton ordinateur en choisissant le même compte Google.</p>
+<dialog class="accountDialog" id="accountPanel" aria-labelledby="accountPanelTitle">
+ <div class="dlgHead"><h2 id="accountPanelTitle">Connexion</h2><button type="button" aria-label="Fermer" data-close><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+ <div id="loginIntro">
+ <p>Connecte ton compte Google pour retrouver tes données sur tes appareils.</p>
  <ul class="benefits">
-  <li><b>Notes personnelles</b>Retrouve tes remarques sur la recette et sur chaque étape, y compris les modifications et suppressions.</li>
-  <li><b>Ingrédients</b>Garde les mêmes ingrédients cochés et les bonnes quantités grâce aux réglages de la recette.</li>
-  <li><b>Pas à pas</b>Reprends à la dernière étape consultée. Les minuteurs restent sur l’appareil qui les a lancés.</li>
+  <li><b>Notes personnelles</b>Retrouve tes remarques à chaque étape.</li>
+  <li><b>Ingrédients</b>Conserve tes réglages et tes cases cochées.</li>
+  <li><b>Préparation</b>Reprends la recette à la dernière étape.</li>
  </ul>
+ </div>
  <div class="driveBox">
   <strong id="driveUser">Sur cet appareil</strong>
   <div id="driveState" role="status" aria-live="polite"></div>
-  <div class="rememberBox">
-   <label for="rememberDrive"><input type="checkbox" autocomplete="off" id="rememberDrive" aria-describedby="rememberHelp">Rester connecté sur cet appareil</label>
-   <small id="rememberHelp" role="status">Sur un appareil personnel uniquement. La session reprend tant que Google autorise l’accès.</small>
-  </div>
+  <button id="syncDrive" type="button" class="primary" hidden><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5v6h-6M3 19v-6h6M5 8a8.3 8.3 0 0 1 15.5 2M19 16a8.3 8.3 0 0 1-15.5-2"/></svg>Synchroniser maintenant</button>
   <div id="folderSetup" hidden>
    <label for="folderName">Nom du dossier à créer</label>
    <input type="text" id="folderName" value="MesRecettes" maxlength="70" autocomplete="off">
@@ -843,22 +839,46 @@ footer.siteFooter .legalLinks a:last-child{margin-left:auto}
    <button id="createFolder" type="button" class="primary">Créer le dossier</button>
   </div>
   <div id="folderReady" hidden>
-   <a id="openFolder" rel="noopener noreferrer" target="_blank">Ouvrir le dossier</a>
-   <small>Pour changer son emplacement, déplace ce dossier dans Google Drive. MesRecettes suivra le déplacement.</small>
-   <button id="startDrive" type="button" class="primary">Synchroniser dans ce dossier</button>
+   <a id="openFolder" rel="noopener noreferrer" target="_blank">Ouvrir MesRecettes dans Drive</a>
+   <small>Tu peux déplacer le dossier dans ton Drive. MesRecettes le retrouvera au nouvel emplacement. Garde-le privé.</small>
+   <button id="startDrive" type="button" class="primary" hidden>Synchroniser dans ce dossier</button>
   </div>
   <button id="connectDrive" type="button" hidden>Se connecter avec Google</button>
+  <button id="forgetAccount" type="button" hidden>Oublier ce compte</button>
   <button id="retryDrive" type="button" hidden>Réessayer</button>
-  <button id="syncDrive" type="button" class="primary" hidden>Synchroniser maintenant</button>
-  <button id="quitDrive" type="button" hidden>Se déconnecter</button>
+  <small id="rememberHelp" role="status"></small>
  </div>
- <small>Connexion facultative. Avec ton accord, MesRecettes utilise ton identité Google pour afficher ton compte et enregistre ton profil et tes données de recette dans ton dossier Drive privé. La recette reste accessible sans compte.</small>
+ <div id="loginDetails">
+ <p>La connexion est facultative. Ton navigateur mémorise automatiquement la session et ton compte Google. Sur un appareil partagé, utilise ton propre profil et choisis « Déconnexion » après usage.</p>
  <div class="legalLinks"><a target="_blank" rel="noopener noreferrer" href="https://mesrecettes.rondolat.com/confidentialite.html">Politique de confidentialité</a><a target="_blank" rel="noopener noreferrer" href="https://mesrecettes.rondolat.com/conditions.html">Conditions d’utilisation</a></div>
- <details><summary>Confidentialité et fonctionnement</summary>
- <p>Tes données sont stockées dans le dossier choisi, avec un fichier de recette par navigateur et un profil commun. Ton choix d’affichage et ton surnom sont enregistrés dans Drive. Ta photo reste chez Google. Garde ce dossier privé et évite de modifier les fichiers à la main. Le site accède uniquement aux éléments qu’il crée ou que tu sélectionnes. Ton compte sert à identifier cet espace. Aucune note n’est envoyée à GitHub.</p>
- <p>Les données déjà présentes ici rejoignent ton compte à la première synchronisation. Sur un appareil partagé, utilise ton propre profil de navigateur. Déconnecter ce navigateur arrête les échanges et conserve les données locales.</p>
- <p>Les modifications de la recette hors ligne sont reprises à la prochaine connexion au même compte. Pour le profil, attends la confirmation de Drive avant de quitter la page. Si deux notes concurrentes diffèrent, les deux textes sont conservés dans la note. Pour les cases et la progression, la dernière modification prévaut.</p>
- <p>L’autorisation est temporaire. Si tu coches « Rester connecté », le navigateur conserve un accès chiffré jusqu’à son expiration et peut présélectionner ton compte pendant 30 jours. Toute personne utilisant ce profil de navigateur peut alors reprendre ta session. Décoche la case pour oublier le compte ou déconnecte-toi pour fermer la session sur ce navigateur. Tu peux aussi <a href="https://myaccount.google.com/connections" rel="noopener noreferrer" target="_blank">retirer l’accès dans Google</a>.</p></details>
+ </div>
+</dialog>
+<dialog class="accountDialog" id="profilePanel" aria-labelledby="profilePanelTitle">
+ <div class="dlgHead"><h2 id="profilePanelTitle">Affichage du compte</h2><button type="button" aria-label="Fermer" data-close><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+ <fieldset id="profileSettings" aria-label="Apparence du bouton de compte">
+  <label class="profileOption"><input id="usePhoto" name="badgeMode" type="radio" value="photo" disabled><span>Photo<small id="photoCaption">Photo de ton compte Google</small></span><img id="photoPreview" alt="" width="44" height="44" referrerpolicy="no-referrer" hidden></label>
+  <div class="profileOption nickOption">
+   <label><input id="useNick" name="badgeMode" type="radio" value="nick" disabled><span>Surnom</span></label>
+   <input id="profileNick" aria-label="Ton surnom" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Ton surnom" aria-describedby="nickHelp">
+   <small id="nickHelp">Saisis un surnom pour activer ce choix.</small>
+  </div>
+  <label class="profileOption"><input id="useAccount" name="badgeMode" type="radio" value="account"><span>Mon Compte</span></label>
+ </fieldset>
+ <small id="profileHelp" role="status"></small>
+</dialog>
+<dialog class="accountDialog" id="infoPanel" aria-labelledby="infoPanelTitle">
+ <div class="dlgHead"><h2 id="infoPanelTitle">Confidentialité et fonctionnement</h2><button type="button" aria-label="Fermer" data-close><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+ <h3>Sur cet appareil</h3>
+ <p>Tes notes, tes ingrédients cochés et ta progression restent dans ce navigateur, même après déconnexion. Sur un appareil partagé, utilise ton propre profil de navigateur.</p>
+ <h3>Dans Google Drive</h3>
+ <p>La première synchronisation réunit les données de cet appareil et celles de ton dossier privé. MesRecettes y conserve un profil commun et un fichier par navigateur pour cette recette. Ta photo reste chez Google.</p>
+ <p>Garde le dossier privé. Tu peux le déplacer dans Drive en conservant ses fichiers. Évite de modifier ceux-ci à la main.</p>
+ <h3>Hors connexion</h3>
+ <p>Les changements de la recette sont repris à la prochaine synchronisation. Deux versions différentes d’une note sont conservées ensemble. Pour la progression et les cases, la dernière modification prévaut.</p>
+ <p>Pour ton profil, attends la confirmation de Drive avant de quitter la page.</p>
+ <h3>Connexion et accès</h3>
+ <p>La session reprend automatiquement tant que Google l’autorise. Après expiration, confirme la reconnexion. Pour effacer la session mémorisée, choisis « Déconnexion » dans le menu du compte.</p>
+ <p>Tu peux aussi <a href="https://myaccount.google.com/connections" rel="noopener noreferrer" target="_blank">retirer l’accès dans Google</a>.</p>
 </dialog>
 <dialog id="notebook" aria-labelledby="bookTitle">
  <div class="dlgHead"><h2 id="bookTitle">Mes notes</h2><button type="button" data-close>Fermer</button></div>
@@ -1869,7 +1889,16 @@ if(window.ResizeObserver)new ResizeObserver(()=>{
 // La reprise de session est facultative et respecte l’expiration de Google.
 const panel=$('#accountPanel'),badge=$('#accountButton'),status=$('#driveState')
 const accountMenu=$('#accountActions'),tools=badge.closest('.accountTools')
+const profileDialog=$('#profilePanel'),infoDialog=$('#infoPanel')
+function menuPage(id,focus){
+ for(const page of accountMenu.children)page.hidden=page.id!==id
+ $('#menuProfile').setAttribute('aria-expanded',String(id!=='mainMenu'))
+ $('#showLegal').setAttribute('aria-expanded',String(id==='legalMenu'))
+ accountMenu.scrollTop=0
+ if(focus)$('#'+focus).focus({preventScroll:true})
+}
 function toggleActions(show){
+ if(!show)menuPage('mainMenu')
  accountMenu.hidden=!show
  if(session?.owner)badge.setAttribute('aria-expanded',String(show))
  else badge.removeAttribute('aria-expanded')
@@ -1890,10 +1919,13 @@ document.addEventListener('focusin',dismissMenu)
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!accountMenu.hidden){
   e.preventDefault()
+  if(!$('#legalMenu').hidden){menuPage('profileMenu','showLegal');return}
+  if(!$('#profileMenu').hidden){menuPage('mainMenu','menuProfile');return}
   toggleActions(false)
   badge.focus({preventScroll:true})
  }
 })
+$('#forgetAccount').onclick=()=>{forget();prepare()}
 const scope='https://www.googleapis.com/auth/drive.file'
 const root='https://www.googleapis.com/drive/v3/',upload='https://www.googleapis.com/upload/drive/v3/files'
 const folderType='application/vnd.google-apps.folder'
@@ -1921,14 +1953,14 @@ const profileKey=owner=>'mesrecettes:badge:v1:'+owner
 const profileTag='profile-v1'
 function preference(value){
  if(!value||!['photo','nick','account'].includes(value.mode)||typeof value.nick!=='string'||value.nick.length>16)return null
- return {mode:value.mode,nick:value.nick.trim()}
+ const nick=value.nick.trim()
+ return {mode:value.mode==='nick'&&!nick?'account':value.mode,nick}
 }
 function profileInfo(){
  const s=session
  if(!s?.owner)return
  const help=[]
- if(!s.photoReady&&s.photoFinished)help.push('Photo indisponible sur cet appareil.')
- if(s.pref.mode==='nick'&&!s.pref.nick)help.push('Saisis ton surnom pour remplacer « MonCompte ».')
+ $('#photoCaption').textContent=!s.photoReady&&s.photoFinished?'Photo Google indisponible':'Photo de ton compte Google'
  if(s.confirmed&&!s.pending)help.push('Choix enregistré dans Google Drive.')
  else if(!s.folder)help.push('Crée ton dossier puis lance la synchronisation pour enregistrer ton choix dans Drive.')
  else if(!running)help.push('Lance la synchronisation pour enregistrer ton choix dans Drive.')
@@ -1942,21 +1974,23 @@ function setBadge(){
  if(!s?.owner)return
  const {mode,nick}=s.pref
  const withPhoto=mode==='photo'&&s.photoReady
- const label=mode==='nick'&&nick?nick:'MonCompte'
+ const label=mode==='nick'&&nick?nick:'Mon Compte'
  badge.classList.toggle('profile',!!withPhoto)
  badge.classList.toggle('named',!withPhoto)
  badge.querySelector('.accountName').textContent=label
  if(s.photo)s.photo.hidden=!withPhoto
- accountLabel(withPhoto?'MonCompte':label)
- $('#nickField').hidden=mode!=='nick'
+ accountLabel(withPhoto?'Mon Compte':label)
+ $('#useNick').disabled=!nickInput.value.trim()
+ $('#nickHelp').textContent=$('#useNick').disabled?'Saisis un surnom pour activer ce choix.':'16 caractères maximum.'
  $(mode==='nick'?'#useNick':withPhoto?'#usePhoto':'#useAccount').checked=true
  profileInfo()
 }
 function saveBadge(){
  const s=session
  if(!s?.owner)return
- const mode=profileSettings.querySelector('input:checked').value
- s.pref={mode,nick:nickInput.value.trim()}
+ const nick=nickInput.value.trim()
+ const mode=profileSettings.querySelector('input:checked')?.value||'account'
+ s.pref={mode:mode==='nick'&&!nick?'account':mode,nick}
  s.pending=true
  setBadge()
  if(running){
@@ -1967,14 +2001,20 @@ function saveBadge(){
 profileSettings.addEventListener('change',e=>{
  if(e.target.name!=='badgeMode')return
  saveBadge()
- if(e.target.value==='nick')nickInput.focus()
+
 })
-nickInput.addEventListener('input',saveBadge)
-panel.addEventListener('close',()=>{if(session?.pending)plan(50)})
+nickInput.addEventListener('input',()=>{
+ if(nickInput.value.trim())$('#useNick').checked=true
+ saveBadge()
+})
+profileDialog.addEventListener('close',()=>{if(session?.pending)plan(50)})
 function avatar(user){
  badge.querySelectorAll('img,.accountName').forEach(child=>child.remove())
  badge.classList.remove('profile','named')
- profileSettings.hidden=true
+ $('#photoPreview').hidden=true
+ $('#photoPreview').removeAttribute('src')
+ $('#usePhoto').disabled=true
+ $('#useNick').disabled=true
  nickInput.value=''
  $('#profileHelp').textContent=''
  if(!user)return
@@ -1986,7 +2026,7 @@ function avatar(user){
  label.className='accountName'
  badge.append(label)
  $('#usePhoto').disabled=true
- profileSettings.hidden=false
+
  s.photoFinished=!user.photoLink
  setBadge()
  if(!user.photoLink)return
@@ -2000,6 +2040,8 @@ function avatar(user){
   image.onload=()=>{
    if(session!==s)return
    s.photoReady=s.photoFinished=true
+   $('#photoPreview').src=image.src
+   $('#photoPreview').hidden=false
    $('#usePhoto').disabled=false
    setBadge()
   }
@@ -2059,13 +2101,12 @@ async function syncProfile(s,files){
  }
  profileInfo()
 }
-// Choix par navigateur. La clé Web Crypto non exportable et les données
+// Reprise automatique par navigateur. La clé Web Crypto non exportable et les données
 // chiffrées sont dans IndexedDB. Le marqueur local permet un oubli immédiat.
 // Cette mesure ne protège pas contre un script malveillant de même origine.
-const remember=$('#rememberDrive'),rememberHelp=$('#rememberHelp')
+const rememberHelp=$('#rememberHelp')
 const rememberKey='mesrecettes:session:v1',exitKey='mesrecettes:quit:v1'
-const initialHelp=rememberHelp.textContent
-remember.checked=false
+
 let restoring=false,hint='',epoch=0,resumePending=false
 function marker(){
  try{return localStorage.getItem(rememberKey)||''}catch{return ''}
@@ -2114,8 +2155,7 @@ function forget(){
  resumePending=false
  epoch++
  hint=''
- remember.checked=false
- rememberHelp.textContent=initialHelp
+ rememberHelp.textContent=''
  removeSaved(marker())
  if(session)session.savedId=null
 }
@@ -2123,15 +2163,10 @@ function rememberFailure(){
  forget()
  rememberHelp.textContent='Ce navigateur ne permet pas de garder la connexion. Tu peux continuer sur cette page.'
 }
-function remembered(until){
- remember.checked=true
- const time=new Date(until).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})
- rememberHelp.textContent='Reprise automatique jusqu’à '+time+'. Ensuite, confirme la reconnexion avec Google.'
-}
 async function persist(s){
  const turn=++epoch
  rememberHelp.textContent='Enregistrement sur cet appareil…'
- const valid=()=>turn===epoch&&session===s&&remember.checked&&s.until>Date.now()
+ const valid=()=>turn===epoch&&session===s&&s.until>Date.now()
  try{
   const id=newID()
   const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt'])
@@ -2148,16 +2183,11 @@ async function persist(s){
   try{localStorage.setItem(rememberKey,id)}catch(e){removeSaved(id);throw e}
   s.savedId=id
   hint=s.email
-  remembered(s.until)
+  rememberHelp.textContent=''
  }catch{if(valid())rememberFailure()}
 }
-remember.onchange=()=>{
- if(!remember.checked){forget();if(!session)prepare();return}
- if(session?.ready)persist(session)
- else rememberHelp.textContent='Sur un appareil personnel uniquement. La reprise sera activée à la connexion.'
-}
 function expiredHint(){
- rememberHelp.textContent='Confirme la reconnexion avec Google. Décoche cette case pour oublier le compte sur cet appareil.'
+ rememberHelp.textContent=''
 }
 async function resumeDrive(){
  const id=marker()
@@ -2165,8 +2195,6 @@ async function resumeDrive(){
  const turn=++epoch
  restoring=true
  resumePending=false
- remember.checked=true
- remember.disabled=true
  display('Vérification de la session sur cet appareil…','expired')
  const valid=()=>turn===epoch&&marker()===id&&!session
  let local=true
@@ -2205,7 +2233,6 @@ async function resumeDrive(){
   else{resumePending=true;display('Reprise interrompue. Vérifie ta connexion Internet.','error')}
  }finally{
   restoring=false
-  remember.disabled=connecting||!!(session&&!session.ready)
   if(panel.open&&!session&&!connecting&&!loading&&!resumePending)prepare()
  }
 }
@@ -2214,35 +2241,36 @@ window.addEventListener('storage',e=>{
   epoch++
   resumePending=false
   hint=''
-  remember.checked=false
-  rememberHelp.textContent=initialHelp
+  rememberHelp.textContent=''
   logout('Déconnecté sur cet appareil.')
  }else if(e.key===rememberKey&&!e.newValue){
   resumePending=false
   if(!connecting)epoch++
   hint=''
-  remember.checked=false
-  rememberHelp.textContent=initialHelp
+  rememberHelp.textContent=''
   if(session)session.savedId=null
  }
 })
 
 function display(msg,mode='idle'){
- if(session){session.failed=mode==='error';profileInfo()}
+ if(session){
+  session.failed=mode==='error'
+  profileInfo()
+ }
  status.textContent=msg
  status.toggleAttribute('data-error',mode==='error')
- const label=session?.who?'MonCompte':'Connexion'
+ const label=session?.who?'Mon Compte':'Connexion'
  badge.querySelector('span').textContent=label
  badge.dataset.mode=session?(mode==='ok'?'ok':'wait'):(mode==='expired'?'wait':'idle')
  badge.title=msg
  accountLabel(badge.querySelector('.accountName')?.textContent||label)
  $('#driveUser').textContent=session?.who||'Sur cet appareil'
  $('#connectDrive').hidden=!!session||!config||loading||restoring||!window.google?.accounts?.oauth2
- $('#connectDrive').textContent=hint&&remember.checked?'Continuer avec Google':'Se connecter avec Google'
- remember.disabled=connecting||!!(session&&!session.ready)||restoring
+ $('#connectDrive').textContent=hint?'Continuer avec Google':'Se connecter avec Google'
  $('#connectDrive').disabled=connecting
+ $('#forgetAccount').hidden=!!session||!marker()||connecting||restoring||loading
  $('#retryDrive').hidden=!!session||mode!=='error'
- $('#quitDrive').hidden=!session
+ panelMode()
  $('#folderSetup').hidden=!session?.ready||!!session.folder
  $('#folderReady').hidden=!session?.folder
  $('#startDrive').hidden=running
@@ -2257,6 +2285,10 @@ function logout(message,expired=false){
   expiredHint()
  }
  const menuFocused=accountMenu.contains(document.activeElement)
+ if(profileDialog.open)profileDialog.close()
+ if(infoDialog.open)infoDialog.close()
+ $('#openFolder').removeAttribute('href')
+ $('#openFolder').textContent='Ouvrir MesRecettes dans Drive'
  avatar(null)
  session=null
  old?.abort.abort()
@@ -2349,7 +2381,7 @@ async function prepare(){
   await script('https://accounts.google.com/gsi/client',()=>window.google?.accounts?.oauth2)
   config=cfg
   loading=false
-  display(hint&&remember.checked?'Confirme avec Google pour reprendre la synchronisation.':readLocal()?'Reconnecte ton compte pour synchroniser les modifications.':'Choisis ton compte, puis le dossier où enregistrer tes données.')
+  display(hint?'Confirme avec Google pour reprendre la synchronisation.':readLocal()?'Reconnecte ton compte pour synchroniser les modifications.':'Choisis ton compte, puis le dossier où enregistrer tes données.')
  }catch{
   loading=false
   display('Connexion indisponible. Vérifie le réseau, le stockage local et les autorisations Google de ton navigateur.','error')
@@ -2359,23 +2391,40 @@ badge.onclick=()=>{
  if(!session?.owner){openAccount();return}
  toggleActions(accountMenu.hidden)
 }
-$('#menuProfile').onclick=()=>{
+$('#menuProfile').onclick=()=>menuPage('profileMenu','showProfile')
+$('#showLegal').onclick=()=>menuPage('legalMenu','privacyLink')
+for(const back of accountMenu.querySelectorAll('[data-back]')){
+ back.onclick=()=>menuPage(back.dataset.back,back.dataset.back==='mainMenu'?'menuProfile':'showLegal')
+}
+function returnToBadge(){
  toggleActions(false)
  badge.focus({preventScroll:true})
- openAccount()
+}
+function showWindow(dialog){
+ returnToBadge()
+ dialog.showModal()
+ dialog.scrollTop=0
+}
+$('#showProfile').onclick=()=>{if(session?.owner)showWindow(profileDialog)}
+$('#showSync').onclick=()=>{returnToBadge();openAccount()}
+$('#showInfo').onclick=()=>showWindow(infoDialog)
+for(const link of $('#legalMenu').querySelectorAll('a'))link.onclick=returnToBadge
+function panelMode(){
+ const signed=!!session?.owner
+ $('#accountPanelTitle').textContent=signed?'Synchroniser':'Connexion'
+ $('#loginIntro').hidden=signed
+ $('#loginDetails').hidden=signed
 }
 function openAccount(){
- // Les habitués retrouvent les commandes avant la liste des fonctions.
- if(marker()||session)panel.querySelector('.accountIntro').before(panel.querySelector('.driveBox'))
+ panelMode()
  panel.showModal()
  panel.scrollTop=0
  if(!session&&resumePending)resumeDrive()
  else if(!session)prepare()
- else if(session&&running&&!busy)plan(500)
+ else if(session&&running&&!busy&&badge.dataset.mode!=='ok')plan(500)
 }
 $('#retryDrive').onclick=()=>resumePending?resumeDrive():prepare()
 $('#menuLogout').onclick=disconnectAccount
-$('#quitDrive').onclick=disconnectAccount
 function disconnectAccount(){
  if(!session)return
  if(session?.pending&&!confirm('Le choix d’affichage n’est pas encore enregistré dans Drive. Quitter sans l’enregistrer ?'))return
@@ -2389,7 +2438,7 @@ function presentFolder(s,folder){
  if(folder.mimeType!==folderType||folder.appProperties?.mesrecettes!=='home')throw tip('Ce dossier ne correspond pas à MesRecettes.')
  s.folder=folder.id
  $('#openFolder').href='https://drive.google.com/drive/folders/'+folder.id
- $('#openFolder').textContent='Ouvrir « '+folder.name+' » dans Drive ↗'
+ $('#openFolder').textContent='Ouvrir '+folder.name+' dans Drive ↗'
 }
 function metadata(s,id){
  if(!validID(id))throw tip('Identifiant Drive invalide.')
@@ -2421,6 +2470,7 @@ async function openDrive(token,until,saved){
   s.owner=user.permissionId
   s.who=user.emailAddress||user.displayName||'Google Drive'
   avatar(user)
+  display('Recherche de ton dossier MesRecettes…')
   const homes=await list(s,"mimeType = '"+folderType+"' and appProperties has { key='mesrecettes' and value='home' }")
   same(s)
   if(prior&&!homes.some(f=>f.id===prior.home))throw tip('Ton dossier d’origine est introuvable. Vérifie la corbeille de Drive avant de te reconnecter.')
@@ -2435,11 +2485,8 @@ async function openDrive(token,until,saved){
     applyDriveProfile(s,pref)
    }
   }
-  if(remember.checked){
-   if(saved)remembered(until)
-   else await persist(s)
-   same(s)
-  }
+  if(!saved)await persist(s)
+  same(s)
   s.ready=true;busy=false
   $('#pickParent').hidden=!config.pickerKey
   $('#destination').textContent='Dans Mon Drive'
@@ -2452,12 +2499,13 @@ $('#connectDrive').onclick=()=>{
  try{
   localStorage.getItem(storeKey)
   const attempt=++epoch
+  rememberHelp.textContent=''
   connecting=true;display('Choisis ton compte dans la fenêtre Google.')
   const client=google.accounts.oauth2.initTokenClient({
    client_id:config.clientId,scope,include_granted_scopes:false,callback:r=>{if(attempt===epoch)authorize(r)},
    error_callback:()=>{if(attempt!==epoch)return;connecting=false;display('Fenêtre fermée ou bloquée. Autorise les fenêtres Google puis réessaie.','error')}
   })
-  client.requestAccessToken(remember.checked&&hint?{prompt:'',login_hint:hint}:{prompt:'select_account'})
+  client.requestAccessToken(hint?{prompt:'',login_hint:hint}:{prompt:'select_account'})
  }catch{connecting=false;display('Impossible de lancer Google. Vérifie le stockage et les fenêtres autorisées.','error')}
 }
 $('#pickParent').onclick=async()=>{
