@@ -7,11 +7,11 @@ import {preparerDrive,stockage,retour} from '../liaison/drive.mjs'
 import {verifierClient} from '../liaison/installer.mjs'
 const origine='https://mesrecettes-dev.simulation.workers.dev'
 const client='9999999-essai.apps.googleusercontent.com'
-const web={project_id:'mesrecettes-dev',client_id:client,client_secret:'fictif',redirect_uris:[retour],javascript_origins:[origine]}
+const web={project_id:'mesrecettes-dev',client_id:client,client_secret:'fictif',redirect_uris:[retour],javascript_origins:['https://mesrecettes-dev.laurent-068.workers.dev']}
 test('Installation réservée au client DEV avec une seule origine',()=>{
   assert.equal(verifierClient({web}),web)
   for(const param of [{project_id:'autre-projet'},{project_id:'mesrecettes-519220'},{client_id:'510847639731-essai.apps.googleusercontent.com'},
-    {javascript_origins:['https://mesrecettes.rondolat.com']},{redirect_uris:['http://localhost']}]){
+    {javascript_origins:[origine]},{javascript_origins:['https://mesrecettes.rondolat.com']},{redirect_uris:['http://localhost']}]){
     assert.throws(()=>verifierClient({web:{...web,...param}}))
   }
 })

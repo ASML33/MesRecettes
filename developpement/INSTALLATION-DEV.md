@@ -6,7 +6,7 @@ Cette installation est réservée au propriétaire. Elle prépare un tableau de 
 
 1. Dans le [tableau de bord Cloudflare](https://dash.cloudflare.com/), sélectionner le compte de test, puis **Compute → Workers & Pages**. On peut aussi rechercher « Workers & Pages ».
 2. Repérer **Your subdomain** dans les informations du compte. Conserver le sous-domaine existant. Si Cloudflare demande d’en choisir un, choisir un nom libre pour le compte. Ne pas changer un nom déjà attribué à d’autres applications.
-3. Si le sous-domaine est par exemple `exemple.workers.dev`, l’origine du Worker sera `https://mesrecettes-dev.exemple.workers.dev`. Remplacer `exemple` par le vrai nom. Vérifier que le nom de Worker **mesrecettes-dev** est libre ou déjà exclusivement réservé à cet essai.
+3. Le sous-domaine vérifié pour ce compte est `laurent-068.workers.dev`. L’origine attendue par le programme est donc `https://mesrecettes-dev.laurent-068.workers.dev`. Vérifier que le nom de Worker **mesrecettes-dev** est libre ou déjà exclusivement réservé à cet essai.
 4. Le programme créera le Worker. Aucun domaine à ajouter, DNS à modifier, dépôt GitHub à connecter ou abonnement à souscrire. Si l’écran propose seulement de créer une application sans afficher le sous-domaine, relever cet écran avant de poursuivre.
 
 ## 2. Régler le projet Google de test
@@ -35,7 +35,7 @@ Aucun accès général au Drive, aucune API Gmail ni clé API ne sont nécessair
 | Type | Application Web |
 | Nom | MesRecettes DEV |
 | Utiliser ce client pour un agent basé sur l’IA | Laisser décoché |
-| Origines JavaScript autorisées | L’unique adresse HTTPS obtenue à l’étape 1, sans barre finale |
+| Origines JavaScript autorisées | `https://mesrecettes-dev.laurent-068.workers.dev` |
 | URI de redirection autorisés | `http://127.0.0.1:43821/retour` |
 
 La seconde adresse ramène l’autorisation sur le PC pendant l’installation. La recopier exactement. Cliquer sur **Créer** puis **Télécharger le fichier JSON**. Ce fichier contient un secret. Le conserver dans un dossier privé du PC hors de GitHub et des dossiers partagés. Ne jamais le joindre à une conversation.
@@ -67,7 +67,7 @@ Le client OAuth et le jeton de renouvellement sont transmis à Cloudflare comme 
 
 ## 6. Tester Turnstile séparément
 
-Dans Cloudflare, ouvrir **Turnstile**, créer un widget géré **MesRecettes DEV** avec le seul nom d’hôte du Worker, sans protocole ni chemin. Dans **Workers & Pages → mesrecettes-dev → Settings → Variables and Secrets**, ajouter la clé de site sous `TURNSTILE_SITE` et le secret sous `TURNSTILE_SECRET` en type **Secret**. Enregistrer et déployer sur ce Worker uniquement. Garder les clés dans Cloudflare.
+Dans Cloudflare, ouvrir **Turnstile**, créer un widget géré **MesRecettes DEV** avec le seul nom d’hôte `mesrecettes-dev.laurent-068.workers.dev`, sans protocole ni chemin. Dans **Workers & Pages → mesrecettes-dev → Settings → Variables and Secrets**, ajouter la clé de site sous `TURNSTILE_SITE` et le secret sous `TURNSTILE_SECRET` en type **Secret**. Enregistrer et déployer sur ce Worker uniquement. Garder les clés dans Cloudflare.
 
 Recharger l’espace de test et se connecter. Le message **Turnstile validé côté serveur** confirme le diagnostic. Ce contrôle ne déclenche aucun courriel et ne révèle aucun alias. Vérifier les deux paramètres après une réinstallation.
 

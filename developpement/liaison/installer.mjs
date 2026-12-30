@@ -10,6 +10,7 @@ import {autorisation,retour,origineDev,clientDev,preparerDrive,oauth} from './dr
 import {identiteGoogle} from '../api/worker.mjs'
 import {Refus} from '../api/catalogue.mjs'
 const dossier=fileURLToPath(new URL('../',import.meta.url))
+const origineAttendue='https://mesrecettes-dev.laurent-068.workers.dev'
 const cli=join(dossier,'node_modules','wrangler','bin','wrangler.js')
 function exiger(ok,texte){if(!ok)throw new Refus(400,texte)}
 export function verifierClient(fichier){
@@ -17,8 +18,8 @@ export function verifierClient(fichier){
   exiger(c && clientDev(c.client_id) && c.project_id==='mesrecettes-dev'
     && c.client_secret,'Choisis le JSON du client Web du projet mesrecettes-dev. Tout autre projet est refusé.')
   exiger(c.redirect_uris?.length===1 && c.redirect_uris[0]===retour,'URI de redirection unique attendue : '+retour)
-  exiger(c.javascript_origins?.length===1 && origineDev(c.javascript_origins[0]),
-    'Il faut une origine unique de la forme https://mesrecettes-dev.mon-compte.workers.dev')
+  exiger(c.javascript_origins?.length===1 && origineDev(c.javascript_origins[0]) && c.javascript_origins[0]===origineAttendue,
+    'Origine JavaScript unique attendue : '+origineAttendue)
   return c
 }
 function wrangler(args){
