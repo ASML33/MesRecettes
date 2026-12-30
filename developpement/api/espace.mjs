@@ -9,6 +9,9 @@ export function espacePour(role) {
   return {
     racine:'MesRecettes',
     personnel:[...dossiersPrives],
+    ...(role==='superadmin'?{superadministration:{
+      dossier:'Superadministration',enfants:['Utilisateurs','Statistiques','Paramètres de l’application']
+    }}:{}),
     administration:peutPublier(role) ? {
       dossier:'Administration',
       acces:role==='superadmin'?'propriétaire':'contributeur',

@@ -1,0 +1,53 @@
+import {verifier,champs} from './catalogue.mjs'
+
+// Les identifiants Google restent internes. Le navigateur manipule des identifiants de fiche.
+export function rolePour(sub, liste, proprietaire) {
+  if (!sub) return 'visiteur'
+  if (sub===proprietaire) return 'superadmin'
+  const fiche=liste.find(m=>m.sub===sub)
+  if (!fiche) return 'visiteur'
+  if (fiche.suspendu) return 'suspendu'
+  return fiche.admin===true?'admin':'membre'
+}
+export function inscription(liste,identite,demande) {
+  champs(demande,['surnom','confirmer'])
+  verifier(demande.confirmer===true,400,'Confirme ton inscription.')
+  const {sub,email}=identite
+  verifier(typeof sub==='string' && sub.length && typeof email==='string' &&
+    email.length<=320 && /^[^\s@]+@[^\s@]+$/.test(email),403,'Adresse Google vérifiée requise.')
+  const nom=demande.surnom
+  verifier(typeof nom==='string' && nom.length<=32 && !/[\x00-\x1f\x7f]/.test(nom))
+  const actuel=liste.find(m=>m.sub===sub)
+  verifier(!actuel?.suspendu,403,'Compte suspendu.')
+  if(actuel)return liste
+  return [...liste,{id:crypto.randomUUID(),sub,email,surnom:nom.trim(),inscrit:new Date().toISOString(),
+    admin:false,suspendu:false,version:1}]
+}
+export function listePrivee(liste,acteur,proprietaire) {
+  verifier(acteur && acteur===proprietaire,403,'Réservé au propriétaire.')
+  return liste.map(({id,surnom,email,inscrit,version,admin,suspendu,sub})=>({
+    id,surnom,email,inscrit,version,suspendu,
+    role:sub===proprietaire?'superadmin':admin?'admin':'membre'
+  }))
+}
+export function gerer(liste,acteur,proprietaire,demande) {
+  verifier(acteur && acteur===proprietaire,403,'Réservé au propriétaire.')
+  champs(demande,['action','id','version'])
+  const m=liste.find(m=>m.id===demande.id)
+  verifier(m,404,'Inscription introuvable.')
+  verifier(m.sub!==proprietaire,403,'Le compte du propriétaire est protégé.')
+  verifier(m.version===demande.version,409,'Compte modifié entre-temps. Actualise la liste.')
+  const action=demande.action
+  if(action==='supprimer')return liste.filter(x=>x!==m)
+  const permis=m.suspendu?['reactiver']:['suspendre',m.admin?'retirer':'nommer']
+  verifier(permis.includes(action),409,'Action impossible pour ce compte.')
+  // Réactiver un compte rend uniquement le statut de membre.
+  return liste.map(x=>x!==m?x:{...m,admin:action==='nommer',suspendu:action==='suspendre',version:m.version+1})
+}
+export function desinscrire(liste,acteur,proprietaire,demande) {
+  champs(demande,['confirmer'])
+  verifier(acteur && acteur!==proprietaire,403,'Le compte du propriétaire est protégé.')
+  verifier(demande.confirmer===true)
+  return liste.filter(m=>m.sub!==acteur)
+}
+

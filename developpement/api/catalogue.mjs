@@ -5,11 +5,6 @@ export class Refus extends Error {
 export function verifier(condition, status = 400, message = 'Données invalides.') {
   if (!condition) throw new Refus(status, message)
 }
-export function rolePour(sub, droits) {
-  if (!sub) return 'visiteur'
-  if (sub === droits.proprietaire) return 'superadmin'
-  return droits.admins.includes(sub) ? 'admin' : 'membre'
-}
 export function peutPublier(role) { return role === 'admin' || role === 'superadmin' }
 
 export function vue(catalogue, role) {

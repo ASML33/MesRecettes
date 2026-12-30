@@ -43,7 +43,7 @@ with sync_playwright() as pw:
  assert not p.locator('pre').is_visible()
  p.keyboard.press('Escape')
  change('proprio')
- p.click('#profil');p.click('#organisation');p.locator('dialog input').first.uncheck();p.click('#ok')
+ p.click('#profil');p.click('#organisation');btn('Retirer les droits');p.click('#ok');p.keyboard.press('Escape')
  change('contrib')
  assert 'Modifier' not in txt()
  change('proprio')

@@ -2,22 +2,24 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {generateKeyPair,SignJWT} from 'jose'
 import {serveur,identiteGoogle,turnstile} from '../api/worker.mjs'
-import {modifier,vue,rolePour} from '../api/catalogue.mjs'
+import {modifier,vue} from '../api/catalogue.mjs'
+import {rolePour} from '../api/membres.mjs'
 const origine='https://dev.example.invalid'
-const base={STAGE:'dev',DEV_ORIGIN:origine,OWNER_SUB:'a',ADMIN_SUBS:'["b"]',
+const membres=[{sub:'a'},{sub:'b',admin:true},{sub:'c'}]
+const base={STAGE:'dev',DEV_ORIGIN:origine,OWNER_SUB:'a',REGISTRE:{lire:()=>membres},
   GOOGLE_CLIENT_ID:'dev',TURNSTILE_SECRET:'valeur-fictive',CONTACT_ALIAS:'essai@example.invalid',
   LIMITE:{limit:async()=>({success:true})}}
 const demande={action:'ajouter',titre:'Test',resume:'Description'}
 const exemple={motif:'recette',preuve:'preuve-fictive'}
-const handler=serveur(async t=>t,async()=>{})
+const handler=serveur(async t=>({sub:t}),async()=>{})
 async function appel(route,body,sub,env={},backend=handler,origin=origine) {
   const headers={'content-type':'application/json',origin,'CF-Connecting-IP':'192.0.2.1'}
   if(sub) headers.authorization='Bearer '+sub
   return backend(new Request(origine+'/api/'+route,{method:'POST',headers,body:JSON.stringify(body)}),{...base,...env})
 }
 test('Le propriétaire reste unique, indépendamment de la liste des contributeurs',()=>{
-  const droits={proprietaire:'a',admins:['a','b']}
-  assert.deepEqual(['a','b','c',null].map(s=>rolePour(s,droits)),['superadmin','admin','membre','visiteur'])
+  const droits=[{sub:'a',admin:true},...membres.slice(1)]
+  assert.deepEqual(['a','b','c',null].map(s=>rolePour(s,droits,'a')),['superadmin','admin','membre','visiteur'])
 })
 test('Catalogue public filtré, restauration privée et pas de perte de version',()=>{
   let t=modifier([],'admin',demande)
@@ -49,7 +51,7 @@ test('Deux administrateurs, retrait des droits, édition concurrente et données
   const {id,version}=t[0]
   assert.equal((await edit({action:'publier',id,version},'a')).status,200)
   assert.equal((await edit({action:'publier',id,version})).status,409)
-  assert.equal((await edit({action:'retirer',id,version:2},'b',{ADMIN_SUBS:'[]'})).status,403)
+  assert.equal((await edit({action:'retirer',id,version:2},'b',{REGISTRE:{lire:()=>[{sub:'b',admin:false}]}})).status,403)
   assert.equal((await edit({action:'modifier',id,version:2,titre:'Nouveau titre',resume:'Une fiche'})).status,200)
   assert.equal((await edit({action:'retirer',id,version:3})).status,200)
   assert.deepEqual(await (await appel('catalogue',{},null,store)).json(),{fiches:[]})
@@ -75,7 +77,7 @@ test('Pas de divulgation si quota, secret manquant ou panne',async()=>{
     assert.equal(r.status,status)
     assert.ok(!(await r.text()).includes(base.CONTACT_ALIAS))
   }
-  assert.equal((await appel('contact',exemple,'c',{},serveur(async t=>t,()=>{throw Error()}))).status,503)
+  assert.equal((await appel('contact',exemple,'c',{},serveur(async t=>({sub:t}),()=>{throw Error()}))).status,503)
 })
 test('Turnstile doit confirmer le domaine, la réussite et le motif',async()=>{
   const valide={success:true,hostname:'dev.example.invalid',action:'contact_recette'}
@@ -87,7 +89,7 @@ test('Validation locale d’une identité de test signée, destinée au bon clie
   const {publicKey,privateKey}=await generateKeyPair('RS256')
   const signer=(aud,exp)=>new SignJWT({sub:'exemple'}).setProtectedHeader({alg:'RS256'})
     .setAudience(aud).setIssuer('https://accounts.google.com').setIssuedAt().setExpirationTime(exp).sign(privateKey)
-  assert.equal(await identiteGoogle(await signer('dev','5m'),'dev',publicKey),'exemple')
+  assert.deepEqual(await identiteGoogle(await signer('dev','5m'),'dev',publicKey),{sub:'exemple',email:null})
   await assert.rejects(identiteGoogle(await signer('autre','5m'),'dev',publicKey),{status:401})
   await assert.rejects(identiteGoogle(await signer('dev',1),'dev',publicKey),{status:401})
 })

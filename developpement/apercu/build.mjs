@@ -10,7 +10,7 @@ const commun=nom=>fichier('../api/'+nom+'.mjs').replace(/^import .*$/gm,'').repl
 const page=fichier('page.html').replace('LOGO64',logo).replace('PHOTO64',photo)
   .replace('/* STYLE */',()=>fichier('style.css'))
   .replace('/* ZIP */',()=>zip)
-  .replace('// CODE',()=>[commun('catalogue'),commun('espace'),fichier('simulation.js'),fichier('espace.js')].join('\n'))
+  .replace('// CODE',()=>[commun('catalogue'),commun('membres'),commun('espace'),fichier('simulation.js'),fichier('espace.js'),fichier('membres.js'),fichier('nouveautes.js'),'rendu()'].join('\n'))
 const sortie=fileURLToPath(new URL('../MesRecettes-DEV.html',import.meta.url))
 writeFileSync(sortie,page)
 console.log(sortie)

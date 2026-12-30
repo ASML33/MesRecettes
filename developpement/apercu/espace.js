@@ -31,7 +31,14 @@ function monEspace() {
     for(const item of plan.administration.enfants)partages.append(element('li',item))
     commun.append(partages)
   }
-  arbre.append(commun)
+  const prive=element('section','','commun prive')
+  if(plan.superadministration){
+    prive.append(element('strong','Superadministration · privé'))
+    const sections=element('ul')
+    for(const nom of plan.superadministration.enfants)sections.append(element('li',nom))
+    prive.append(sections,bouton('Gestion des utilisateurs',gestionMembres))
+  }
+  arbre.append(commun,prive)
   corps.append(onglets,description,arbre)
   const essai=element('div','','essai')
   essai.append(element('p','Essai avec des données fictives','essaiTitre'))
@@ -107,6 +114,7 @@ function monEspace() {
   function choisir(m){
     drive.setAttribute('aria-pressed',String(m==='drive'))
     local.setAttribute('aria-pressed',String(m==='local'))
+    prive.hidden=!plan.superadministration||m==='local'
     commun.hidden=!plan.administration||m==='local'
     essai.hidden=m!=='local'
     surnom.disabled=note.disabled=essai.hidden

@@ -70,3 +70,25 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:#edf3e9;
 .essai .infoLocal:not(:empty){padding:12px;border-radius:10px;background:#e5eee7}
 .essai .infoLocal.danger{background:#ffede7}
 @media(max-width:425px){.arbre ul{grid-template-columns:1fr;gap:6px}.modes{border-radius:14px}.modes button{border-radius:11px}}
+nav{z-index:3;max-height:calc(100dvh - 92px);max-width:calc(100vw - 24px);overflow:auto}
+nav button:hover{background:#edf3e9}
+#organisation{border-top:1px solid var(--bord);border-radius:0;color:#7a4d11}
+#avis{border-radius:12px;background:#fff2d6;color:#714415;border-color:#e0bb70;margin:0 0 16px}
+#avis:before{content:'●';color:#b43d29;margin-right:8px}
+.surTitre{font-weight:650;font-size:.86rem;color:#785019}
+.infoGestion{background:#e2eee7;padding:9px 14px;border-radius:12px}
+.membres{display:grid;gap:12px;margin-top:16px}
+.membre{background:white;border:1px solid var(--bord);border-radius:16px;padding:14px;overflow-wrap:anywhere;min-width:0}
+.membre .row{gap:7px}.membre .actions{margin-top:11px}
+.membre .actions button{padding:7px 12px;font-size:.85rem}
+.etat{border-radius:14px;font-size:.78rem;color:#184f3d;background:#e6f2e7;padding:4px 10px;font-weight:650}
+.suspendu{color:#8e3020;background:#fbe9df}
+.courriel,.dateInscrit{font-size:.92rem;margin-top:4px}
+.dateInscrit{color:#526a61;font-size:.82rem}
+.prive{color:#174a3d}.prive button{margin-top:12px}
+#corps input[type=search]{font-size:.94rem}
+@media(max-width:480px){.membre .actions button{flex:auto}.membre{padding:12px}.membre .row{gap:6px}}
+.membre .actions button{overflow-wrap:normal;flex:1 0 auto;white-space:nowrap}
+.membre .actions button:first-child:nth-last-child(3){flex-basis:100%}
+@media(max-width:350px){.membre .actions button{padding-inline:7px;white-space:normal}}
+dialog .membre .row{flex-wrap:wrap}

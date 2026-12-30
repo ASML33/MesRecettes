@@ -8,22 +8,25 @@
 <img alt="" width="58" height="58" src="data:image/png;base64,LOGO64">
 <button id="profil" aria-expanded="false" aria-controls="menu"></button>
 <nav id="menu" hidden aria-label="Compte">
-<button id="espace">Mon espace</button><button id="site">Contacter MesRecettes</button><button id="organisation">Droits des comptes</button>
+<button id="espace">Mon espace</button><button id="site">Contacter MesRecettes</button><button id="alertes">Nouvelles recettes</button>
+<button id="organisation" hidden>Gestion des utilisateurs</button>
+<button id="adhesion" hidden>Mon inscription</button>
 </nav></div></header>
 <main>
 <section class="bac">
 <div><b>DEV</b> Simulation hors ligne</div>
 <label>Tester en tant que <select id="personne">
 <option value="proprio">Superadministrateur</option><option value="contrib">Administrateur</option>
-<option value="client">Membre connecté</option><option value="">Visiteur</option></select></label>
+<option value="client">Membre connecté</option><option value="essai">Première connexion</option><option value="">Visiteur</option></select></label>
 </section>
 <div class="row intro"><div><small>MesRecettes &nbsp; / &nbsp; Catalogue</small>
 <h1 id="titre">Recettes</h1></div><button id="ajouter" class="plein">＋ Ajouter une fiche</button></div>
 <p id="legende"></p>
+<button id="avis" hidden></button>
 <div id="onglets" class="row"></div>
 <p id="retour" role="status"></p>
 <div id="liste"></div>
-<footer>Les comptes et les notes sont fictifs. L’aperçu ne transmet aucune donnée. Seules les données de test enregistrées dans « Mon espace » restent dans le navigateur après rechargement.</footer>
+<footer>Les comptes et les notes sont fictifs. L’aperçu ne transmet aucune donnée. Les alertes et le registre sont réinitialisés au rechargement. Seules les données de test enregistrées dans « Mon espace » restent dans le navigateur après rechargement.</footer>
 </main>
 <dialog id="fenetre" aria-labelledby="titreDialogue">
 <div class="row"><h2 id="titreDialogue"></h2><button id="fermer" aria-label="Fermer">×</button></div>

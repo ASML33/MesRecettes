@@ -1,14 +1,15 @@
 
 // Démonstration autonome. Aucune connexion réseau. Le catalogue et les droits restent en mémoire.
 const $=id=>document.getElementById(id)
-const droits={proprietaire:'proprio',admins:['contrib']}
-const noms={proprio:'Laurent',contrib:'Camille',client:'Sacha','':'Visiteur'}
+const proprietaire='proprio'
+const noms={proprio:'Laurent',contrib:'Camille',client:'Sacha',essai:'Lou','':'Visiteur'}
 const etats={publiee:'En ligne',brouillon:'Brouillons',archivee:'Corbeille'}
 let catalogue=[{id:'poire',version:1,titre:'Entremets champagne, poire et vanille',
  resume:'Poires pochées, financier aux amandes, mousse vanille et gelée de champagne.',etat:'publiee'}]
 let onglet='publiee'
 const personne=()=>$('personne').value
-const role=()=>rolePour(personne(),droits)
+const role=()=>rolePour(personne(),registre,proprietaire)
+const actif=()=>role()==='membre'||peutPublier(role())
 function element(type,txt,classe) {
   const node=document.createElement(type)
   if (txt) node.textContent=txt
@@ -30,9 +31,10 @@ document.addEventListener('click',e=>{if(!e.target.closest('header'))menu()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menu').hidden){menu();$('profil').focus()}})
 const boite=$('fenetre'), corps=$('corps')
 $('fermer').onclick=()=>boite.close()
-boite.onclose=()=>{corps.replaceChildren();$('edition').onsubmit=null}
+boite.onclose=()=>{if(!boite.open){corps.replaceChildren();$('edition').onsubmit=null;corps.oninput=null}}
 function afficher(titre,boutonOk,action) {
   menu()
+  corps.oninput=null
   $('titreDialogue').textContent=titre
   $('ok').textContent=boutonOk || ''
   $('ok').hidden=!boutonOk
@@ -43,7 +45,7 @@ function afficher(titre,boutonOk,action) {
     try {if(action && action()!==false) boite.close()}
     catch(erreur){$('erreur').textContent=erreur.message}
   }
-  boite.showModal()
+  if(!boite.open)boite.showModal()
   boite.scrollTop=0
 }
 function champ(label,type,valeur,max) {
@@ -59,6 +61,7 @@ function champ(label,type,valeur,max) {
 function changer(f,action,details={}) {
   const demande=f?{action,id:f.id,version:f.version,...details}:{action,...details}
   catalogue=modifier(catalogue,role(),demande)
+  if(action==='publier')signalerPublication(f.id)
   onglet=(f?catalogue.find(r=>r.id===f.id):catalogue.at(-1)).etat
   rendu({ajouter:'Brouillon ajouté.',modifier:'Fiche modifiée.',retirer:'Fiche retirée du catalogue.',
     publier:'Fiche publiée dans la simulation.',archiver:'Fiche placée dans la corbeille.',restaurer:'Fiche restaurée en brouillon.'}[action])
@@ -92,7 +95,7 @@ function carte(f,admin) {
       actions.append(bouton('Supprimer',()=>verifierAction(f,'archiver','Supprimer','Tu pourras la restaurer depuis la corbeille.'),'danger'))
     }
   }
-  if(f.etat==='publiee' && personne())actions.append(bouton('Poser une question',()=>contact(f)))
+  if(f.etat==='publiee' && actif())actions.append(bouton('Poser une question',()=>contact(f)))
   if(!personne())actions.append(element('p','Connecte-toi pour poser une question.','aide'))
   bloc.append(actions)
   article.append(bloc)
@@ -102,14 +105,18 @@ function rendu(message='') {
   menu()
   const r=role(),admin=peutPublier(r)
   $('profil').textContent=noms[personne()]+'  ▾'
-  $('espace').hidden=!personne()
+  $('espace').hidden=!actif()
+  $('adhesion').hidden=!personne()||r==='superadmin'
+  $('adhesion').textContent=r==='visiteur'?'Confirmer mon inscription':'Mon inscription'
+  rafraichirAlertes()
   $('organisation').hidden=r!=='superadmin'
   $('titre').textContent=admin?'Gérer les recettes':'Recettes publiques'
   $('ajouter').hidden=!admin
   $('legende').textContent=({superadmin:'Propriétaire · Tu gères les recettes et les accès des administrateurs.',
     admin:'Administrateur · Tu peux publier, modifier et supprimer les recettes.',
     membre:'Tu peux consulter les recettes et joindre des notes à tes questions.',
-    visiteur:'La lecture est ouverte à tous.'})[r]
+    suspendu:'Compte suspendu. Les recettes publiques et le contact avec MesRecettes restent accessibles.',
+    visiteur:personne()?'Utilise le menu du compte pour confirmer ton inscription.':'La lecture est ouverte à tous.'})[r]
   $('retour').textContent=message
   const visibles=vue(catalogue,r)
   $('onglets').replaceChildren()
@@ -124,19 +131,6 @@ function rendu(message='') {
 }
 $('personne').onchange=()=>{onglet='publiee';rendu()}
 $('ajouter').onclick=()=>editer()
-$('organisation').onclick=()=>{
-  if(role()!=='superadmin')return
-  afficher('Droits des comptes','Enregistrer les accès',()=>{
-    if(role()!=='superadmin')return
-    droits.admins=choix.filter(([,box])=>box.checked).map(([id])=>id)
-    for(const option of $('personne').options)if(['contrib','client'].includes(option.value)){
-      option.textContent=noms[option.value]+' · '+(droits.admins.includes(option.value)?'Administrateur':'Membre')
-    }
-    rendu('Accès de simulation mis à jour.')
-  })
-  corps.append(element('p','Laurent · Superadministrateur et propriétaire'),element('p','Coche les comptes qui peuvent gérer toutes les recettes publiques.','aide'))
-  const choix=['contrib','client'].map(id=>[id,caseChoix(noms[id]+' · Administrateur',droits.admins.includes(id))])
-}
 function caseChoix(texte,checked=false) {
   const label=element('label'), box=element('input')
   box.type='checkbox'
@@ -146,7 +140,7 @@ function caseChoix(texte,checked=false) {
   return box
 }
 function contact(f) {
-  if(f&&!personne())return
+  if(f&&!actif())return
   afficher(f?'Question sur la recette':'Contacter MesRecettes','Prévisualiser le courriel',()=>{
     verifier(message.value.trim(),400,'Écris ton message.')
     const sujet='[MesRecettes] '+motif.value+(f?' — '+f.titre:'')
@@ -180,5 +174,4 @@ function contact(f) {
   corps.append(element('p','Aperçu local uniquement. Aucun courriel ne sera envoyé.','aide'),resultat)
 }
 $('site').onclick=()=>contact()
-rendu()
 

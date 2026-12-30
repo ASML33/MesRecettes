@@ -1,7 +1,8 @@
 // Entrée Cloudflare DEV. Aucun compte de simulation, stockage local ou secret de secours.
+import {gerer,inscription,desinscrire,rolePour,listePrivee} from './membres.mjs'
 import {espacePour} from './espace.mjs'
 import {createRemoteJWKSet,jwtVerify} from 'jose'
-import {Refus, verifier, champs, rolePour, vue, modifier, peutPublier} from './catalogue.mjs'
+import {Refus, verifier, champs, vue, modifier, peutPublier} from './catalogue.mjs'
 
 const keys = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'))
 export async function identiteGoogle(token, audience, jwks=keys) {
@@ -12,7 +13,7 @@ export async function identiteGoogle(token, audience, jwks=keys) {
     })
     verifier(typeof p.sub === 'string' && p.sub.length && p.sub.length <= 255)
     verifier(p.aud === audience && (!p.azp || p.azp === audience))
-    return p.sub
+    return {sub:p.sub,email:p.email_verified===true?p.email:null}
   } catch { throw new Refus(401,'Connexion Google à renouveler.') }
 }
 export async function turnstile(token, secret, hostname, action, send=fetch) {
@@ -56,20 +57,50 @@ export function serveur(auth=identiteGoogle, controle=turnstile) {
       verifier(req.method==='POST',405)
       verifier(req.headers.get('origin')===url.origin,403)
       const route=url.pathname
-      verifier(['/api/catalogue','/api/edition','/api/contact','/api/compte'].includes(route),404)
+      verifier(['/api/catalogue','/api/edition','/api/contact','/api/compte','/api/inscription',
+        '/api/desinscription','/api/membres','/api/gestion'].includes(route),404)
       const bearer=req.headers.get('authorization')
       if (bearer) verifier(/^Bearer [^\s]+$/.test(bearer),401)
-      const sub=bearer ? await auth(bearer.slice(7),env.GOOGLE_CLIENT_ID) : null
-      const admins=JSON.parse(env.ADMIN_SUBS || '[]')
-      disponible(Array.isArray(admins) && admins.every(s=>typeof s==='string' && s.length))
-      const role=rolePour(sub,{proprietaire:env.OWNER_SUB,admins})
+      const identite=bearer ? await auth(bearer.slice(7),env.GOOGLE_CLIENT_ID) : null
+      const sub=identite?.sub
+      const owner=env.OWNER_SUB
       const body=await lire(req)
-      if(route==='/api/compte') {champs(body,[]);return reponse({role,espace:espacePour(role)})}
+      const prive=route==='/api/membres'||route==='/api/gestion'
+      if(prive)verifier(sub===owner,403,'Réservé au propriétaire.')
+      if(prive||route==='/api/inscription'||route==='/api/desinscription'){
+        verifier(sub,401,'Connexion Google requise.')
+        disponible(env.REGISTRE?.lire && env.REGISTRE?.transaction)
+        if(route==='/api/membres'){
+          champs(body,[])
+          return reponse({membres:listePrivee(await env.REGISTRE.lire(),sub,owner)})
+        }
+        if(route==='/api/gestion'){
+          const liste=await env.REGISTRE.transaction(t=>gerer(t,sub,owner,body))
+          return reponse({membres:listePrivee(liste,sub,owner)})
+        }
+        if(route==='/api/desinscription'){
+          await env.REGISTRE.transaction(t=>desinscrire(t,sub,owner,body))
+          return reponse({inscrit:false})
+        }
+        const liste=await env.REGISTRE.transaction(t=>inscription(t,identite,body))
+        return reponse({inscrit:true,role:rolePour(sub,liste,owner)})
+      }
+      // Le catalogue public et l’assistance restent disponibles sans registre.
+      let liste=[]
+      if(sub && !(route==='/api/contact' && body?.motif==='site')){
+        disponible(env.REGISTRE?.lire)
+        liste=await env.REGISTRE.lire()
+      }
+      const role=rolePour(sub,liste,owner)
+      if(route==='/api/compte') {
+        champs(body,[])
+        return reponse({role,inscrit:liste.some(m=>m.sub===sub),espace:espacePour(role)})
+      }
       if(route==='/api/contact') {
         // Le texte et les notes restent dans le navigateur, même pour la validation.
         champs(body,['motif','preuve'])
         verifier(['site','recette'].includes(body.motif))
-        if(body.motif==='recette') verifier(sub,401,'Connecte-toi pour poser une question.')
+        if(body.motif==='recette') verifier(role==='membre'||peutPublier(role),sub?403:401,'Compte actif requis.')
         disponible(env.LIMITE && env.TURNSTILE_SECRET && /^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(env.CONTACT_ALIAS))
         const ip=req.headers.get('CF-Connecting-IP')
         disponible(sub || ip)

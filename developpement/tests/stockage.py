@@ -19,11 +19,11 @@ def verifier(browser):
     def texte():
         return p.locator('#corps').inner_text()
     ouvrir()
-    assert 'propriétaire' in texte() and p.locator('.arbre li:visible').count()==10
+    assert 'propriétaire' in texte() and 'Superadministration' in texte() and p.locator('.arbre li:visible').count()==13
     fermer()
     p.select_option('#personne','contrib')
     ouvrir()
-    assert 'contributeur' in texte() and p.locator('.arbre li:visible').count()==10
+    assert 'contributeur' in texte() and 'Superadministration' not in texte() and p.locator('.arbre li:visible').count()==10
     bouton('Sur cet appareil')
     assert p.locator('.arbre li:visible').count()==6
     note=p.locator('#corps textarea')
