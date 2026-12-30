@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>MesRecettes · Atelier de développement</title>
+<style>/* STYLE */</style></head>
+<body>
+<header><div class="row cap"><strong class="marque"><span>Mes</span>Recettes</strong>
+<img alt="" width="58" height="58" src="data:image/png;base64,LOGO64">
+<button id="profil" aria-expanded="false" aria-controls="menu"></button>
+<nav id="menu" hidden aria-label="Compte">
+<button id="site">Contacter MesRecettes</button><button id="organisation">Droits des comptes</button>
+</nav></div></header>
+<main>
+<section class="bac">
+<div><b>DEV</b> Simulation hors ligne</div>
+<label>Tester en tant que <select id="personne">
+<option value="proprio">Superadministrateur</option><option value="contrib">Administrateur</option>
+<option value="client">Membre connecté</option><option value="">Visiteur</option></select></label>
+</section>
+<div class="row intro"><div><small>MesRecettes &nbsp; / &nbsp; Catalogue</small>
+<h1 id="titre">Recettes</h1></div><button id="ajouter" class="plein">＋ Ajouter une fiche</button></div>
+<p id="legende"></p>
+<div id="onglets" class="row"></div>
+<p id="retour" role="status"></p>
+<div id="liste"></div>
+<footer>Les comptes et les notes sont fictifs. L’aperçu ne transmet aucune donnée. Recharge le fichier pour réinitialiser les essais.</footer>
+</main>
+<dialog id="fenetre" aria-labelledby="titreDialogue">
+<div class="row"><h2 id="titreDialogue"></h2><button id="fermer" aria-label="Fermer">×</button></div>
+<form id="edition"><div id="corps"></div><p role="alert" id="erreur"></p><button class="plein" id="ok" type="submit">Enregistrer</button></form>
+</dialog>
+<template id="image"><img alt="Entremets poire et vanille" src="PHOTO64"></template>
+<script>
+'use strict';
+// CODE
+</script></body></html>
+
