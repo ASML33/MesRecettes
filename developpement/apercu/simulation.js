@@ -1,5 +1,5 @@
 
-// Démonstration autonome. Aucune connexion réseau ni écriture persistante.
+// Démonstration autonome. Aucune connexion réseau. Le catalogue et les droits restent en mémoire.
 const $=id=>document.getElementById(id)
 const droits={proprietaire:'proprio',admins:['contrib']}
 const noms={proprio:'Laurent',contrib:'Camille',client:'Sacha','':'Visiteur'}
@@ -102,6 +102,7 @@ function rendu(message='') {
   menu()
   const r=role(),admin=peutPublier(r)
   $('profil').textContent=noms[personne()]+'  ▾'
+  $('espace').hidden=!personne()
   $('organisation').hidden=r!=='superadmin'
   $('titre').textContent=admin?'Gérer les recettes':'Recettes publiques'
   $('ajouter').hidden=!admin

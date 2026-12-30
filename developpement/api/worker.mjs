@@ -1,4 +1,5 @@
 // Entrée Cloudflare DEV. Aucun compte de simulation, stockage local ou secret de secours.
+import {espacePour} from './espace.mjs'
 import {createRemoteJWKSet,jwtVerify} from 'jose'
 import {Refus, verifier, champs, rolePour, vue, modifier, peutPublier} from './catalogue.mjs'
 
@@ -63,7 +64,7 @@ export function serveur(auth=identiteGoogle, controle=turnstile) {
       disponible(Array.isArray(admins) && admins.every(s=>typeof s==='string' && s.length))
       const role=rolePour(sub,{proprietaire:env.OWNER_SUB,admins})
       const body=await lire(req)
-      if(route==='/api/compte') {champs(body,[]);return reponse({role})}
+      if(route==='/api/compte') {champs(body,[]);return reponse({role,espace:espacePour(role)})}
       if(route==='/api/contact') {
         // Le texte et les notes restent dans le navigateur, même pour la validation.
         champs(body,['motif','preuve'])

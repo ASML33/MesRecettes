@@ -56,3 +56,17 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:#edf3e9;
 @media(max-width:385px){.cap img{display:none}}
 @media(max-width:465px){#onglets button{flex:auto;font-size:.82rem;padding:8px 6px}}
 
+.modes{display:flex;gap:4px;padding:4px;border-radius:22px;background:#e8eee8;margin:18px 0 12px}
+.modes button{flex:1;padding:8px 5px;border:none;font-size:.86rem}
+.modes button[aria-pressed=false]{background:transparent}
+.arbre{border-radius:16px;border:1px solid var(--bord);background:white;padding:16px}
+.arbre ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 4px;font-size:.9rem}
+.arbre li{display:flex;align-items:flex-start;gap:9px}
+.arbre li::before{content:'';flex:none;width:15px;height:10px;border-radius:2px;background:#dcc387;box-shadow:-3px -4px 0 -2px #af8234;margin:7px 0 0 3px}
+.commun{margin-top:16px;border-top:1px solid var(--bord);padding-top:12px;color:#795013}
+.essai button,.essai input[type=file]{width:100%;margin-top:9px}
+.essai .essaiTitre{font-weight:700;margin:18px 0 0}
+.essai details{margin-top:18px}.essai summary{cursor:pointer;font-weight:600}
+.essai .infoLocal:not(:empty){padding:12px;border-radius:10px;background:#e5eee7}
+.essai .infoLocal.danger{background:#ffede7}
+@media(max-width:425px){.arbre ul{grid-template-columns:1fr;gap:6px}.modes{border-radius:14px}.modes button{border-radius:11px}}

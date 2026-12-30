@@ -1,6 +1,6 @@
 # MesRecettes · Plan de travail DEV
 
-Le lot 1 est isolé dans ce répertoire de la branche `dev`. GitHub Pages reste sur `main`. Les fichiers racine, le domaine, la configuration Google et les données de cuisine sont inchangés. Aucun déploiement automatique. Les fichiers d’origine se trouvent toujours à la racine du dépôt public.
+Le développement est isolé dans ce répertoire de la branche `dev`. GitHub Pages reste sur `main`. Les fichiers racine, le domaine, la configuration Google et les données de cuisine sont inchangés. Aucun déploiement automatique. Les fichiers d’origine se trouvent toujours à la racine du dépôt public.
 
 ## 1 · Tester les parcours et les règles — réalisé localement
 
@@ -16,7 +16,7 @@ Le lot 1 est isolé dans ce répertoire de la branche `dev`. GitHub Pages reste 
 | Administrateur contributeur | Oui | Oui | Oui | Non |
 | Propriétaire superadministrateur | Oui | Oui | Oui | Oui |
 
-Le changement de profil et l’édition des droits sont des simulations en mémoire, exclusivement dans l’aperçu. Toutes les données d’essai disparaissent au rechargement. Le fichier autonome n’utilise aucun compte ni réseau. Il n’est jamais utilisé comme authentification du Worker.
+Le changement de profil et l’édition des droits sont des simulations en mémoire, exclusivement dans l’aperçu. Le catalogue et les rôles se réinitialisent au rechargement. Seuls le surnom et la note de test enregistrés explicitement dans le navigateur persistent par profil fictif. Le fichier autonome n’utilise aucun compte ni réseau. Il n’est jamais utilisé comme authentification du Worker.
 
 ### Reproduire les essais
 
@@ -36,24 +36,50 @@ Ouvrir ensuite `MesRecettes-DEV.html`. Le générateur lit uniquement la photo i
 - `api/worker.mjs` prépare les points d’entrée de même origine dans un futur environnement DEV. Il vérifie le jeton d’identité Google, le rôle et les demandes de contact. L’identité de test est injectée uniquement par les tests. Les vérifications de signature utilisent aussi une paire de clés éphémères locale.
 - Les tests du Worker emploient un stockage en mémoire et simulent les services réseau. Le Worker n’est ni provisionné ni déployé. L’aperçu et le Worker ne sont pas encore reliés. Le Worker refuse les accès au catalogue sans adaptateur.
 
-## 2 · Identité et stockage Drive — prochain lot
+## 2 · Mon espace — organisation validée et essai local
+
+Les droits du tableau sont validés. Chaque membre a le même espace personnel. Les deux rôles d’administration y voient aussi le dossier collectif. Le propriétaire garde la maîtrise des habilitations. Un contributeur ne voit jamais le répertoire personnel d’un autre compte.
+
+| Sous-dossier de MesRecettes | Membre | Administrateur | Superadministrateur |
+| --- | --- | --- | --- |
+| Mes recettes | Privé | Privé | Privé |
+| Recettes reçues | Privé | Privé | Privé |
+| Favoris | Privé | Privé | Privé |
+| Profil | Privé | Privé | Privé |
+| Notes | Privé | Privé | Privé |
+| MesCourses | Réservé | Réservé | Réservé |
+| Administration | Absent | Contributeur | Propriétaire |
+
+**Administration** regroupe **Contributions**, **Recettes publiques**, **Corbeille** et **Archives**. Le dossier source sera dans MesRecettes du propriétaire. Un raccourci vers le même espace dans MesRecettes des administrateurs évite de dupliquer le catalogue. Le partage porte sur ce seul espace, jamais sur sa racine personnelle. Un raccourci ou une copie locale ne confère aucun droit. La révocation doit retirer les accès au catalogue côté serveur et les autorisations Drive correspondantes.
+
+### Utilisation locale
+
+- Cliquer sur le compte, puis **Mon espace**. L’onglet **Google Drive** montre une simulation de la structure. **Sur cet appareil** permet d’essayer la conservation du profil et d’une note sans Drive. Le choix du stockage est indépendant du domaine de l’adresse électronique. Une adresse Google peut être extérieure à Gmail. Une identité sans compte Google reste un chantier distinct.
+- **Enregistrer dans ce navigateur** conserve les deux valeurs de test pour ce profil fictif. L’effacement des données du site peut les supprimer. Un fichier HTML local déplacé ou ouvert dans un autre navigateur peut aussi utiliser un espace différent. Tous les profils simulés sont accessibles dans l’aperçu. Utiliser uniquement des données fictives.
+- **Télécharger le dossier ZIP** exporte les six dossiers personnels, avec le surnom dans Profil et la note de l’étape 2 dans Notes. Les autres dossiers sont vides à ce stade. Le fichier est lisible en clair et exclut le catalogue, les identifiants Google, les rôles et les données administratives.
+- **Créer un dossier sur l’appareil** apparaît si le navigateur offre le sélecteur d’écriture. Choisir le dossier parent. L’export refuse un dossier MesRecettes existant. En cas d’interruption, contrôler la copie partielle et utiliser un autre emplacement. Firefox utilise la solution ZIP.
+- Pour transférer l’essai sur un autre appareil, décompresser l’archive, ouvrir **Relire une sauvegarde décompressée**, sélectionner les deux fichiers JSON, contrôler les données puis les enregistrer. Il n’y a pas de synchronisation automatique entre deux appareils en mode local.
+- Les tests `python tests/stockage.py` utilisent Playwright avec Firefox et Chromium. Le test du sélecteur d’écriture dans `npm test` simule les handles de fichiers et les refus d’accès. Les exports sont effectués sur demande. Aucune écriture automatique dans le dossier utilisateur.
+
+## 3 · Identité et stockage Drive — prochain lot
 
 1. Préparer une origine de test distincte et un client Google réservé à DEV. Vérifier l’identité Google côté Worker par signature, émetteur, audience, expiration et identifiant stable `sub`. Le jeton d’accès Drive du site actuel ne remplace pas un jeton d’identité. Ne jamais le transférer au Worker de contact. Désigner le propriétaire par son identité vérifiée et garder la liste initiale des administrateurs en configuration privée. Tester la révocation immédiate. Seul le propriétaire pourra modifier les habilitations dans le futur écran connecté.
-2. Préparer dans **Mon Drive** un dossier indépendant nommé **MesRecettes DEV – Catalogue**. Conserver la propriété du dossier et des fichiers de référence. Désactiver le repartage par les éditeurs et contrôler les droits hérités. Dans Mon Drive, le droit d’édition du dossier est plus large que le rôle applicatif. Dans un Drive partagé Workspace, le rôle Contributeur a d’autres limites. Ne pas partager le dossier par lien public.
+2. Dans un environnement Google de test distinct, préparer le dossier privé MesRecettes de chaque compte et l’unique dossier Administration du propriétaire. Poser les raccourcis autorisés. Contrôler les droits hérités, désactiver le repartage par les éditeurs et ne jamais activer le partage public du dossier. Conserver les identifiants des dossiers pour les retrouver après déplacement. Respecter les dossiers personnels existants et ne déplacer aucune donnée réelle pendant les essais.
 3. Distinguer les **contributions** des **publications** dans le dossier. Les administrateurs peuvent contribuer dans le premier sous-dossier. Réserver les écritures du catalogue officiel au propriétaire et au service désigné. Sinon une modification directe dans Drive contournerait les contrôles de publication. Les rôles, les adresses et les secrets restent hors de l’espace des contributeurs. Les profils, notes et listes de courses restent dans les espaces personnels existants.
 4. Prototyper un adaptateur Drive à droits limités sur le seul catalogue DEV. Valider la portée des permissions sur un dossier d’essai avec des comptes de test. L’interface de stockage `lire()` et `transaction(transformation)` est un contrat interne à implémenter, pas une liaison native de Cloudflare. Sérialiser les modifications, relire la version avant validation et garantir une seule écriture par version. Refuser les écritures si la protection contre les conflits ne peut être assurée. Tester une panne réseau, une révocation, deux éditions simultanées et une restauration.
 5. Conserver pour chaque recette un identifiant stable. Une révision conserve le périmètre des notes personnelles. Valider les ingrédients, unités, étapes, photos et minuteurs avant d’ouvrir l’édition complète. Migrer une copie de l’entremets et comparer les quantités, l’impression et le mode hors connexion à la référence avant toute utilisation réelle. Un retrait ne peut pas effacer instantanément les copies déjà disponibles hors ligne.
 
 **Critère de sortie** — sur deux comptes de test et un navigateur anonyme, aucun brouillon visible, aucun droit après révocation, aucun mélange de données personnelles et aucune perte en cas de conflit.
 
-## 3 · Alias et Cloudflare — préparés, services à raccorder
+## 4 · Contact et Cloudflare — indépendants du stockage
 
-- Infomaniak. Préparer l’alias validé séparément, vérifier réception et réponse depuis cet alias pour préserver l’adresse principale. En DEV utiliser une adresse fictive. Prévoir le remplacement du contact dans les pages légales lors de la mise en service. Les anciennes versions publiques restent consultables.
+Les données personnelles dépendent uniquement de Drive ou du stockage local choisi. Aucun service de courrier n’est nécessaire pour ces fonctionnalités. L’alias validé concerne uniquement la réception des courriels si ce mode de contact est retenu. Sa configuration reste en attente. L’aperçu n’envoie rien.
+
 - Cloudflare. Préparer un Worker gratuit réservé au développement, sans route de production. Les paramètres privés sont STAGE=dev, DEV_ORIGIN, GOOGLE_CLIENT_ID, OWNER_SUB, ADMIN_SUBS (tableau JSON), TURNSTILE_SECRET et CONTACT_ALIAS. Ne jamais committer les valeurs. Ajouter la liaison de limitation LIMITE. Tester par exemple 5 demandes par minute par compte ou par IP pour l’assistance. La limitation de Cloudflare est locale et approximative. Contrôler les quotas avant toute activation.
 - Intégrer le widget Turnstile sur le domaine de test. Vérifier côté serveur les actions `contact_recette` et `contact_site`, le nom d’hôte et le résultat. Prévoir un renouvellement de la preuve en cas d’échec. La route de contact reçoit uniquement le motif et la preuve. L’alias est retourné après contrôle. Il restera visible dans la messagerie et pourra être copié. Le filtrage freine la collecte automatisée sans garantir la confidentialité de l’alias.
 - Le premier essai utilise un alias commun. Plus tard, une correspondance privée entre recette et contact permettra de choisir le bon destinataire avec son accord. Ne jamais publier les adresses des contributeurs dans le catalogue. Le courriel sera préparé sur l’appareil avec les seules notes cochées, puis ouvert dans la messagerie. Prévoir la copie du texte pour les messages longs. Aucun envoi automatique.
 
-## 4 · Qualification et décision de mise en service
+## 5 · Qualification et décision de mise en service
 
 Comparer les parcours Firefox et Chromium sur mobile et ordinateur, avec et sans réseau. Vérifier les droits sur des comptes distincts, le refus des jetons expirés, la séparation entre le catalogue et les données privées, les restaurations et le comportement de la messagerie. Documenter les limites et le retour arrière. Une mise en production fera l’objet d’une décision distincte.
 
@@ -63,5 +89,6 @@ Comparer les parcours Firefox et Chromium sur mobile et ordinateur, avec et sans
 - [Validation de l’identité Google](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token)
 - [Vérification Turnstile](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)
 - [Limitation de fréquence Cloudflare](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
-- [Alias de réception Infomaniak](https://www.infomaniak.com/fr/support/faq/2129/)
+- [Compte Google avec une adresse existante](https://support.google.com/accounts/answer/27441?hl=fr)
+- [Sélecteur de dossier du navigateur](https://developer.mozilla.org/en-US/docs/Web/API/Window/showDirectoryPicker)
 

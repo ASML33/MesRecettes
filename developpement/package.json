@@ -2,7 +2,15 @@
   "name": "mesrecettes-dev",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
-  "scripts": { "test": "node --test tests/*.test.mjs", "apercu": "node apercu/build.mjs" },
-  "dependencies": {"jose":"6.3.1"}
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "apercu": "node apercu/build.mjs"
+  },
+  "dependencies": {
+    "fflate": "0.8.4",
+    "jose": "6.3.1"
+  }
 }
