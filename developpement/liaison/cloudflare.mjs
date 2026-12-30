@@ -1,0 +1,81 @@
+import {DurableObject} from 'cloudflare:workers'
+import {identiteGoogle,serveur,turnstile} from '../api/worker.mjs'
+import {Refus} from '../api/catalogue.mjs'
+import {clientDev,origineDev,stockage,oauth} from './drive.mjs'
+
+const repondre=(data,status=200)=>Response.json(data,{status,headers:{
+  'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}})
+const refus=(status=403,erreur='Accès DEV refusé.')=>repondre({erreur},status)
+function erreur(e){return e instanceof Refus?refus(e.status,e.message):refus(503,'Service DEV indisponible.')}
+function config(env){
+  return env.STAGE==='dev' && origineDev(env.DEV_ORIGIN) && clientDev(env.GOOGLE_CLIENT_ID) &&
+    env.OWNER_SUB && env.GOOGLE_SECRET && env.DRIVE_REFRESH && env.DRIVE_IDS
+}
+// Il s’agit d’un verrou de coordination. Aucune lecture ou écriture dans le stockage de l’objet.
+export class CoordinationDev extends DurableObject {
+  async fetch(req){
+    const env=this.env
+    if(!config(env) || new URL(req.url).origin!==env.DEV_ORIGIN)return refus()
+    const jeton=req.headers.get('authorization')?.match(/^Bearer ([^\s]+)$/)?.[1]
+    if(!jeton)return refus(401,'Connecte-toi avec ton compte de test.')
+    try{
+      const identite=await identiteGoogle(jeton,env.GOOGLE_CLIENT_ID)
+      if(!identite.email || (identite.sub!==env.OWNER_SUB &&
+        identite.email.toLowerCase()!==env.TEST_EMAIL?.toLowerCase()))return refus(403,'Compte hors du groupe de test.')
+      const chemin=new URL(req.url).pathname
+      if(chemin==='/api/verification'){
+        if(!env.TURNSTILE_SECRET || !env.TURNSTILE_SITE)return refus(503,'Turnstile non configuré.')
+        const {preuve}=await req.json()
+        await turnstile(preuve,env.TURNSTILE_SECRET,new URL(req.url).hostname,'verification_dev')
+        return repondre({ok:true})
+      }
+      return await this.ctx.blockConcurrencyWhile(async()=>{
+        try{
+          if(!this.token || Date.now()>this.limite){
+            const x=await oauth({client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_SECRET,
+              grant_type:'refresh_token',refresh_token:env.DRIVE_REFRESH})
+            this.token=x.access_token
+            this.limite=Date.now()+Math.max(0,Number(x.expires_in||300)-90)*1000
+          }
+          const ids=JSON.parse(env.DRIVE_IDS)
+          const deadline=AbortSignal.timeout(16500)
+          const send=(url,options)=>fetch(url,{...options,signal:deadline})
+          const outils={STAGE:'dev',OWNER_SUB:env.OWNER_SUB,DEV_ORIGIN:env.DEV_ORIGIN,
+            GOOGLE_CLIENT_ID:env.GOOGLE_CLIENT_ID,REGISTRE:stockage(this.token,ids,'registre',send),
+            CATALOGUE:stockage(this.token,ids,'catalogue',send)}
+          // L’identité provient du jeton déjà vérifié pour cette requête.
+          const resultat=await serveur(async()=>identite)(req,outils)
+          if(resultat.status===503)this.token=null
+          if(chemin==='/api/compte' && resultat.ok && identite.sub===env.OWNER_SUB)
+            return repondre({...await resultat.json(),dossier:ids.root})
+          return resultat
+        }catch(e){this.token=null;return erreur(e)}
+      })
+    }catch(e){return erreur(e)}
+  }
+}
+export default {
+  async fetch(req,env){
+    const u=new URL(req.url)
+    if(env.STAGE!=='dev' || !origineDev(u.origin) || u.origin!==env.DEV_ORIGIN || !config(env))
+      return refus(503,'MesRecettes DEV en attente de configuration.')
+    if(u.pathname==='/configuration' && req.method==='GET'){
+      return repondre({client:env.GOOGLE_CLIENT_ID,turnstile:env.TURNSTILE_SECRET?env.TURNSTILE_SITE||null:null})
+    }
+    if(!u.pathname.startsWith('/api/'))return env.ASSETS.fetch(req)
+    if(req.method!=='POST' || req.headers.get('origin')!==u.origin || u.search ||
+      req.headers.get('content-type')?.split(';')[0]!=='application/json')return refus()
+    if(!/^Bearer [^\s]{1,6000}$/.test(req.headers.get('authorization')||''))return refus(401)
+    const n=req.headers.get('content-length')
+    if(!n || Number(n)>8192)return refus(413,'Requête trop longue.')
+    if(u.pathname==='/api/contact')return refus(404,'Messagerie désactivée en DEV.')
+    const ip=req.headers.get('CF-Connecting-IP')
+    const limite=u.pathname==='/api/verification'?env.LIMITE:env.REQUETES
+    if(!ip || !(await limite.limit({key:ip})).success)return refus(429,'Réessaie dans une minute.')
+    try{
+      const file=env.FILE_DEV.get(env.FILE_DEV.idFromName('mesrecettes-dev-v1'))
+      return await file.fetch(req)
+    }catch{return refus(503,'File DEV indisponible. Actualise avant une nouvelle écriture.')}
+  }
+}
+

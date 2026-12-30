@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mesrecettes-dev",
+  "main": "liaison/cloudflare.mjs",
+  "compatibility_date": "2026-03-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {"enabled":false},
+  "vars": {"STAGE":"dev"},
+  "assets": {"directory":"./webdev","binding":"ASSETS","run_worker_first":true},
+  "durable_objects":{"bindings":[{"name":"FILE_DEV","class_name":"CoordinationDev"}]},
+  "migrations":[{"tag":"dev-v1","new_sqlite_classes":["CoordinationDev"]}],
+  "ratelimits":[
+    {"name":"LIMITE","namespace_id":"50101","simple":{"limit":5,"period":60}},
+    {"name":"REQUETES","namespace_id":"50102","simple":{"limit":75,"period":60}}
+  ]
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MesRecettes · Essais Drive</title><link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script></head>
+<body>
+<header><div class="bar"><strong><span>Mes</span>Recettes</strong><small>DEV</small><button hidden id="quitter">Déconnexion</button></div></header>
+<main>
+<p class="rubrique">ESPACE DE TEST</p><h1>Google Drive et Cloudflare</h1>
+<p>Seuls les comptes de test autorisés peuvent ouvrir cet espace. Utilise des recettes fictives.</p>
+<div id="etat" role="status">Vérification du Worker…</div>
+<section id="connexion">
+<h2>Connexion au compte de test</h2>
+<p>Google confirme ton identité. L’inscription est facultative. Avant de la confirmer, tu peux consulter les informations demandées.</p>
+<div id="google"></div>
+</section>
+<div id="app" hidden>
+<section>
+<h2 id="role"></h2>
+<div class="ligne"><button id="actualiser">Actualiser depuis Drive</button><a id="ouvrir" hidden target="_blank" rel="noopener noreferrer">Dossier de test ↗</a></div>
+<form id="inscription" hidden>
+<p>L’inscription enregistre ton identifiant Google, ton adresse vérifiée, ton surnom, la date et tes droits dans le registre privé du propriétaire. Aucune note personnelle n’est transférée. Tu peux te désinscrire depuis cet écran, sauf si tu es propriétaire.</p>
+<label>Surnom de test <input id="surnom" maxlength="32" required></label>
+<button class="primaire">Confirmer mon inscription</button></form>
+<button id="supprimer" hidden>Supprimer mon inscription</button>
+</section>
+<section id="comptes" hidden><h2>Superadministration</h2><p>Registre privé du propriétaire</p><div id="membres"></div></section>
+<section><h2>Catalogue de test</h2><p>La publication est visible uniquement dans cet espace de test.</p>
+<form id="creation" hidden>
+<label>Titre<input id="titre" maxlength="100" required></label>
+<label>Présentation<input id="resume" maxlength="400" required></label>
+<button class="primaire">Créer un brouillon</button></form>
+<div id="fiches"></div></section>
+<section id="protection" hidden><h2>Vérifier Turnstile</h2><div id="defi"></div><p id="bilan" role="status"></p></section>
+</div>
+<footer>MesRecettes DEV · Données de test uniquement · Aucun envoi de courriel</footer>
+</main></body></html>

@@ -6,3 +6,7 @@ node_modules/
 *.key
 *.html.local
 MesRecettes-DEV.html
+client_secret*.json
+*.secret.json
+.dev-oauth*
+wrangler-debug*.log

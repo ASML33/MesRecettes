@@ -5,13 +5,14 @@ import {createRemoteJWKSet,jwtVerify} from 'jose'
 import {Refus, verifier, champs, vue, modifier, peutPublier} from './catalogue.mjs'
 
 const keys = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'))
-export async function identiteGoogle(token, audience, jwks=keys) {
+export async function identiteGoogle(token, audience, jwks=keys, nonce) {
   try {
     const {payload:p} = await jwtVerify(token,jwks,{
       audience, issuer:['https://accounts.google.com','accounts.google.com'],
       algorithms:['RS256'], requiredClaims:['sub','exp','iat']
     })
     verifier(typeof p.sub === 'string' && p.sub.length && p.sub.length <= 255)
+    if(nonce)verifier(p.nonce===nonce)
     verifier(p.aud === audience && (!p.azp || p.azp === audience))
     return {sub:p.sub,email:p.email_verified===true?p.email:null}
   } catch { throw new Refus(401,'Connexion Google à renouveler.') }
@@ -20,7 +21,7 @@ export async function turnstile(token, secret, hostname, action, send=fetch) {
   verifier(typeof token === 'string' && token.length > 0 && token.length <= 2048)
   const res = await send('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
     method:'POST',body:new URLSearchParams({secret,response:token}),
-    signal:AbortSignal.timeout(6000),redirect:'error'
+    signal:AbortSignal.timeout(6000),redirect:'manual'
   })
   verifier(res.ok,503,'Vérification indisponible.')
   const data = await res.json()

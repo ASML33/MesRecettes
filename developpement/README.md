@@ -2,17 +2,21 @@
 
 Le développement est isolé dans ce répertoire de la branche `dev`. GitHub Pages reste sur `main`. Les fichiers racine, le domaine, la configuration Google et les données de cuisine sont inchangés. Aucun déploiement automatique. Les fichiers d’origine se trouvent toujours à la racine du dépôt public.
 
+## Installer la liaison Drive et Cloudflare
+
+[Guide du propriétaire pour le projet mesrecettes-dev](INSTALLATION-DEV.md). Le tableau de test connecté est distinct de la simulation autonome. Seuls le propriétaire et, sur invitation explicite dans la configuration, un deuxième compte peuvent tester le service. Le déploiement demande une autorisation du propriétaire sur son PC. Aucun transfert vers la production.
+
 ## État du chantier
 
 | Lot | État en développement | Prochaine vérification |
 | --- | --- | --- |
 | Espaces personnels Google ou stockage local sans compte | Arborescence et export testés avec des données fictives | Vérifier les permissions Drive avec deux comptes DEV |
-| Administration des recettes | Parcours et contrôles côté serveur testés | Brancher le catalogue partagé, puis valider le cycle des versions |
-| Superadministration et gestion des inscriptions | Séparation validée, registre simulé et contrôles serveur testés | Isoler le registre dans Drive et raccorder l’identité Google de test |
+| Administration des recettes | Catalogue Drive et accès par rôle implémentés | Tester les révisions sur le Worker distant |
+| Superadministration et gestion des inscriptions | Registre Drive privé et contrôles du Worker testés localement | Vérifier les deux identités Google sur DEV |
 | Alerte de première publication | Essai facultatif dans l’aperçu | Étudier une préférence privée conservée entre visites |
 | Annuaire personnel | Reporté, périmètre à définir | Préciser les contacts attendus et les règles de partage |
 | Édition complète et partage de recettes | À développer | Qualifier ingrédients, images, étapes et minuteurs |
-| Contact et protection anti-robots | Contrôles simulés | Tester les services dédiés à DEV |
+| Contact et protection anti-robots | Diagnostic Turnstile prêt, contact désactivé | Tester le widget sur le Worker DEV |
 | MesCourses | Réservé pour plus tard | Conserver l’indépendance du module |
 
 ## 1 · Tester les parcours et les règles — réalisé localement
@@ -49,7 +53,8 @@ Ouvrir ensuite `MesRecettes-DEV.html`. Le générateur lit uniquement la photo i
 
 - `api/catalogue.mjs` porte les règles communes à la simulation et au serveur. Les fiches sont versionnées. Seuls les champs publics explicitement prévus sortent dans la réponse. Les modifications concurrentes sur une version dépassée sont refusées.
 - `api/worker.mjs` prépare les points d’entrée de même origine dans un futur environnement DEV. Il vérifie le jeton d’identité Google, le rôle et les demandes de contact. L’identité de test est injectée uniquement par les tests. Les vérifications de signature utilisent aussi une paire de clés éphémères locale.
-- Les tests du Worker emploient un stockage en mémoire et simulent les services réseau. Le Worker n’est ni provisionné ni déployé. L’aperçu et le Worker ne sont pas encore reliés. En l’absence d’adaptateur, les opérations sur le registre et le catalogue concernés échouent sans divulguer les données. Le catalogue anonyme ne dépend pas du registre.
+- Les tests du Worker utilisent le moteur local Cloudflare, deux identités signées pour l’essai et des réponses réseau simulées. Lancer aussi `python tests/connexion.py` pour contrôler le tableau de test sur Firefox et Chromium sans accès réel à Google.
+- `liaison/` contient le code de déploiement, le connecteur Drive et le Worker. Seul `webdev/` fournit les fichiers statiques de ce Worker. L’aperçu autonome et les fichiers de la recette restent à part.
 
 ## 2 · Mon espace — organisation validée et essai local
 
@@ -91,13 +96,13 @@ Le module `api/membres.mjs` applique les règles dans l’aperçu et le Worker. 
 - Pour transférer l’essai sur un autre appareil, décompresser l’archive, ouvrir **Relire une sauvegarde décompressée**, sélectionner les deux fichiers JSON, contrôler les données puis les enregistrer. Il n’y a pas de synchronisation automatique entre deux appareils en mode local.
 - Les tests `python tests/stockage.py` utilisent Playwright avec Firefox et Chromium. Le test du sélecteur d’écriture dans `npm test` simule les handles de fichiers et les refus d’accès. Les exports sont effectués sur demande. Aucune écriture automatique dans le dossier utilisateur.
 
-## 3 · Identité et stockage Drive — prochain lot
+## 3 · Identité et stockage Drive — qualification à distance
 
-1. Préparer une origine de test distincte et un client Google réservé à DEV. Vérifier l’identité Google côté Worker par signature, émetteur, audience, expiration et identifiant stable `sub`. Le jeton d’accès Drive du site actuel ne remplace pas un jeton d’identité. Ne jamais le transférer au Worker de contact. Désigner le propriétaire par son identité vérifiée et vérifier l’adresse via le jeton Google signé lors de l’inscription. Remplacer les comptes de démonstration par des comptes de test distincts. Aucune inscription rétroactive des utilisateurs de production.
-2. Dans un environnement Google de test distinct, préparer le dossier privé MesRecettes de chaque compte et l’unique dossier Administration du propriétaire. Poser les raccourcis autorisés. Contrôler les droits hérités, désactiver le repartage par les éditeurs et ne jamais activer le partage public du dossier. Conserver les identifiants des dossiers pour les retrouver après déplacement. Respecter les dossiers personnels existants et ne déplacer aucune donnée réelle pendant les essais.
-3. Préparer l’adaptateur privé `REGISTRE` dans **Superadministration / Utilisateurs**. Isoler les droits et les identifiants de fichiers du catalogue. Sérialiser chaque transaction, vérifier la version en écriture et tester deux modifications simultanées. Vérifier le refus en cas de panne ou de partage imprévu. Réconcilier aussi les droits Drive lors d’une nomination, d’un retrait, d’une suspension, d’une suppression et d’une désinscription. Vérifier les accès directs par URL avec et sans raccourci. Les tests actuels simulent le stockage en mémoire.
-4. Distinguer les **contributions** des **publications** dans le dossier. Les administrateurs peuvent contribuer dans le premier sous-dossier. Réserver les écritures du catalogue officiel au propriétaire et au service désigné. Sinon une modification directe dans Drive contournerait les contrôles de publication. Les rôles, les adresses et les secrets restent hors de l’espace des contributeurs. Les profils, notes et listes de courses restent dans les espaces personnels existants.
-5. Prototyper un adaptateur Drive à droits limités sur le seul catalogue DEV. Valider la portée des permissions sur un dossier d’essai avec des comptes de test. L’interface de stockage `lire()` et `transaction(transformation)` est un contrat interne à implémenter, pas une liaison native de Cloudflare. Sérialiser les modifications, relire la version avant validation et garantir une seule écriture par version. Refuser les écritures si la protection contre les conflits ne peut être assurée. Tester une panne réseau, une révocation, deux éditions simultanées et une restauration.
+1. Installer le Worker isolé et le client Google du projet DEV selon le guide. Vérifier la connexion Google du propriétaire et l’inscription facultative du second compte. Aucun utilisateur de production ne doit être importé.
+2. Contrôler les dossiers Administration et Superadministration. Pour ce test, seul le Worker intervient sur les fichiers du propriétaire, les administrateurs passent par le site. Les raccourcis et les espaces personnels restent au stade de l’aperçu.
+3. Vérifier une publication, une révocation, une suspension et une désinscription. Confirmer que seul le propriétaire voit le registre. Tester la reprise après expiration de l’autorisation Drive.
+4. Si les contributions directes dans Drive sont ouvertes ultérieurement, isoler les contributions des publications et réconcilier aussi les permissions Drive lors des changements de rôle. Ne jamais donner de droit direct sur le catalogue officiel ou le registre.
+5. Contrôler les conflits de versions depuis deux onglets puis les pannes réseau et les restaurations. Les tests locaux vérifient déjà les éditions concurrentes et le refus des fichiers partagés.
 6. Conserver pour chaque recette un identifiant stable. Une révision conserve le périmètre des notes personnelles. Valider les ingrédients, unités, étapes, photos et minuteurs avant d’ouvrir l’édition complète. Migrer une copie de l’entremets et comparer les quantités, l’impression et le mode hors connexion à la référence avant toute utilisation réelle. Un retrait ne peut pas effacer instantanément les copies déjà disponibles hors ligne.
 
 **Critère de sortie** — sur deux comptes de test et un navigateur anonyme, aucun brouillon visible, aucun droit après révocation, aucun mélange de données personnelles et aucune perte en cas de conflit.
@@ -106,8 +111,8 @@ Le module `api/membres.mjs` applique les règles dans l’aperçu et le Worker. 
 
 Les données personnelles dépendent uniquement de Drive ou du stockage local choisi. Aucun service de courrier n’est nécessaire pour ces fonctionnalités. L’alias validé concerne uniquement la réception des courriels si ce mode de contact est retenu. Sa configuration reste en attente. L’aperçu n’envoie rien.
 
-- Cloudflare. Préparer un Worker gratuit réservé au développement, sans route de production. Les paramètres privés sont STAGE=dev, DEV_ORIGIN, GOOGLE_CLIENT_ID, OWNER_SUB, TURNSTILE_SECRET et CONTACT_ALIAS. Ne jamais committer les valeurs. Ajouter la liaison de limitation LIMITE. Tester par exemple 5 demandes par minute par compte ou par IP pour l’assistance. La limitation de Cloudflare est locale et approximative. Contrôler les quotas avant toute activation.
-- Intégrer le widget Turnstile sur le domaine de test. Vérifier côté serveur les actions `contact_recette` et `contact_site`, le nom d’hôte et le résultat. Prévoir un renouvellement de la preuve en cas d’échec. La route de contact reçoit uniquement le motif et la preuve. L’alias est retourné après contrôle. Il restera visible dans la messagerie et pourra être copié. Le filtrage freine la collecte automatisée sans garantir la confidentialité de l’alias.
+- Le Worker de développement inclut la limitation LIMITE et un diagnostic Turnstile. L’alias reste à définir séparément. Ne jamais committer les secrets. Tester par exemple 5 demandes par minute par compte ou par IP pour l’assistance. La limitation de Cloudflare est locale et approximative. Contrôler les quotas avant toute activation.
+- Après validation du diagnostic, intégrer Turnstile à la messagerie. Vérifier côté serveur les actions `contact_recette` et `contact_site`, le nom d’hôte et le résultat. Prévoir un renouvellement de la preuve en cas d’échec. La route de contact reçoit uniquement le motif et la preuve. L’alias est retourné après contrôle. Il restera visible dans la messagerie et pourra être copié. Le filtrage freine la collecte automatisée sans garantir la confidentialité de l’alias.
 - Le premier essai utilise un alias commun. Plus tard, une correspondance privée entre recette et contact permettra de choisir le bon destinataire avec son accord. Ne jamais publier les adresses des contributeurs dans le catalogue. Le courriel sera préparé sur l’appareil avec les seules notes cochées, puis ouvert dans la messagerie. Prévoir la copie du texte pour les messages longs. Aucun envoi automatique.
 
 ## 5 · Annuaire personnel et nouvelles recettes

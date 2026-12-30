@@ -7,10 +7,18 @@
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "apercu": "node apercu/build.mjs"
+    "apercu": "node apercu/build.mjs",
+    "installer": "node liaison/installer.mjs",
+    "verifier": "wrangler deploy --dry-run --config wrangler.dev.jsonc",
+    "local": "wrangler dev --local --config wrangler.dev.jsonc"
   },
   "dependencies": {
     "fflate": "0.8.4",
     "jose": "6.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "miniflare": "5.20261217.1",
+    "wrangler": "4.177.0"
   }
 }

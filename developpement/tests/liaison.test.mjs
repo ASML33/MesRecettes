@@ -1,0 +1,117 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Miniflare,convertV4MiniflareOptions as v4} from 'miniflare'
+import {build} from 'esbuild'
+import {generateKeyPair,SignJWT,exportJWK} from 'jose'
+import {preparerDrive,stockage,retour} from '../liaison/drive.mjs'
+import {verifierClient} from '../liaison/installer.mjs'
+const origine='https://mesrecettes-dev.simulation.workers.dev'
+const client='9999999-essai.apps.googleusercontent.com'
+const web={project_id:'mesrecettes-dev',client_id:client,client_secret:'fictif',redirect_uris:[retour],javascript_origins:[origine]}
+test('Installation réservée au client DEV avec une seule origine',()=>{
+  assert.equal(verifierClient({web}),web)
+  for(const param of [{project_id:'autre-projet'},{project_id:'mesrecettes-519220'},{client_id:'510847639731-essai.apps.googleusercontent.com'},
+    {javascript_origins:['https://mesrecettes.rondolat.com']},{redirect_uris:['http://localhost']}]){
+    assert.throws(()=>verifierClient({web:{...web,...param}}))
+  }
+})
+function fauxDrive(){
+  const data=new Map(),liste=new Map()
+  const send=async(url,params={})=>{
+    const u=new URL(url)
+    assert.equal(u.host,'www.googleapis.com')
+    const method=params.method||'GET'
+    if(method==='POST'){
+      const json=params.body.split('\r\n').filter(l=>l.startsWith('{')).map(l=>JSON.parse(l))
+      const id='id_fictif_'+liste.size
+      const m={...json[0],trashed:false,ownedByMe:true,shared:false,id,version:'1',size:'132'}
+      liste.set(id,m)
+      if(json[1])data.set(id,json[1])
+      return Response.json(m)
+    }
+    const q=u.searchParams.get('q')
+    if(q)return Response.json({files:[...liste.values()].filter(m=>m.appProperties.mrDev1===q.match(/value='([^']+)'/)[1])})
+    const id=u.pathname.split('/').pop()
+    const m=liste.get(id)
+    assert.ok(m)
+    if(method==='PATCH'){
+      data.set(id,JSON.parse(params.body))
+      m.version=String(Number(m.version)+1)
+    }
+    return Response.json(u.searchParams.has('alt')?data.get(id):m)
+  }
+  return {liste,data,send}
+}
+test('Provisionnement réutilisable et refus des fichiers partagés, déplacés ou croisés',async()=>{
+  const {send,liste,data}=fauxDrive()
+  const ids=await preparerDrive('test',send)
+  assert.deepEqual(await preparerDrive('test',send),ids)
+  assert.equal(liste.size,12)
+  const m=liste.get(ids.registre.id)
+  const r=stockage('test',ids,'registre',send)
+  for(const modification of [{shared:true},{ownedByMe:false},{trashed:true},{parents:['ailleurs']}]){
+    const avant={...m}
+    Object.assign(m,modification)
+    await assert.rejects(r.lire(),{status:503})
+    Object.assign(m,avant)
+  }
+  data.get(m.id).cle='catalogue'
+  await assert.rejects(r.transaction(()=>[]),{status:503})
+})
+test('Moteur Cloudflare local, jetons signés de test, deux comptes et modifications concurrentes',async t=>{
+  const {send,liste,data}=fauxDrive()
+  const ids=await preparerDrive('test',send)
+  const {privateKey,publicKey}=await generateKeyPair('RS256')
+  const jwk={...await exportJWK(publicKey),kid:'k',alg:'RS256'}
+  const token=async sub=>new SignJWT({sub,email:sub+'@example.invalid',email_verified:true})
+    .setProtectedHeader({alg:'RS256',kid:'k'}).setAudience(client).setIssuer('https://accounts.google.com')
+    .setIssuedAt().setExpirationTime('5m').sign(privateKey)
+  const {outputFiles}=await build({entryPoints:['liaison/cloudflare.mjs'],bundle:true,format:'esm',write:false,external:['cloudflare:workers']})
+  const mf=new Miniflare(v4({script:outputFiles[0].text,host:'127.0.0.1',modules:true,compatibilityDate:'2026-03-01',
+    durableObjects:{FILE_DEV:{className:'CoordinationDev',useSQLite:true}},
+    ratelimits:{REQUETES:{namespace_id:'50102',simple:{limit:75,period:60}},LIMITE:{namespace_id:'50101',simple:{limit:5,period:60}}},
+    bindings:{STAGE:'dev',OWNER_SUB:'chef',GOOGLE_CLIENT_ID:client,DEV_ORIGIN:origine,
+      GOOGLE_SECRET:'fictif',DRIVE_REFRESH:'fictif',DRIVE_IDS:JSON.stringify(ids),TEST_EMAIL:'test@example.invalid',
+      TURNSTILE_SECRET:'essai',TURNSTILE_SITE:'essai'},
+    outboundService:async req=>{
+      let value
+      if(req.url==='https://www.googleapis.com/oauth2/v3/certs')value={keys:[jwk]}
+      else if(req.url==='https://oauth2.googleapis.com/token')value={access_token:'essai',token_type:'Bearer'}
+      else if(req.url==='https://challenges.cloudflare.com/turnstile/v0/siteverify')
+        value={success:true,hostname:new URL(origine).hostname,action:'verification_dev'}
+      else value=await(await send(req.url,{method:req.method,body:await req.text()})).json()
+      return new Response(JSON.stringify(value),{headers:{'Content-Type':'application/json'}})
+    }
+  }))
+  t.after(()=>mf.dispose())
+  const appel=async(j,route,body={})=>{
+    const contenu=JSON.stringify(body)
+    const r=await mf.dispatchFetch(origine+'/api/'+route,{method:'POST',headers:{Origin:origine,
+      'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.3',Authorization:'Bearer '+j},body:contenu})
+    const resultat=await r.text()
+    assert.ok(resultat.startsWith('{'),resultat.slice(0,200))
+    return {code:r.status,...JSON.parse(resultat)}
+  }
+  const a=await token('chef'),b=await token('test')
+  assert.equal((await mf.dispatchFetch('https://mesrecettes.rondolat.com/configuration')).status,503)
+  const config=await (await mf.dispatchFetch(origine+'/configuration')).json()
+  assert.deepEqual(Object.keys(config).sort(),['client','turnstile'])
+  const profil=await appel(a,'compte')
+  assert.equal(profil.role,'superadmin',JSON.stringify(profil))
+  assert.equal((await appel(await token('tiers'),'compte')).code,403)
+  assert.equal((await appel(a,'verification',{preuve:'test'})).ok,true)
+  for(const j of [a,b])assert.equal((await appel(j,'inscription',{confirmer:true,surnom:'Démo'})).inscrit,true)
+  const cible=(await appel(a,'membres')).membres.find(m=>m.role==='membre')
+  assert.equal((await appel(a,'gestion',{id:cible.id,version:cible.version,action:'nommer'})).code,200)
+  assert.equal((await appel(b,'membres')).code,403)
+  const r=await appel(b,'edition',{action:'ajouter',titre:'Test',resume:'Brouillon DEV'})
+  assert.equal(r.code,200,JSON.stringify(r))
+  const {id,version}=r.fiches[0]
+  const ecrire=(j,titre)=>appel(j,'edition',{action:'modifier',id,version,titre,resume:'Test'})
+  const resultats=await Promise.all([ecrire(a,'Premier'),ecrire(b,'Second')])
+  assert.deepEqual(resultats.map(r=>r.code).sort(),[200,409])
+  assert.equal(data.get(ids.catalogue.id).liste[0].version,2)
+  liste.get(ids.registre.id).shared=true
+  assert.equal((await appel(a,'membres')).code,503)
+})
+
