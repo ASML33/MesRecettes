@@ -25,6 +25,10 @@ change('<div id="folderSetup" hidden>','<div id="folderSetup" hidden><details><s
 change('Créer le dossier</button>','Créer le dossier</button></details>')
 change('<dialog class="accountDialog" id="accountPanel"',(await readFile(new URL('./carnet.html',import.meta.url),'utf8'))+'<dialog class="accountDialog" id="accountPanel"')
 await writeFile(new URL('index.html',sortie),html)
-await writeFile(new URL('recette.js',sortie),parties[2])
+// Les notes restent interactives même sans synchronisation de la préparation.
+const verrou='main > :not(.switch,#spaceNotice),.recipeNav'
+if(parties[2].split(verrou).length!==2)throw Error('Verrou de préparation non reconnu')
+await writeFile(new URL('recette.js',sortie),parties[2].replace(verrou,
+ 'main > :not(.switch,#spaceNotice,.method),.method > :not(#steps),#steps .guideActions,.recipeNav'))
 for(const f of ['favicon.ico','mesrecettes-192.png','confidentialite.html','conditions.html'])
  await copyFile(new URL(f,site),new URL(f,sortie))

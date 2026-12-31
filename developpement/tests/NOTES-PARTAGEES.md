@@ -2,6 +2,10 @@
 
 ## Utilisation
 
+Les notes liées à une étape s’affichent directement sous ses instructions, dans la recette illustrée et en mode pas à pas. L’œil et la commande **Modifier** sont disponibles sur place selon l’auteur. La lecture dans la recette illustrée ne nécessite pas de synchroniser la préparation. Les notes générales restent dans **Discussion**. Les notes partagées sont exclues de l’impression.
+
+Pour une seule nouveauté dont l’étape est affichée, **Voir** amène à la note sans ouvrir la discussion. Si plusieurs notes arrivent ou si l’étape est absente de la vue, **Voir** ouvre le fil sans changer la progression.
+
 Dans [MesRecettes DEV](https://mesrecettes-dev.laurent-068.workers.dev/cuisine/), se connecter avec Google et ouvrir **Discussion** ou **Discussion de la recette** dans **Synchroniser**. La synchronisation de la préparation reste facultative. Choisir la recette entière ou une étape, écrire jusqu’à 1 500 caractères et toucher **Envoyer**. Seul l’auteur peut utiliser **Modifier**. L’œil masque ou réaffiche le texte d’un autre membre pour son propre compte, en conservant l’auteur et la date.
 
 Les anciennes notes restent privées. Copier une note dans le formulaire prépare un brouillon. Relire le texte et les destinataires avant de l’envoyer. Fermer la page ou se déconnecter efface les brouillons en mémoire.
@@ -19,4 +23,5 @@ Worker DEV 142f9b8c-e72e-471d-8f8a-68f813d1d213. Aucun déploiement en productio
 
 - Automatisation réussie sur 32 tests Node et parcours Chrome simulés aux largeurs 320, 390 et 1 366 pixels. Les contrôles serveur incluent le refus de modification croisée. Ces simulations ne remplacent pas un téléphone réel.
 - PC, deux comptes Google réels, recette guidée. A a envoyé puis corrigé une note à l’étape 12. B a reçu une alerte automatique, ouvert le texte corrigé marqué « modifiée » sans commande de modification, puis réduit et réaffiché le texte. A a continué à voir sa note.
-- Android réel en attente de confirmation. Vérifier la lecture avec B, les deux états de l’œil, une nouvelle alerte sans actualisation manuelle, puis une réponse corrigée de B et sa relecture par A. Retirer ensuite l’inscription temporaire de B.
+- B a confirmé sur Android la lecture dans Discussion et signalé l’absence du texte à l’étape 12. Après correction, Chrome simulé à 320, 390 et 1 366 pixels valide le placement, l’œil, l’accès depuis l’alerte, la modification, le passage de 12 à 13 puis le retour et le retrait à la déconnexion.
+- Affichage direct sur Android réel en attente de confirmation. Vérifier la lecture avec B, les deux états de l’œil, une nouvelle alerte sans actualisation manuelle, puis une réponse corrigée de B et sa relecture par A. Retirer ensuite l’inscription temporaire de B.

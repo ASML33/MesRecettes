@@ -32,6 +32,7 @@ function effacer(){
   lecture=envoi=null
   texte.disabled=$('envoyerFil').disabled=$('annulerFil').disabled=false
   notes=[]
+  retirerDansRecette()
   seq=vue=lu=echecs=0
   liste.replaceChildren()
   alerte.hidden=true
@@ -82,7 +83,7 @@ function erreur(e){
   if(e.status===403){suspendre();return}
   etat.textContent=e.status?e.message:'Connexion interrompue. Le brouillon reste dans cet onglet.'
 }
-function oeil(n){
+function oeil(n,zone){
   const b=elem('button','')
   b.type='button'
   const action=n.reduite?'Afficher la note':'Réduire la note'
@@ -99,34 +100,71 @@ function oeil(n){
       signal.throwIfAborted()
       n.reduite=!n.reduite
       dessiner()
-      $(n.id)?.querySelector('button')?.focus({preventScroll:true})
+      const cible=zone?zone.querySelector('[data-message="'+n.id+'"]'):$(n.id)
+      cible?.querySelector('button')?.focus({preventScroll:true})
       actualiser()
     }catch(e){if(!signal.aborted){b.disabled=false;erreur(e)}}
   }
   return b
 }
+function retirerDansRecette(){
+  document.querySelectorAll('.notesEtape').forEach(el=>el.remove())
+}
+function modifierNote(n){
+  if(envoi)return
+  if(!fenetre.open)ouvrir(principal,titre,n.etape)
+  if(!fenetre.open||texte.value&&!confirm('Remplacer ton brouillon par la note à modifier ?'))return
+  options(n.etape)
+  mode(n)
+  texte.value=n.texte
+  requete=null
+  sauver()
+  texte.focus()
+}
+function dansRecette(){
+  retirerDansRecette()
+  if(!session||fil!==principal)return
+  for(const repere of document.querySelectorAll('#steps [data-note-line],#instructions [data-note-line]')){
+    const id=Number(repere.dataset.noteLine)
+    const groupe=notes.filter(n=>n.etape===id)
+    if(!groupe.length)continue
+    const zone=repere.closest('#instructions,#steps')
+    const boite=elem('aside','')
+    boite.className='notesEtape'
+    boite.setAttribute('aria-label','Notes partagées')
+    for(const n of groupe){
+      const bloc=elem('div',''),ligne=elem('div','')
+      bloc.dataset.message=n.id
+      const bouton=n.moi?elem('button','Modifier'):oeil(n,zone)
+      if(n.moi){bouton.type='button';bouton.onclick=()=>modifierNote(n)}
+      ligne.append(elem('strong',n.moi?'Moi · Note partagée':n.nom+' · Note partagée'),bouton)
+      bloc.append(ligne,elem('small',dateNote(n)))
+      if(!n.reduite)bloc.append(elem('p',n.texte))
+      boite.append(bloc)
+    }
+    repere.after(boite)
+  }
+}
+const rendu=new MutationObserver(mutations=>{
+  if(mutations.some(m=>[...m.addedNodes].some(el=>el.matches?.('[data-note-line],article'))))dansRecette()
+})
+for(const id of ['steps','instructions'])rendu.observe($(id),{childList:true})
+const dateNote=n=>new Date(n.modification).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})+(n.version>1?' · modifiée':'')
 function dessiner(){
+  dansRecette()
   liste.replaceChildren()
   if(!notes.length)liste.append(elem('p','Aucune note partagée pour le moment.'))
   for(const n of notes){
     const bloc=document.createElement('article'),ligne=document.createElement('div')
     bloc.id=n.id
-    const date=new Date(n.modification).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})
     const auteur=elem('strong',n.moi?'Moi':n.nom)
     ligne.append(auteur)
     if(n.moi){
       const modifier=elem('button','Modifier')
-      modifier.onclick=()=>{
-        if(envoi||texte.value&&!confirm('Remplacer ton brouillon par la note à modifier ?'))return
-        options(n.etape)
-        mode(n)
-        texte.value=n.texte
-        requete=null
-        texte.focus()
-      }
+      modifier.onclick=()=>modifierNote(n)
       ligne.append(modifier)
     }else ligne.append(oeil(n))
-    bloc.append(ligne,elem('small',date+(n.version>1?' · modifiée':'')+(n.etape?' · '+libelle(String(n.etape)):'')))
+    bloc.append(ligne,elem('small',dateNote(n)+(n.etape?' · '+libelle(String(n.etape)):'')))
     if(!n.reduite)bloc.append(elem('p',n.texte))
     liste.append(bloc)
   }
@@ -148,6 +186,7 @@ export async function actualiser(){
       afficherAcces(true)
       seq=data.seq;vue=data.vue;lu=Math.max(lu,data.lu)
       if(data.notes)notes=data.notes
+      if(data.notes&&!fenetre.open)dansRecette()
       const autres=notes.filter(n=>!n.moi&&n.seq>lu)
       if(fenetre.open){
         if(data.notes||!liste.childElementCount)dessiner()
@@ -217,7 +256,21 @@ fenetre.onclose=()=>{
   $('recetteFil').textContent=''
   actualiser()
 }
-$('discussionCompte').onclick=$('discuter').onclick=alerte.onclick=()=>ouvrir()
+$('discussionCompte').onclick=$('discuter').onclick=()=>ouvrir()
+alerte.onclick=async()=>{
+  const nouvelles=notes.filter(n=>!n.moi&&n.seq>lu)
+  const zone=$('reader').hidden?$('steps'):$('instructions')
+  const bloc=nouvelles.length===1&&zone.querySelector('[data-message="'+nouvelles[0].id+'"]')
+  if(!bloc)return ouvrir()
+  bloc.scrollIntoView({block:'center'})
+  bloc.querySelector('button').focus({preventScroll:true})
+  const {signal}=controle
+  alerte.hidden=true
+  try{
+    const vu=await api('vu',{seq})
+    if(!signal.aborted)lu=Math.max(lu,vu.lu)
+  }catch(e){if(!signal.aborted){alerte.hidden=false;erreur(e)}}
+}
 $('filEtape').onclick=()=>ouvrir(principal,titre,$('noteTarget').value)
 $('copierAuFil').onclick=()=>ouvrir(principal,titre,$('noteTarget').value,$('noteText').value)
 $('relireFil').onclick=()=>actualiser()
