@@ -34,12 +34,12 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
     'Le compte Drive ne correspond pas au compte connecté. Aucun fichier ouvert.')
   const marque={mrPersoDev1:profil}
   const filtre="appProperties has { key='mrPersoDev1' and value='"+profil+"' }"
-  async function lister(q=filtre){
+  async function lister(q=filtre,projection=champs){
     const fichiers=[]
     let pageToken=''
     do{
       const p=new URLSearchParams({spaces:'drive',q,pageSize:'1000',
-        fields:'nextPageToken,incompleteSearch,files('+champs+')'})
+        fields:'nextPageToken,incompleteSearch,files('+projection+')'})
       if(pageToken)p.set('pageToken',pageToken)
       const r=await appel(api+'?'+p)
       valider(!r.incompleteSearch&&Array.isArray(r.files))
@@ -105,7 +105,7 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
     }
     await ajouter('racine',racine,'root')
     for(const [k,nom] of Object.entries(rubriques))await ajouter(k,nom,dossiers.racine)
-    return {dossiers,derniers,acces}
+    return {dossiers,derniers,acces,recettes:fichiers.filter(f=>f.appProperties.rubrique==='recettes'&&f.mimeType==='application/json')}
   }
   const initial=await arbre(true)
   let base=null
@@ -164,6 +164,46 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
     return relu
   }
   const cible=initial.dossiers.recettes
+  async function partage(){
+    const {acces,recettes}=await verifier()
+    const versions=[]
+    if(acces.length)for(const f of recettes){
+      const doc=await appel(api+'/'+f.id+'?alt=media')
+      valider(doc?.format==='mr-perso-dev/1'&&doc.rubrique==='recettes'&&doc.profil===profil&&
+        doc.revision===Number(f.appProperties.revision)&&Object.keys(doc).length===5,'Version de recette invalide.')
+      versions.push({revision:doc.revision,valeur:texte('recettes',doc.valeur)})
+    }
+    valider(JSON.stringify(acces)===JSON.stringify(await actualiserAcces()),conflit)
+    return {lecteurs:acces.map(p=>p.email),versions:versions.sort((a,b)=>b.revision-a.revision)}
+  }
+  // Lecture uniquement. Aucun identifiant reçu d’un autre utilisateur ne sert de chemin.
+  const projection='id,name,mimeType,parents,ownedByMe,trashed,appProperties,size,owners(emailAddress),capabilities(canEdit)'
+  const lisible=f=>f.ownedByMe===false&&f.trashed===false&&f.capabilities?.canEdit===false&&
+    /^[\w-]{5,180}$/.test(f.id)&&f.appProperties?.rubrique==='recettes'&&f.owners?.length===1
+  async function recus(){
+    const liste=await lister("sharedWithMe and trashed=false and mimeType='"+dossier+"' and name='Mes recettes'",projection)
+    const resultats=[]
+    for(const dir of liste){
+      const source=dir.appProperties?.mrPersoDev1
+      if(!lisible(dir)||dir.mimeType!==dossier||!/^[a-f0-9]{64}$/.test(source)||source===profil)continue
+      const email=dir.owners[0].emailAddress
+      if(!email)continue
+      const versions=await lister("'"+dir.id+"' in parents and trashed=false and mimeType='application/json'",projection)
+      const fichiers=versions.filter(f=>lisible(f)&&f.parents?.length===1&&f.parents[0]===dir.id&&
+        f.owners[0].emailAddress===email&&f.appProperties.mrPersoDev1===source&&f.mimeType==='application/json'&&
+        /^[1-9]\d{0,8}$/.test(f.appProperties.revision)&&f.name==='recettes-'+f.appProperties.revision+'.json'&&Number(f.size)<=65536)
+      for(const f of fichiers.sort((a,b)=>b.appProperties.revision-a.appProperties.revision)){
+        const revision=Number(f.appProperties.revision)
+        resultats.push({email,revision,lire:async()=>{
+          const doc=await appel(api+'/'+f.id+'?alt=media')
+          valider(doc?.format==='mr-perso-dev/1'&&doc.rubrique==='recettes'&&doc.revision===revision&&
+            doc.profil===source&&Object.keys(doc).length===5,'Version reçue non reconnue.')
+          return texte('recettes',doc.valeur)
+        }})
+      }
+    }
+    return resultats
+  }
   const url=api+'/'+cible+'/permissions'
   async function actualiserAcces(){
     const a=await verifier()
@@ -201,6 +241,6 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
     await appel(url+'/'+encodeURIComponent(id),{method:'DELETE'})
     return confirmerAcces(id,false)
   }
-  return {racine:initial.dossiers.racine,recettes:cible,lire,enregistrer,inviter,retirer,actualiserAcces,
+  return {racine:initial.dossiers.racine,recettes:cible,lire,enregistrer,inviter,retirer,actualiserAcces,recus,partage,
     get lecteurs(){return base?.acces||[]}}
 }

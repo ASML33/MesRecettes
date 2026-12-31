@@ -1,6 +1,7 @@
 import {DurableObject} from 'cloudflare:workers'
 import {identiteGoogle,serveur,turnstile} from '../api/worker.mjs'
 import {Refus} from '../api/catalogue.mjs'
+import {partages} from '../api/partages.mjs'
 import {clientDev,origineDev,stockage,oauth} from './drive.mjs'
 
 const repondre=(data,status=200)=>Response.json(data,{status,headers:{
@@ -11,7 +12,7 @@ function config(env){
   return env.STAGE==='dev' && origineDev(env.DEV_ORIGIN) && clientDev(env.GOOGLE_CLIENT_ID) &&
     env.OWNER_SUB && env.GOOGLE_SECRET && env.DRIVE_REFRESH && env.DRIVE_IDS
 }
-// Il s’agit d’un verrou de coordination. Aucune lecture ou écriture dans le stockage de l’objet.
+// Coordination des écritures et relais DEV des seules recettes partagées.
 export class CoordinationDev extends DurableObject {
   async fetch(req){
     const env=this.env
@@ -43,6 +44,12 @@ export class CoordinationDev extends DurableObject {
           const outils={STAGE:'dev',OWNER_SUB:env.OWNER_SUB,DEV_ORIGIN:env.DEV_ORIGIN,
             GOOGLE_CLIENT_ID:env.GOOGLE_CLIENT_ID,REGISTRE:stockage(this.token,ids,'registre',send),
             CATALOGUE:stockage(this.token,ids,'catalogue',send)}
+          if(chemin==='/api/partages'){
+            const demande=await req.json().catch(()=>null)
+            if(!demande?.action)return refus(400)
+            const membres=demande.action==='effacer'?[]:await outils.REGISTRE.lire()
+            return repondre(await partages(this.ctx.storage,identite,env.OWNER_SUB,membres,demande))
+          }
           // L’identité provient du jeton déjà vérifié pour cette requête.
           const resultat=await serveur(async()=>identite)(req,outils)
           if(resultat.status===503)this.token=null
@@ -72,10 +79,10 @@ export default {
       req.headers.get('content-type')?.split(';')[0]!=='application/json')return refus()
     if(!/^Bearer [^\s]{1,6000}$/.test(req.headers.get('authorization')||''))return refus(401)
     const n=req.headers.get('content-length')
-    if(!n || Number(n)>8192)return refus(413,'Requête trop longue.')
+    if(!n || Number(n)>(u.pathname==='/api/partages'?100000:8192))return refus(413,'Requête trop longue.')
     if(u.pathname==='/api/contact')return refus(404,'Messagerie désactivée en DEV.')
     const ip=req.headers.get('CF-Connecting-IP')
-    const limite=u.pathname==='/api/verification'?env.LIMITE:env.REQUETES
+    const limite=['/api/verification','/api/lecteur'].includes(u.pathname)?env.LIMITE:env.REQUETES
     if(!ip || !(await limite.limit({key:ip})).success)return refus(429,'Réessaie dans une minute.')
     try{
       const file=env.FILE_DEV.get(env.FILE_DEV.idFromName('mesrecettes-dev-v1'))

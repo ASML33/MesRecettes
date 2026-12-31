@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mesrecettes-dev",
+  "build": {"command":"node apercu/cuisine.mjs"},
   "main": "liaison/cloudflare.mjs",
   "compatibility_date": "2026-03-01",
   "workers_dev": true,

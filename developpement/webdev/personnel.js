@@ -1,6 +1,6 @@
 import {ouvrirDrive,portee,limites} from './drive-personnel.js'
 
-export function espacePersonnel(){
+export function espacePersonnel(effacerRelais){
   const $=id=>document.getElementById(id)
   const form=$('prive'), champs=Object.keys(limites)
   const attente=new Map()
@@ -45,7 +45,11 @@ export function espacePersonnel(){
       bouton.textContent='Retirer l’accès'
       bouton.onclick=()=>{
         if(confirm('Retirer à '+p.email+' la lecture du dossier Mes recettes ? Les copies déjà faites resteront disponibles.'))
-          partager(()=>drive.retirer(p.id),'Accès retiré et vérifié dans Drive.')
+          partager(async()=>{
+            const espace=drive
+            await effacerRelais()
+            await espace.retirer(p.id)
+          },'Accès retiré et vérifié dans Drive. Pour les autres lecteurs, actualise les accès dans la recette.')
       }
       ligne.append(texte,bouton)
       $('lecteurs').append(ligne)

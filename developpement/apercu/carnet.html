@@ -1,0 +1,51 @@
+<dialog class="accountDialog" id="carnet" aria-labelledby="titreCarnet">
+ <div class="dlgHead"><h2 id="titreCarnet">Mon espace</h2><button aria-label="Fermer" data-close>×</button></div>
+ <small id="identiteCarnet"></small>
+ <p id="etatCarnet" role="status"></p>
+ <div id="identification"></div>
+ <form hidden id="rejoindre">
+  <p>Pour ouvrir ton espace, inscris-toi au test. Le propriétaire conserve ton identifiant Google, ton adresse vérifiée, ton surnom, la date et tes droits dans son registre privé.</p>
+  <label>Surnom<input name="surnom" required maxlength="32" autocomplete="off"></label>
+  <label><input type="checkbox" name="visible"> Permettre aux membres de retrouver mon adresse avec mon surnom exact pour partager leurs recettes.</label>
+  <button class="primary">Confirmer mon inscription</button>
+ </form>
+ <div id="contenuCarnet" hidden>
+  <nav aria-label="Mon espace">
+   <button data-page="perso">Mes recettes</button><button data-page="partager">Partager</button><button data-page="recu">Reçues</button>
+  </nav>
+  <section id="perso">
+   <form id="editerCarnet" autocomplete="off">
+    <label>Mes recettes<textarea name="recettes" rows="6" maxlength="8000" placeholder="Titre, ingrédients et préparation…"></textarea></label>
+    <small id="accesCarnet"></small>
+    <details><summary>Mon carnet privé</summary>
+     <label>Surnom privé<input name="profil" maxlength="32"></label>
+     <label>Notes personnelles<textarea name="notes" rows="4" maxlength="1500"></textarea></label>
+     <label>Favoris<textarea name="favoris" maxlength="4000"></textarea></label>
+     <label>Recettes conservées<textarea name="recues" maxlength="8000"></textarea></label>
+    </details>
+    <button class="primary">Enregistrer</button>
+   </form>
+   <p role="status" id="etatEdition"></p>
+   <button id="relireCarnet">Actualiser</button>
+  </section>
+  <section id="partager" hidden>
+   <p><b>Lecture seule</b> · Toutes les recettes de « Mes recettes », anciennes et futures versions comprises. Tes notes, favoris et progrès restent privés.</p>
+   <small>MesRecettes conserve une copie privée des recettes partagées pour tes lecteurs. Retire leur accès ici pour couper aussi la lecture dans l’application. Aucun e-mail envoyé.</small>
+   <form id="inviterCarnet" autocomplete="off">
+    <label>Surnom ou adresse Google<input required name="dest" maxlength="254" autocapitalize="none" spellcheck="false" placeholder="Camille ou camille@exemple.fr"></label>
+    <button class="primary">Partager mes recettes</button>
+   </form>
+   <p role="status" id="etatPartageCarnet"></p>
+   <div id="listeCarnet"></div>
+   <button id="majCarnet">Actualiser les accès</button>
+  </section>
+  <section id="recu" hidden>
+   <p>Recettes partagées avec moi · Lecture seule</p>
+   <button id="lirePartages">Actualiser les recettes reçues</button>
+   <p role="status" id="etatRecu"></p><div id="lectures"></div>
+  </section>
+  <details id="optionsCarnet" hidden><summary>Mon inscription DEV</summary>
+   <button id="quitterCarnet">Supprimer mon inscription de test</button>
+  </details>
+ </div>
+</dialog>

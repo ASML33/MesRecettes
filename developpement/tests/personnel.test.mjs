@@ -59,6 +59,12 @@ function simulation(retard=false){
     assert.equal(options.method,undefined)
     if(u.searchParams.has('q')){
       const q=u.searchParams.get('q')
+      if(compte==='B'&&(q.startsWith('sharedWithMe')||q.startsWith("'")&&!q.includes('root'))){
+        const files=disques.A.filter(f=>f.shared&&(q.startsWith('sharedWithMe')?
+          f.name==='Mes recettes':q.startsWith("'"+f.parents[0]+"'"))).map(f=>({...f,
+          ownedByMe:false,owners:[{emailAddress:'a@example.invalid'}],capabilities:{canEdit:false}}))
+        return Response.json({files})
+      }
       assert.ok(q.includes(id(compte)))
       if(ancien){
         const copie=fichiers.map(f=>f.id===ancien.id?ancien:f)
@@ -68,11 +74,33 @@ function simulation(retard=false){
       return Response.json({files:fichiers.filter(x=>!q.includes("'root' in parents")||x.parents[0]==='root')})
     }
     assert.equal(u.searchParams.get('alt'),'media')
+    if(compte==='B'){
+      const recu=disques.A.find(f=>u.pathname.endsWith('/'+f.id))
+      if(recu)return recu.shared?Response.json(recu.data):new Response(null,{status:403})
+    }
     return Response.json(fichiers.find(f=>u.pathname.endsWith('/'+f.id)).data)
   }
   const ouvrir=(k,choix=k,signal=new AbortController().signal)=>ouvrirDrive({profil:id(k),jeton:choix,origine,envoyer,signal})
   return {disques,appels,ouvrir,permissions}
 }
+test('Les versions reçues sont relues à la demande et une révocation bloque une ancienne sélection',async()=>{
+  const {ouvrir}=simulation()
+  const a=await ouvrir('A'),b=await ouvrir('B')
+  await a.lire()
+  await a.enregistrer(exemple('A'))
+  assert.deepEqual(await b.recus(),[])
+  const [lecteur]=await a.inviter('b@example.invalid')
+  await a.enregistrer({...exemple('A'),recettes:'Version suivante'})
+  const versions=await b.recus()
+  assert.deepEqual(await a.partage(),{lecteurs:['b@example.invalid'],versions:[
+    {revision:2,valeur:'Version suivante'},{revision:1,valeur:'Recette A'}]})
+  assert.deepEqual(versions.map(v=>v.revision),[2,1])
+  assert.equal(await versions[1].lire(),'Recette A')
+  assert.equal(await versions[0].lire(),'Version suivante')
+  await a.retirer(lecteur.id)
+  assert.deepEqual(await b.recus(),[])
+  await assert.rejects(versions[1].lire(),/403/)
+})
 test('Mauvais compte et déconnexion avant accès Drive',async()=>{
   const {ouvrir,appels}=simulation()
   await assert.rejects(ouvrir('A','B'),/correspond pas/)

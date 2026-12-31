@@ -84,7 +84,7 @@ Recharger l’espace de test et se connecter. Le message **Turnstile validé cô
 - **Erreur réseau ou conflit** — actualiser avant de réessayer afin de vérifier si l’action a abouti. Si les fichiers ont été partagés, mis à la corbeille ou déplacés, arrêter les essais et contrôler leurs permissions.
 - **Arrêt** — désactiver l’accès workers.dev de ce seul Worker dans ses paramètres et révoquer l’autorisation **MesRecettes DEV** dans les [connexions du compte Google](https://myaccount.google.com/connections). Les fichiers DEV restent dans Drive. Ne pas supprimer le dossier MesRecettes de production.
 
-La configuration utilise un Durable Object Cloudflare pour coordonner les écritures. La classe est compatible avec le stockage SQLite de l’offre gratuite, sans requête SQL ni enregistrement applicatif dans ce stockage. Les fichiers restent dans Drive. Des limites de requêtes et de capacité s’appliquent aux offres gratuites.
+Le Durable Object Cloudflare coordonne les écritures. Le [relais privé DEV](tests/CUISINE-DEV.md) y conserve les versions partagées et les identifiants nécessaires à leur lecture. Les originaux restent dans Drive. Retirer les lecteurs dans la recette avant de terminer un essai. Les limites de requêtes et de capacité s’appliquent.
 
 [Adresses workers.dev](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) · [Droits Drive](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) · [Expiration OAuth](https://developers.google.com/identity/protocols/oauth2#expiration) · [Turnstile](https://developers.cloudflare.com/turnstile/get-started/widget-management/dashboard/)
 

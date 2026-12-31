@@ -1,6 +1,12 @@
 # MesRecettes · Plan de travail DEV
 
+## Interface principale sur DEV
+
+[Ouvrir la recette DEV](https://mesrecettes-dev.laurent-068.workers.dev/cuisine/) · **Mon compte → Mes recettes et partages**. Voir le [parcours et les résultats des deux comptes](tests/CUISINE-DEV.md) et l’[étude des notes partagées](tests/NOTES-PARTAGEES.md). Le tableau de test reste à la racine du Worker.
+
 ## Version en production au 31 décembre 2026
+
+La dernière publication [100e651](https://github.com/ASML33/MesRecettes/commit/100e6510439ff6193be18702158c19f0cc4cc7f6) ajoute la comparaison des versions en attente dans Synchroniser. Les espaces et partages restent sur DEV.
 
 [MesRecettes](https://mesrecettes.rondolat.com/) est publié par GitHub Pages depuis `main`. La version [d78afe7](https://github.com/ASML33/MesRecettes/commit/d78afe78ab154170fba1dce280a68c38528ab560), issue de [0a30c45](https://github.com/ASML33/MesRecettes/commit/0a30c45d72e65bb5bcd7be09bf19152b8fb35a23) sur `dev`, conserve la recette ouverte lorsque Google demande de renouveler l’accès à Drive. La synchronisation reprend avec le même compte après confirmation. Le tableau d’administration, le Worker et les outils d’essai restent dans `developpement/` sur `dev`.
 

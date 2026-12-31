@@ -10,7 +10,9 @@ export function rolePour(sub, liste, proprietaire) {
   return fiche.admin===true?'admin':'membre'
 }
 export function inscription(liste,identite,demande) {
-  champs(demande,['surnom','confirmer'])
+  const visible=Object.hasOwn(demande??{},'visible')
+  champs(demande,visible?['surnom','confirmer','visible']:['surnom','confirmer'])
+  if(visible)verifier(typeof demande.visible==='boolean')
   verifier(demande.confirmer===true,400,'Confirme ton inscription.')
   const {sub,email}=identite
   verifier(typeof sub==='string' && sub.length && typeof email==='string' &&
@@ -21,7 +23,7 @@ export function inscription(liste,identite,demande) {
   verifier(!actuel?.suspendu,403,'Compte suspendu.')
   if(actuel)return liste
   return [...liste,{id:crypto.randomUUID(),sub,email,surnom:nom.trim(),inscrit:new Date().toISOString(),
-    admin:false,suspendu:false,version:1}]
+    ...(demande.visible?{visible:true}:{}),admin:false,suspendu:false,version:1}]
 }
 export function listePrivee(liste,acteur,proprietaire) {
   verifier(acteur && acteur===proprietaire,403,'Réservé au propriétaire.')

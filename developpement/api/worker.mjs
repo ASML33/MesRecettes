@@ -59,7 +59,7 @@ export function serveur(auth=identiteGoogle, controle=turnstile) {
       verifier(req.headers.get('origin')===url.origin,403)
       const route=url.pathname
       verifier(['/api/catalogue','/api/edition','/api/contact','/api/compte','/api/inscription',
-        '/api/desinscription','/api/membres','/api/gestion'].includes(route),404)
+        '/api/desinscription','/api/membres','/api/gestion','/api/lecteur'].includes(route),404)
       const bearer=req.headers.get('authorization')
       if (bearer) verifier(/^Bearer [^\s]+$/.test(bearer),401)
       const identite=bearer ? await auth(bearer.slice(7),env.GOOGLE_CLIENT_ID) : null
@@ -93,6 +93,17 @@ export function serveur(auth=identiteGoogle, controle=turnstile) {
         liste=await env.REGISTRE.lire()
       }
       const role=rolePour(sub,liste,owner)
+      if(route==='/api/lecteur'){
+        champs(body,['surnom'])
+        verifier(role==='membre'||peutPublier(role),403,'Compte actif requis.')
+        verifier(typeof body.surnom==='string'&&body.surnom.trim().length>0&&body.surnom.length<=32)
+        const cle=s=>s.trim().normalize('NFC').toLowerCase()
+        const candidats=liste.filter(m=>!m.suspendu&&cle(m.surnom)===cle(body.surnom))
+        // Pas d’annuaire. Seul le propriétaire connaît déjà le registre complet.
+        verifier(candidats.length===1&&candidats[0].sub!==sub&&
+          (role==='superadmin'||candidats[0].visible===true),404,'Utilise l’adresse Google de cette personne.')
+        return reponse({email:candidats[0].email})
+      }
       if(route==='/api/compte') {
         champs(body,[])
         return reponse({role,inscrit:liste.some(m=>m.sub===sub),espace:espacePour(role)})

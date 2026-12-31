@@ -1920,6 +1920,7 @@ function waitForRecipe(worker){
  })
 }
 async function prepareOffline(){
+ if(document.querySelector('script[data-cuisine-dev]')){offlineButton.hidden=true;return}
  if(offlineButton.dataset.state==='busy')return
  if(!window.isSecureContext||!('serviceWorker' in navigator)||location.protocol==='file:'){
   offlineStatus('error','Hors connexion indisponible','Ouvre le site en HTTPS dans un navigateur compatible qui autorise le stockage local.')
@@ -2005,7 +2006,10 @@ document.addEventListener('keydown',e=>{
  }
 })
 $('#forgetAccount').onclick=()=>{if(paused){disconnectAccount();return}forget();useGuest();prepare()}
+const cuisineDev=document.currentScript?.hasAttribute('data-cuisine-dev')&&location.hostname.endsWith('.workers.dev')
+const essaiOnglet=cuisineDev&&new URLSearchParams(location.search).get('session')==='onglet'
 const scope='https://www.googleapis.com/auth/drive.file'
+const homeTag=cuisineDev?'cuisine-test-v1':'home'
 const root='https://www.googleapis.com/drive/v3/',upload='https://www.googleapis.com/upload/drive/v3/files'
 const folderType='application/vnd.google-apps.folder'
 const meta='id,name,mimeType,shared,ownedByMe,trashed,parents,appProperties,version'
@@ -2092,7 +2096,7 @@ function refreshNotice(){
  $('#reviewDrive').disabled=busy
  $('#localOnly').hidden=!!space&&!resumePending||connecting
  let text=''
- if(!space)text=session?.failed?'Lecture de Drive interrompue. Vérifie la synchronisation dans le menu du compte.':session?.ready&&!running?'Choisis ton dossier dans le menu du compte pour commencer.':
+ if(!space)text=session?.failed?'Lecture de Drive interrompue. Vérifie la synchronisation dans le menu du compte.':session?.ready&&!running?(cuisineDev?'Mon compte → Mes recettes et partages. Active la synchronisation pour enregistrer ta progression.':'Choisis ton dossier dans le menu du compte pour commencer.'):
   'Chargement de ton espace. La progression sera disponible après la lecture de Drive.'
  else if(owner&&paused)text='Drive en pause. Tu peux continuer sur cet appareil. Pour synchroniser, choisis « Relancer Drive » avec le même compte.'
  else if(owner&&(resumePending||!navigator.onLine))text='Hors connexion. Modifications conservées pour ce compte sur cet appareil.'
@@ -2324,6 +2328,7 @@ function retryLater(){
  retryTimer=setTimeout(()=>{if(resumePending&&!document.hidden)resumeDrive()},retryDelay)
 }
 function marker(){
+ if(essaiOnglet)return ''
  try{return localStorage.getItem(rememberKey)||''}catch{return ''}
 }
 function vault(action){
@@ -2380,6 +2385,7 @@ function rememberFailure(){
  rememberHelp.textContent='Ce navigateur ne permet pas de garder la connexion. Tu peux continuer sur cette page.'
 }
 async function persist(s){
+ if(essaiOnglet)return
  const turn=++epoch
  rememberHelp.textContent='Enregistrement sur cet appareil…'
  const valid=()=>turn===epoch&&session===s&&s.until>Date.now()
@@ -2482,6 +2488,7 @@ async function resumeDrive(){
  }
 }
 window.addEventListener('storage',e=>{
+ if(essaiOnglet&&e.key!==null)return
  if(e.key===exitKey||e.key===null){
   epoch++
   stopRetry()
@@ -2540,6 +2547,7 @@ function display(msg,mode='idle'){
 }
 function tip(text){return Object.assign(new Error(text),{userText:text})}
 function logout(message,expired=false,keepLocal=false){
+ if(cuisineDev)carnet?.fermer(keepLocal||expired)
  paused=keepLocal
  const old=session
  if(expired&&old?.savedId&&marker()===old.savedId){
@@ -2633,6 +2641,11 @@ function script(src,test){
  })
 }
 async function configuration(){
+ if(cuisineDev){
+  const res=await fetch('/configuration',{cache:'no-store',signal:AbortSignal.timeout(15000)})
+  if(!res.ok)throw Error()
+  return {clientId:(await res.json()).client}
+ }
  const res=await fetch('./google.json',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)})
  if(!res.ok)throw Error()
  const cfg=await res.json()
@@ -2674,12 +2687,32 @@ function showWindow(dialog){
  dialog.showModal()
  dialog.scrollTop=0
 }
+let carnet
+if(cuisineDev){
+ const ouvrir=async()=>{
+  const s=session
+  if(!s?.owner||!s.email)return
+  try{
+   const [{creerCarnet}]=await Promise.all([
+    import('/carnet.js'),
+    script('https://accounts.google.com/gsi/client',()=>window.google?.accounts?.id)
+   ])
+   same(s)
+   carnet??=creerCarnet()
+   showWindow(carnet.dialog)
+   carnet.ouvrir(s,config.clientId)
+  }catch{if(session===s)alert('Espace indisponible. Réessaie dans un instant.')}
+ }
+ $('#monCarnet').onclick=ouvrir
+ $('#carnetConnexion').onclick=()=>{panel.close();ouvrir()}
+}
 $('#showProfile').onclick=()=>{if(session?.owner&&owner===session.owner)showWindow(profileDialog)}
 $('#showSync').onclick=()=>{returnToBadge();openAccount()}
 $('#showInfo').onclick=()=>showWindow(infoDialog)
 for(const link of $('#legalMenu').querySelectorAll('a'))link.onclick=returnToBadge
 function panelMode(){
  const signed=!!session?.owner
+ if(cuisineDev)$('#carnetConnexion').hidden=!signed
  $('#accountPanelTitle').textContent=signed?'Synchroniser':paused?'Relancer Drive':'Connexion'
  $('#loginIntro').hidden=signed||paused
  $('#loginDetails').hidden=signed
@@ -2697,15 +2730,16 @@ $('#retryDrive').onclick=()=>resumePending?resumeDrive():prepare()
 $('#menuLogout').onclick=disconnectAccount
 function disconnectAccount(){
  if(!session&&!paused)return
+ if(cuisineDev&&carnet?.saisie()&&!confirm('Quitter sans enregistrer les modifications de ton carnet ?'))return
  if(session?.pending&&!confirm('Le choix d’affichage n’est pas encore enregistré dans Drive. Quitter sans l’enregistrer ?'))return
  forget()
- try{localStorage.setItem(exitKey,newID())}catch{}
+ if(!essaiOnglet)try{localStorage.setItem(exitKey,newID())}catch{}
  logout('Déconnecté. La copie locale de la recette et les données de Drive sont conservées.')
 }
 function presentFolder(s,folder){
  same(s)
  mustPrivate(folder)
- if(folder.mimeType!==folderType||folder.appProperties?.mesrecettes!=='home')throw tip('Ce dossier ne correspond pas à MesRecettes.')
+ if(folder.mimeType!==folderType||folder.appProperties?.mesrecettes!==homeTag)throw tip('Ce dossier ne correspond pas à MesRecettes.')
  s.folder=folder.id
  $('#openFolder').href='https://drive.google.com/drive/folders/'+folder.id
  $('#openFolder').textContent='Ouvrir '+folder.name+' dans Drive ↗'
@@ -2747,7 +2781,7 @@ async function openDrive(token,until,saved){
   s.who=user.emailAddress||user.displayName||'Google Drive'
   avatar(user)
   display('Recherche de ton dossier MesRecettes…')
-  const homes=await list(s,"mimeType = '"+folderType+"' and appProperties has { key='mesrecettes' and value='home' }")
+  const homes=await list(s,"mimeType = '"+folderType+"' and appProperties has { key='mesrecettes' and value='"+homeTag+"' }")
   same(s)
   if(prior&&!homes.some(f=>f.id===prior.home))throw tip('Ton dossier d’origine est introuvable. Vérifie la corbeille de Drive avant de te reconnecter.')
   if(!prior&&homes.length>1)throw tip('Plusieurs dossiers MesRecettes détectés. Conserve un seul dossier actif avant de reconnecter cet appareil.')
@@ -2767,7 +2801,7 @@ async function openDrive(token,until,saved){
   $('#pickParent').hidden=!config.pickerKey
   $('#destination').textContent='Dans Mon Drive'
   if(folder){start();return}
-  display('Crée un dossier privé. Tu peux le déplacer dans Drive avant de lancer la première synchronisation.')
+  display(cuisineDev?'Ton carnet est disponible. La synchronisation de la préparation est facultative.':'Crée un dossier privé. Tu peux le déplacer dans Drive avant de lancer la première synchronisation.')
  }catch(e){fail(s,e)}
 }
 $('#connectDrive').onclick=()=>{
@@ -2779,7 +2813,7 @@ $('#connectDrive').onclick=()=>{
   rememberHelp.textContent=''
   connecting=true;display('Choisis ton compte dans la fenêtre Google.')
   const client=google.accounts.oauth2.initTokenClient({
-   client_id:config.clientId,scope,include_granted_scopes:false,callback:r=>{if(attempt===epoch)authorize(r)},
+   client_id:config.clientId,scope:cuisineDev?'openid email '+scope:scope,include_granted_scopes:false,callback:r=>{if(attempt===epoch)authorize(r)},
    error_callback:()=>{if(attempt!==epoch)return;connecting=false;display('Fenêtre fermée ou bloquée. Autorise les fenêtres Google puis réessaie.','error')}
   })
   client.requestAccessToken(hint?{prompt:'',login_hint:hint}:{prompt:'select_account'})
@@ -2820,12 +2854,12 @@ $('#createFolder').onclick=async()=>{
  if(!name||name.includes('/')){display('Saisis un nom de dossier sans barre oblique.','error');return}
  busy=true;display('Création du dossier…')
  try{
-  const homes=await list(s,"mimeType = '"+folderType+"' and appProperties has { key='mesrecettes' and value='home' }")
+  const homes=await list(s,"mimeType = '"+folderType+"' and appProperties has { key='mesrecettes' and value='"+homeTag+"' }")
   if(homes.length>1)throw tip('Plusieurs dossiers MesRecettes détectés. Vérifie ton Drive.')
   if(s.parent)mustPrivate(await metadata(s,s.parent))
   const folder=homes[0]||await request(s,root+'files?fields='+encodeURIComponent(meta),{
    method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({name,mimeType:folderType,parents:[s.parent||'root'],appProperties:{mesrecettes:'home'}})
+   body:JSON.stringify({name,mimeType:folderType,parents:[s.parent||'root'],appProperties:{mesrecettes:homeTag}})
   })
   presentFolder(s,folder)
   busy=false;display('Dossier prêt. Tu peux le déplacer dans Drive dès maintenant, avant d’y envoyer tes données.')

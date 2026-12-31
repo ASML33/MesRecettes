@@ -1,6 +1,6 @@
 import {espacePersonnel} from './personnel.js'
 const $=id=>document.getElementById(id)
-const personnel=espacePersonnel()
+const personnel=espacePersonnel(()=>api('partages',{action:'effacer'}))
 let session='',config,busy=false
 const noms={superadmin:'Propriétaire',admin:'Administrateur',membre:'Membre',visiteur:'Compte de test',suspendu:'Compte suspendu'}
 function element(type,texte,classe=''){

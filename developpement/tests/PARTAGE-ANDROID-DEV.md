@@ -1,5 +1,7 @@
 # Mes recettes · Lecture seule et parcours PC–Android
 
+Ce document décrit le tableau d’essai historique. Pour partager et lire sans quitter la recette, suivre le [parcours dans l’interface principale DEV](CUISINE-DEV.md).
+
 ## Utilisation
 
 1. Sur le [tableau DEV](https://mesrecettes-dev.laurent-068.workers.dev/), se connecter avec son compte actif et ouvrir son Drive personnel avec ce même compte.
