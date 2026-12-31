@@ -44,8 +44,8 @@ Attendre « Synchronisé à … » après chaque écriture. Fermer les notes pou
 
 | Ordre | Action | Résultat requis | Verdict |
 | --- | --- | --- | --- |
-| 1 | PC seul, connecter A, créer le dossier d’essai, synchroniser. Ouvrir l’étape 12 et revenir à la recette. Saisir « DUO PC » à l’étape 2 et cocher uniquement la poire. | Étape 12, note et poire synchronisées | PC conforme le 31/12/2026, écran et statut de synchronisation vérifiés. Lecture Android à confirmer |
-| 2 | Android, connecter A sans rien saisir ni créer. | Même dossier, étape 12, « DUO PC », poire seule | À faire |
+| 1 | PC seul, connecter A, créer le dossier d’essai, synchroniser. Ouvrir l’étape 12 et revenir à la recette. Saisir « DUO PC » à l’étape 2 et cocher uniquement la poire. | Étape 12, note et poire synchronisées | PC conforme le 31/12/2026, écran et statut de synchronisation vérifiés. |
+| 2 | Android, connecter A sans rien saisir ni créer. | Même dossier, étape 12, « DUO PC », poire seule | Conforme pour les trois valeurs confirmées par le testeur sur Android. Identifiant du dossier non contrôlé séparément. |
 | 3 | Android, passer à 6, remplacer la note par « DUO Android », décocher la poire et cocher le citron jaune. Vérifier sur PC. | PC à 6, « DUO Android », citron jaune seul | À faire |
 | 4 | PC, revenir à 12 et remplacer la note par « DUO retour ». Garder le citron jaune. Actualiser Android. | Android à 12, nouvelle note et citron jaune seul | À faire |
 | 5 | Déconnecter Android de la recette. Vérifier le PC puis reconnecter A sur Android. | Mode local Android vierge, PC inchangé, données restaurées sur Android | À faire |
