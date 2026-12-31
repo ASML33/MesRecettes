@@ -40,7 +40,7 @@ function effacer(){
   vider()
 }
 function afficherAcces(ok){
-  for(const id of ['discuter','filEtape','copierAuFil','discussionCompte'])$(id).hidden=!ok
+  for(const id of ['filEtape','copierAuFil','discussionCompte'])$(id).hidden=!ok
   form.hidden=!ok
 }
 export function fermer(garder=false){
@@ -142,6 +142,10 @@ function dansRecette(){
       if(!n.reduite)bloc.append(elem('p',n.texte))
       boite.append(bloc)
     }
+    const repondre=elem('button','Répondre')
+    repondre.type='button'
+    repondre.onclick=()=>ouvrir(principal,titre,id)
+    boite.append(repondre)
     repere.after(boite)
   }
 }
@@ -256,7 +260,7 @@ fenetre.onclose=()=>{
   $('recetteFil').textContent=''
   actualiser()
 }
-$('discussionCompte').onclick=$('discuter').onclick=()=>ouvrir()
+$('discussionCompte').onclick=()=>ouvrir()
 alerte.onclick=async()=>{
   const nouvelles=notes.filter(n=>!n.moi&&n.seq>lu)
   const zone=$('reader').hidden?$('steps'):$('instructions')

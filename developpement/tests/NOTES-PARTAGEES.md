@@ -6,7 +6,7 @@ Les notes liées à une étape s’affichent directement sous ses instructions, 
 
 Pour une seule nouveauté dont l’étape est affichée, **Voir** amène à la note sans ouvrir la discussion. Si plusieurs notes arrivent ou si l’étape est absente de la vue, **Voir** ouvre le fil sans changer la progression.
 
-Dans [MesRecettes DEV](https://mesrecettes-dev.laurent-068.workers.dev/cuisine/), se connecter avec Google et ouvrir **Discussion** ou **Discussion de la recette** dans **Synchroniser**. La synchronisation de la préparation reste facultative. Choisir la recette entière ou une étape, écrire jusqu’à 1 500 caractères et toucher **Envoyer**. Seul l’auteur peut utiliser **Modifier**. L’œil masque ou réaffiche le texte d’un autre membre pour son propre compte, en conservant l’auteur et la date.
+Dans [MesRecettes DEV](https://mesrecettes-dev.laurent-068.workers.dev/cuisine/), se connecter avec Google. Sous les notes d’une étape, **Répondre** ouvre le formulaire avec cette étape présélectionnée, sauf en cas de reprise d’un brouillon existant. Pour démarrer un échange, ouvrir **Discussion de la recette** dans **Synchroniser**. La synchronisation de la préparation reste facultative. Choisir la recette entière ou une étape, écrire jusqu’à 1 500 caractères et toucher **Envoyer**. Seul l’auteur peut utiliser **Modifier**. L’œil masque ou réaffiche le texte d’un autre membre pour son propre compte, en conservant l’auteur et la date.
 
 Les anciennes notes restent privées. Copier une note dans le formulaire prépare un brouillon. Relire le texte et les destinataires avant de l’envoyer. Fermer la page ou se déconnecter efface les brouillons en mémoire.
 
@@ -19,9 +19,11 @@ Les anciennes notes restent privées. Copier une note dans le formulaire prépar
 
 ## Qualification du 31 décembre 2026
 
-Worker DEV 142f9b8c-e72e-471d-8f8a-68f813d1d213. Aucun déploiement en production.
+Version initiale du Worker DEV 142f9b8c-e72e-471d-8f8a-68f813d1d213. Affichage dans les étapes testé sur 7fc4f5ff-9890-427d-9ca9-35c579fdb178. Aucun déploiement en production.
 
 - Automatisation réussie sur 32 tests Node et parcours Chrome simulés aux largeurs 320, 390 et 1 366 pixels. Les contrôles serveur incluent le refus de modification croisée. Ces simulations ne remplacent pas un téléphone réel.
 - PC, deux comptes Google réels, recette guidée. A a envoyé puis corrigé une note à l’étape 12. B a reçu une alerte automatique, ouvert le texte corrigé marqué « modifiée » sans commande de modification, puis réduit et réaffiché le texte. A a continué à voir sa note.
 - B a confirmé sur Android la lecture dans Discussion et signalé l’absence du texte à l’étape 12. Après correction, Chrome simulé à 320, 390 et 1 366 pixels valide le placement, l’œil, l’accès depuis l’alerte, la modification, le passage de 12 à 13 puis le retour et le retrait à la déconnexion.
-- Affichage direct sur Android réel en attente de confirmation. Vérifier la lecture avec B, les deux états de l’œil, une nouvelle alerte sans actualisation manuelle, puis une réponse corrigée de B et sa relecture par A. Retirer ensuite l’inscription temporaire de B.
+- Sur Android réel, B confirme la lecture à l’étape 12 et le fonctionnement de l’œil. Après un deuxième envoi de A depuis le PC, B confirme l’alerte, l’apparition automatique du texte et la navigation directe par **Voir**.
+- Le bouton Discussion en haut de page a été retiré. Chrome simulé aux trois largeurs vérifie son absence, **Répondre** à l’étape 12 et la reprise du brouillon.
+- Reste à vérifier une réponse corrigée de B sur Android et sa relecture par A sur PC. Retirer ensuite l’inscription temporaire de B.

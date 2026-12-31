@@ -10,7 +10,6 @@ function change(avant,apres){
  if(html.split(avant).length!==2)throw Error('Ancre absente ou ambiguë '+avant)
  html=html.replace(avant,()=>apres)
 }
-change('<div id="personalTools">','<div id="personalTools"><button type="button" class="quietAction" id="discuter" hidden>Discussion</button>')
 change('<label for="noteTarget">','<button id="filEtape" hidden>Discussion de la recette</button><button id="copierAuFil" hidden>Partager une copie de ma note…</button><label for="noteTarget">')
 change('<dialog id="notebook"',(await readFile(new URL('./discussion.html',import.meta.url),'utf8'))+'<dialog id="notebook"')
 change('<title>','<title>DEV · ')
