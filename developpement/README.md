@@ -1,6 +1,18 @@
 # MesRecettes · Plan de travail DEV
 
-GitHub Pages reste sur `main`. Sur la branche `dev`, la recette à la racine reprend la version auditée `684ac7d` et les correctifs de séparation des comptes. Le tableau d’administration et le Worker de test restent dans `developpement/`. Aucun déploiement automatique de la recette DEV.
+## Version en production au 31 décembre 2026
+
+[MesRecettes](https://mesrecettes.rondolat.com/) est publié par GitHub Pages depuis `main`. La version [d78afe7](https://github.com/ASML33/MesRecettes/commit/d78afe78ab154170fba1dce280a68c38528ab560), issue de [0a30c45](https://github.com/ASML33/MesRecettes/commit/0a30c45d72e65bb5bcd7be09bf19152b8fb35a23) sur `dev`, conserve la recette ouverte lorsque Google demande de renouveler l’accès à Drive. La synchronisation reprend avec le même compte après confirmation. Le tableau d’administration, le Worker et les outils d’essai restent dans `developpement/` sur `dev`.
+
+[Historique, contrôles et limites de la mise en production](tests/QUALIFICATION-2026-12-31.md#mise-en-production-du-31-décembre-2026) · [déploiement GitHub Pages](https://github.com/ASML33/MesRecettes/actions/runs/52963155564)
+
+## Prochaines étapes proposées sur DEV
+
+1. **Qualifier les droits du catalogue sur le Worker DEV.** Vérifier la liaison existante avant toute installation. Utiliser le propriétaire, un second compte de test et un navigateur anonyme. Publier une fiche fictive, retirer les droits du contributeur et vérifier le refus de sa prochaine modification. Seul le propriétaire doit pouvoir consulter le registre. Voir le [guide de liaison](INSTALLATION-DEV.md).
+2. **Tester la récupération après incident.** Sur des copies privées de test, modifier la même note hors ligne sur PC et Android, puis reconnecter les deux appareils. Vérifier la comparaison et la conservation des deux textes. Tester aussi le renouvellement après une expiration naturelle et la restauration d’une révision du catalogue.
+3. **Construire l’éditeur autour d’une deuxième recette.** Stabiliser les identifiants de recette et d’étape, puis couvrir ingrédients, unités, photos, étapes et minuteurs. Comparer les quantités, l’impression et le mode hors connexion à l’entremets de référence. Une révision doit conserver les notes privées de chaque compte.
+
+Le contact et Turnstile peuvent être qualifiés séparément. L’annuaire personnel et MesCourses restent reportés.
 
 ## Recette et comptes sur navigateur partagé
 
@@ -12,7 +24,7 @@ La progression de référence provient des répliques Drive. En cas de modificat
 
 ### Qualification du 31 décembre 2026
 
-[Résultats et protocole PC ↔ Android](tests/QUALIFICATION-2026-12-31.md) · Après les 36 tests simulés, les cinq contrôles de la recette avec deux comptes Google réels ont réussi sur un ordinateur. Les cinq étapes PC ↔ Android avec un même compte ont également réussi, y compris la déconnexion indépendante et la restauration à la reconnexion. Qualification en ligne clôturée sur DEV, sans déploiement. [Rejouer le parcours Google](tests/COMPTES-DEV.md).
+[Résultats et protocole PC ↔ Android](tests/QUALIFICATION-2026-12-31.md) · Après les 36 tests simulés, les cinq contrôles de la recette avec deux comptes Google réels ont réussi sur un ordinateur. Les cinq étapes PC ↔ Android avec un même compte ont également réussi, y compris la déconnexion indépendante et la restauration à la reconnexion. Ces essais ont précédé les mises en production consignées dans le rapport. [Rejouer le parcours Google](tests/COMPTES-DEV.md).
 
 ### Continuité de la recette après expiration Google
 
@@ -34,7 +46,8 @@ Les 15 parcours de l’audit sont rejoués dans chaque navigateur. Trois contrô
 
 | Lot | État en développement | Prochaine vérification |
 | --- | --- | --- |
-| Espaces personnels Google ou stockage local sans compte | Arborescence et export testés avec des données fictives | Vérifier les permissions Drive avec deux comptes DEV |
+| Recette publique et synchronisation Drive | En production, reprise locale après expiration | Tester une expiration naturelle et un conflit hors ligne entre appareils sur DEV |
+| Espaces personnels Google ou stockage local sans compte | Arborescence et export testés avec des données fictives | Vérifier les permissions des espaces complets, distincts du dossier de la recette publique |
 | Administration des recettes | Catalogue Drive et accès par rôle implémentés | Tester les révisions sur le Worker distant |
 | Superadministration et gestion des inscriptions | Registre Drive privé et contrôles du Worker testés localement | Vérifier les deux identités Google sur DEV |
 | Alerte de première publication | Essai facultatif dans l’aperçu | Étudier une préférence privée conservée entre visites |

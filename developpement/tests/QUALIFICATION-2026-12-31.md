@@ -56,4 +56,25 @@ Les deux parcours réels sont conformes sur la révision qualifiée. Le premier 
 
 Après la reconnexion Android, le PC affichait toujours l’étape 12, « DUO retour » et le citron jaune seul, avec une synchronisation à 11 h 45 min 06 s. La recette a ensuite été déconnectée sur PC, le retour au mode local vierge vérifié et le serveur PC arrêté. Les dossiers d’essai ont été conservés. La déconnexion finale sur Android et l’arrêt de Termux restent à la charge du testeur.
 
-Cette clôture concerne la synchronisation en ligne en DEV. Les écritures concurrentes, le fonctionnement hors ligne entre appareils, l’expiration longue des autorisations et l’hébergement public restent hors périmètre. Aucun déploiement en production.
+Cette clôture concerne la synchronisation en ligne en DEV. Les écritures concurrentes, le fonctionnement hors ligne entre appareils, l’expiration longue des autorisations et l’hébergement public restent hors périmètre. Cette phase de tests n’a déclenché aucun déploiement.
+
+## Mise en production du 31 décembre 2026
+
+Les deux publications ont suivi la qualification initiale et ont été demandées séparément.
+
+| Version sur `main` | Révision source sur `dev` | Portée |
+| --- | --- | --- |
+| [4f45523](https://github.com/ASML33/MesRecettes/commit/4f455238e4aad78d9f27d06c1bad42d5f85c9503) | [05150f1](https://github.com/ASML33/MesRecettes/commit/05150f1a89eecc68ff85da9b787f734feed6b9a6) | Séparation des comptes et reprise de la progression entre appareils. [Premier déploiement](https://github.com/ASML33/MesRecettes/actions/runs/52951037295) |
+| [d78afe7](https://github.com/ASML33/MesRecettes/commit/d78afe78ab154170fba1dce280a68c38528ab560) | [0a30c45](https://github.com/ASML33/MesRecettes/commit/0a30c45d72e65bb5bcd7be09bf19152b8fb35a23) | Maintien du pas-à-pas et de la saisie locale lorsque l’accès Google expire. Reprise de la synchronisation avec le même compte. |
+
+### Vérifications de la dernière version
+
+- **Tests sur DEV avant publication** — 23 scénarios simulés réussis par navigateur, soit 46 sur Firefox et Chromium. Le [parcours de reprise sur Drive réel](COMPTES-DEV.md#reprise-après-expiration-google) a réussi les deux passages. L’échéance locale a été avancée pendant la lecture à l’étape 12. Après réautorisation, la relecture du fichier privé a confirmé l’étape 16, la nouvelle note et le citron jaune seul coché.
+- **Publication** — le [déploiement GitHub Pages](https://github.com/ASML33/MesRecettes/actions/runs/52963155564) a réussi. Le [différentiel de production](https://github.com/ASML33/MesRecettes/compare/4f455238e4aad78d9f27d06c1bad42d5f85c9503...d78afe78ab154170fba1dce280a68c38528ab560) contient uniquement `index.html` et `confidentialite.html`. Le domaine, le client Google de production et le service worker sont inchangés. Aucun outil de test ni Worker DEV n’a été publié.
+- **Après publication** — sur [le site public](https://mesrecettes.rondolat.com/), la page d’accueil, `confidentialite.html`, `google.json` et `sw.js` ont répondu en HTTP 200. Les quatre contenus correspondaient aux fichiers de la révision qualifiée. Ces contrôles ont porté sur les fichiers servis. Aucun test d’écriture Drive n’a été effectué en production.
+
+### Conséquences pour les utilisateurs
+
+L’accès Google reste temporaire. La recette peut rester ouverte et enregistrer les changements sur l’appareil pendant la pause. Pour les transmettre à Drive, choisir **Relancer Drive**, puis **Continuer avec Google** avec le même compte. Sur un appareil partagé, se déconnecter explicitement. Ne pas effacer le stockage du navigateur avant synchronisation.
+
+Les essais avec une échéance avancée ne mesurent pas une expiration naturelle chez Google. L’édition concurrente hors ligne sur deux appareils réels et les droits du Worker d’administration restent à qualifier séparément.
