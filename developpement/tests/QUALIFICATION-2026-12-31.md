@@ -24,13 +24,13 @@ Le programme a vérifié deux identités Drive distinctes. À chaque vérificati
 
 Déconnexion de la recette confirmée, serveur local arrêté, dossiers d’essai conservés. Aucun changement de production, de `main`, de CNAME ou de Cloudflare.
 
-## Portée
+## Portée du parcours sur un seul appareil
 
 Cette séance valide le changement de compte sur un seul appareil. La divergence locale injectée ne représente pas une saisie hors ligne en attente. La propagation entre deux appareils, les conflits simultanés, l’expiration longue des autorisations et l’hébergement public restent hors de ce résultat. Aucune décision de publication.
 
-## Recette suivante · PC et Android — en cours
+## Recette PC et Android — clôturée le 31 décembre 2026 · 5/5
 
-Objectif : vérifier la propagation dans les deux sens avec **le même compte A**, deux stockages de navigateur indépendants et un seul dossier privé d’essai. Le succès précédent ne valide pas cette étape.
+La propagation a été vérifiée dans les deux sens avec **le même compte A**, deux stockages de navigateur indépendants et un dossier privé d’essai. Les observations sur Android ont été rapportées par le testeur. Les contrôles PC ont été effectués dans le navigateur intégré. Les versions exactes des navigateurs n’ont pas été relevées.
 
 ### Préparation
 
@@ -48,6 +48,12 @@ Attendre « Synchronisé à … » après chaque écriture. Fermer les notes pou
 | 2 | Android, connecter A sans rien saisir ni créer. | Même dossier, étape 12, « DUO PC », poire seule | Conforme pour les trois valeurs confirmées par le testeur sur Android. Identifiant du dossier non contrôlé séparément. |
 | 3 | Android, passer à 6, remplacer la note par « DUO Android », décocher la poire et cocher le citron jaune. Vérifier sur PC. | PC à 6, « DUO Android », citron jaune seul | Conforme sans intervention sur PC. À 11 h 31 min 44 s, note et ingrédients reçus, progression encore à 12. À 11 h 32 min 48 s, les trois valeurs étaient conformes. |
 | 4 | PC, revenir à 12 et remplacer la note par « DUO retour ». Garder le citron jaune. Actualiser Android. | Android à 12, nouvelle note et citron jaune seul | PC vérifié à 11 h 33 min 10 s, synchronisé à 12 avec « DUO retour » et le citron seul. Après actualisation, le testeur a confirmé sur Android l’étape 12, « DUO retour », le citron jaune coché et les poires décochées. Conforme. |
-| 5 | Déconnecter Android de la recette. Vérifier le PC puis reconnecter A sur Android. | Mode local Android vierge, PC inchangé, données restaurées sur Android | Mode local vierge confirmé sur Android par le testeur. PC toujours connecté, synchronisation manuelle réussie à 11 h 44 min 05 s, étape 12, « DUO retour » et citron jaune seul inchangés. Reconnexion Android à vérifier. |
+| 5 | Déconnecter Android de la recette. Vérifier le PC puis reconnecter A sur Android. | Mode local Android vierge, PC inchangé, données restaurées sur Android | Mode local vierge confirmé sur Android par le testeur. PC toujours connecté, synchronisation manuelle réussie à 11 h 44 min 05 s, étape 12, « DUO retour » et citron jaune seul inchangés. Après reconnexion de A sur Android, le testeur a confirmé les trois valeurs restaurées. Conforme. |
 
-Consigner les versions des navigateurs, les valeurs réellement vues, toute synchronisation manuelle nécessaire et les éventuels messages sans adresse ni identifiant. En cas d’écart, suspendre les écritures, conserver le stockage et les dossiers. Ne pas arbitrer un conflit pendant ce parcours. Après réussite, déconnecter la recette sur chaque appareil et arrêter les deux serveurs. Ce protocole ne teste pas le travail hors ligne ni les écritures concurrentes.
+## Bilan de clôture
+
+Les deux parcours réels sont conformes sur la révision qualifiée. Le premier vérifie le changement de compte et les relectures directes des fichiers Drive. Le second vérifie les valeurs affichées sur deux appareils, la propagation dans les deux sens et l’indépendance des sessions. Les changements Android ont été reçus sur PC en deux cycles automatiques. La synchronisation manuelle du dernier contrôle servait à vérifier que le PC pouvait toujours joindre Drive après la déconnexion Android.
+
+Après la reconnexion Android, le PC affichait toujours l’étape 12, « DUO retour » et le citron jaune seul, avec une synchronisation à 11 h 45 min 06 s. La recette a ensuite été déconnectée sur PC, le retour au mode local vierge vérifié et le serveur PC arrêté. Les dossiers d’essai ont été conservés. La déconnexion finale sur Android et l’arrêt de Termux restent à la charge du testeur.
+
+Cette clôture concerne la synchronisation en ligne en DEV. Les écritures concurrentes, le fonctionnement hors ligne entre appareils, l’expiration longue des autorisations et l’hébergement public restent hors périmètre. Aucun déploiement en production.
