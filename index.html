@@ -846,6 +846,7 @@ label.profileOption,.nickOption label{display:flex;align-items:center;gap:12px;c
  <div class="driveBox">
   <strong id="driveUser">Sur cet appareil</strong>
   <div id="driveState" role="status" aria-live="polite"></div>
+  <button id="reviewDrive" type="button" class="primary" aria-haspopup="dialog" aria-controls="resolvePanel" hidden>Comparer les versions</button>
   <button id="syncDrive" type="button" class="primary" hidden><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5v6h-6M3 19v-6h6M5 8a8.3 8.3 0 0 1 15.5 2M19 16a8.3 8.3 0 0 1-15.5-2"/></svg>Synchroniser maintenant</button>
   <div id="folderSetup" hidden>
    <label for="folderName">Nom du dossier à créer</label>
@@ -2085,7 +2086,10 @@ function refreshNotice(){
  const box=$('#spaceNotice'),actions=$('#reviewChanges')
  let pending=0
  try{if(owner)pending=Object.keys(getAccount(owner)?.review||{}).length}catch{}
- actions.hidden=!pending||!session?.owner||busy
+ const disponible=pending&&session?.owner===owner&&canEdit()
+ actions.hidden=!disponible||busy
+ $('#reviewDrive').hidden=!disponible
+ $('#reviewDrive').disabled=busy
  $('#localOnly').hidden=!!space&&!resumePending||connecting
  let text=''
  if(!space)text=session?.failed?'Lecture de Drive interrompue. Vérifie la synchronisation dans le menu du compte.':session?.ready&&!running?'Choisis ton dossier dans le menu du compte pour commencer.':
@@ -2682,11 +2686,12 @@ function panelMode(){
 }
 function openAccount(){
  panelMode()
+ refreshNotice()
  panel.showModal()
  panel.scrollTop=0
  if(!session&&resumePending)resumeDrive()
  else if(!session)prepare()
- else if(session&&running&&!busy&&badge.dataset.mode!=='ok')plan(500)
+ else if(session&&running&&!busy&&badge.dataset.mode!=='ok'&&$('#reviewDrive').hidden)plan(500)
 }
 $('#retryDrive').onclick=()=>resumePending?resumeDrive():prepare()
 $('#menuLogout').onclick=disconnectAccount
@@ -3029,6 +3034,7 @@ $('#preferDrive').onclick=()=>resolveChoice('drive')
 $('#preferLocal').onclick=()=>resolveChoice('local')
 $('#preferBoth').onclick=()=>resolveChoice('both')
 $('#reviewChanges').onclick=reviewNext
+$('#reviewDrive').onclick=()=>{if(!busy&&session?.owner===owner)reviewNext()}
 $('#importGuest').onclick=()=>{
  if(!canEdit()||busy||!running)return
  if(!confirm('Ces données du mode sans compte peuvent appartenir à une autre personne. Sont-elles à toi ? Tu choisiras chaque élément avant de l’envoyer.'))return
