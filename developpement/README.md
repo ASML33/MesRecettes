@@ -12,7 +12,7 @@ La progression de référence provient des répliques Drive. En cas de modificat
 
 ### Qualification du 31 décembre 2026
 
-[Résultats et protocole PC ↔ Android](tests/QUALIFICATION-2026-12-31.md) · Après les 36 tests simulés, les cinq contrôles de la recette avec deux comptes Google réels ont réussi sur un ordinateur. La synchronisation entre deux appareils reste à vérifier. [Rejouer le parcours Google](tests/COMPTES-DEV.md).
+[Résultats et protocole PC ↔ Android](tests/QUALIFICATION-2026-12-31.md) · Après les 36 tests simulés, les cinq contrôles de la recette avec deux comptes Google réels ont réussi sur un ordinateur. Les cinq étapes PC ↔ Android avec un même compte ont également réussi, y compris la déconnexion indépendante et la restauration à la reconnexion. Qualification en ligne clôturée sur DEV, sans déploiement. [Rejouer le parcours Google](tests/COMPTES-DEV.md).
 
 ### Rejouer les tests des comptes
 
