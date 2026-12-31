@@ -26,6 +26,7 @@ input,textarea{display:block;width:100%;border-radius:10px;border:1px solid #9db
 textarea{resize:vertical}
 #personnel .rubrique{margin-top:0}
 #etatDrive{font-weight:600}
+#prive + #etatDrive{margin-top:0;scroll-margin-bottom:12px}
 #etatDrive.erreur{color:#8f2d13}
 #prive label{display:block;margin-top:16px}
 #partage{border-top:1px solid #d9e3da;margin-top:12px;padding-top:16px}

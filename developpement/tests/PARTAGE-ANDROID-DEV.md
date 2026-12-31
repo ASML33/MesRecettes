@@ -31,4 +31,15 @@ Utiliser Chrome sur Android. Si la page était déjà ouverte avant la mise à j
 
 Conserver le texte existant, enregistrer puis attendre la confirmation de relecture. Se déconnecter du tableau avant de changer de compte. Sur le PC, utiliser **Relire mon Drive** dans chaque espace et vérifier que seul le bon marqueur est présent, avec les autres champs inchangés.
 
-**État** — écritures PC relues sur les deux Drive. Confirmation de lecture et écritures Android en attente. L’ancien essai PC–Android de la recette publique concerne une autre interface.
+## Résultats du 31 décembre 2026
+
+Sur Android, le testeur a confirmé la lecture des repères PC puis l’enregistrement de chaque note. Sur le PC, deux relectures manuelles des deux Drive ont vérifié le retour des modifications.
+
+| Relecture PC | Atelier A | Atelier B |
+| --- | --- | --- |
+| 16 h 04 min 20 s | ANDROID A ajouté à la note initiale | Note initiale sans marqueur |
+| 16 h 10 min 11 s | ANDROID A uniquement | ANDROID B uniquement |
+
+Les notes initiales et les deux recettes de chaque compte ont été conservées. Aucun marqueur croisé observé. L’inscription temporaire de B a été retirée et les deux sessions PC ont été déconnectées. Les dossiers d’essai restent dans les Drive privés. Ce parcours vérifie la relecture manuelle, sans mesurer l’actualisation automatique.
+
+Après ces essais, le Worker DEV `856c80cd-72bf-4128-aeba-b779b52a9213` affiche la progression, la confirmation et les erreurs sous **Enregistrer dans mon Drive**. La lecture seule conserve son message en haut du formulaire. Les deux fichiers modifiés ont été vérifiés sur le serveur. Les 27 tests Node passent. Le test `python tests/confirmation.py` avec Drive simulé vérifie la visibilité du résultat et la conservation de la saisie dans Chromium à 320, 390 et 1 366 px. Le nouvel emplacement reste à observer sur Android physique.

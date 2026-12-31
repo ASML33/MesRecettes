@@ -7,9 +7,14 @@ export function espacePersonnel(){
   let profil,client,controle,drive,base,occupe=false,interdit=false
   const valeurs=()=>Object.fromEntries(champs.map(k=>[k,form.elements.namedItem(k).value]))
   const sale=()=>base&&champs.some(k=>valeurs()[k]!==base[k])
-  const etat=(message,erreur=false)=>{
-    $('etatDrive').textContent=message
-    $('etatDrive').classList.toggle('erreur',erreur)
+  const etat=(message,erreur=false,enregistrement=false)=>{
+    const statut=$('etatDrive')
+    // Garder le statut accessible pendant que le formulaire est inerte.
+    if(enregistrement && form.nextElementSibling!==statut)form.after(statut)
+    if(!enregistrement && form.previousElementSibling!==statut)form.before(statut)
+    statut.textContent=message
+    statut.classList.toggle('erreur',erreur)
+    if(enregistrement)statut.scrollIntoView({block:'nearest'})
   }
   function verrouiller(actif){
     occupe=actif
@@ -94,18 +99,18 @@ export function espacePersonnel(){
     $('personnel').hidden=false
     if(!drive&&attente.has(profil))etat('Saisie en attente dans cet onglet. Rouvre ton Drive pour la retrouver.')
   }
-  function montrer(data,message){
+  function montrer(data,message,ecrire=false){
     base=data
     for(const k of champs)form.elements.namedItem(k).value=data[k]
     form.hidden=false
     montrerAcces()
     $('dossierPrive').href='https://drive.google.com/drive/folders/'+drive.racine
     $('autoriser').textContent='Renouveler mon accès Drive'
-    etat(message+' · '+new Date().toLocaleTimeString('fr-FR'))
+    etat(message+' · '+new Date().toLocaleTimeString('fr-FR'),false,ecrire)
   }
-  function erreur(e){
+  function erreur(e,ecrire=false){
     etat((e.name==='Error'?e.message:'Drive indisponible. Réessaie avec le même compte.')+
-      (sale()?' Saisie non confirmée.':''),true)
+      (sale()?' Saisie non confirmée.':''),true,ecrire)
   }
   $('autoriser').onclick=()=>{
     if(!profil||occupe)return
@@ -161,18 +166,18 @@ export function espacePersonnel(){
   }
   async function agir(ecrire){
     if(occupe||!drive)return
-    if(ecrire&&interdit){etat('Copie tes modifications puis relis Drive avant d’enregistrer.',true);return}
+    if(ecrire&&interdit){etat('Copie tes modifications puis relis Drive avant d’enregistrer.',true,true);return}
     if(!ecrire&&sale()&&!confirm('Remplacer ta saisie non enregistrée par la copie Drive ?'))return
     const {signal}=controle
     verrouiller(true)
-    etat(ecrire?'Enregistrement puis relecture de Drive…':'Lecture de Drive…')
+    etat(ecrire?'Enregistrement puis relecture de Drive…':'Lecture de Drive…',false,ecrire)
     try{
       const data=await (ecrire?drive.enregistrer(valeurs()):drive.lire())
       if(signal.aborted)return
       interdit=false
       attente.delete(profil)
-      montrer(data,ecrire?'Enregistrement vérifié par relecture de Drive':'Données relues depuis Drive')
-    }catch(e){if(!signal.aborted)erreur(e)}
+      montrer(data,ecrire?'Enregistrement vérifié par relecture de Drive':'Données relues depuis Drive',ecrire)
+    }catch(e){if(!signal.aborted)erreur(e,ecrire)}
     finally{if(!signal.aborted)verrouiller(false)}
   }
   form.onsubmit=e=>{e.preventDefault();agir(true)}
