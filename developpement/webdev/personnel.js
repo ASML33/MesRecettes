@@ -14,10 +14,66 @@ export function espacePersonnel(){
   function verrouiller(actif){
     occupe=actif
     form.inert=actif
+    $('partage').inert=actif
     $('autoriser').disabled=actif
     $('fermerDrive').hidden=!controle
   }
+  function effacerPartage(){
+    $('partage').hidden=true
+    $('partage').open=false
+    $('invitation').reset()
+    $('lecteurs').replaceChildren()
+    $('lienRecettes').removeAttribute('href')
+    $('etatPartage').textContent=''
+    $('visibilite').textContent=''
+  }
+  function montrerAcces(){
+    const liste=drive.lecteurs
+    $('visibilite').textContent=liste.length?'Mes recettes · Lecture seule pour '+liste.map(p=>p.email).join(', '):'Mes recettes · Accès privé'
+    $('partage').hidden=false
+    $('lienRecettes').href='https://drive.google.com/drive/folders/'+drive.recettes
+    $('lecteurs').replaceChildren()
+    for(const p of liste){
+      const ligne=document.createElement('div'),texte=document.createElement('span'),bouton=document.createElement('button')
+      ligne.className='ligne'
+      texte.textContent=p.email+' · Lecteur'
+      bouton.textContent='Retirer l’accès'
+      bouton.onclick=()=>{
+        if(confirm('Retirer à '+p.email+' la lecture du dossier Mes recettes ? Les copies déjà faites resteront disponibles.'))
+          partager(()=>drive.retirer(p.id),'Accès retiré et vérifié dans Drive.')
+      }
+      ligne.append(texte,bouton)
+      $('lecteurs').append(ligne)
+    }
+  }
+  async function partager(operation,message){
+    if(!drive||occupe)return
+    const {signal}=controle
+    verrouiller(true)
+    const statut=$('etatPartage')
+    statut.classList.remove('erreur')
+    statut.textContent='Vérification des droits dans Drive…'
+    try{
+      await operation()
+      if(signal.aborted)return
+      montrerAcces()
+      $('invitation').reset()
+      statut.textContent=message
+    }catch(e){
+      if(signal.aborted)return
+      statut.classList.add('erreur')
+      statut.textContent=(e.name==='Error'?e.message:'Drive indisponible.')+' Vérifie les accès avant de réessayer.'
+    }finally{if(!signal.aborted)verrouiller(false)}
+  }
+  $('majLecteurs').onclick=()=>partager(()=>drive.actualiserAcces(),'Lecteurs vérifiés dans Drive.')
+  $('invitation').onsubmit=e=>{
+    e.preventDefault()
+    const email=$('destinataire').value.trim()
+    if(confirm('Autoriser '+email+' à lire tout le dossier Mes recettes, versions passées et futures incluses, sans envoyer d’e-mail ?'))
+      partager(()=>drive.inviter(email),'Lecture seule confirmée dans Drive. Aucun e-mail envoyé.')
+  }
   function fermer(){
+    effacerPartage()
     if(sale())attente.set(profil,{base,saisie:valeurs(),racine:drive.racine,interdit})
     controle?.abort()
     controle=drive=base=profil=null
@@ -42,6 +98,7 @@ export function espacePersonnel(){
     base=data
     for(const k of champs)form.elements.namedItem(k).value=data[k]
     form.hidden=false
+    montrerAcces()
     $('dossierPrive').href='https://drive.google.com/drive/folders/'+drive.racine
     $('autoriser').textContent='Renouveler mon accès Drive'
     etat(message+' · '+new Date().toLocaleTimeString('fr-FR'))
@@ -55,6 +112,7 @@ export function espacePersonnel(){
     if(sale())attente.set(profil,{base,saisie:valeurs(),racine:drive.racine,interdit})
     controle?.abort()
     if(base&&!sale())attente.delete(profil)
+    effacerPartage()
     drive=base=null
     interdit=false
     form.reset()
@@ -84,7 +142,7 @@ export function espacePersonnel(){
             const copie=attente.get(actif)
             if(copie&&copie.racine!==espace.racine)throw Error('Dossier différent. Reprise interrompue.')
             drive=espace
-            montrer(data,'Six dossiers privés vérifiés · Données lues depuis Drive')
+            montrer(data,'Six dossiers vérifiés · Données lues depuis Drive')
             if(copie){
               const differents=champs.filter(k=>copie.saisie[k]!==copie.base[k]&&copie.base[k]!==data[k]&&copie.saisie[k]!==data[k])
               for(const k of champs)if(copie.saisie[k]!==copie.base[k])form.elements.namedItem(k).value=copie.saisie[k]

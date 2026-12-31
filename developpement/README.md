@@ -47,7 +47,7 @@ Les 15 parcours de l’audit sont rejoués dans chaque navigateur. Trois contrô
 | Lot | État en développement | Prochaine vérification |
 | --- | --- | --- |
 | Recette publique et synchronisation Drive | En production, reprise locale après expiration | Tester une expiration naturelle et un conflit hors ligne entre appareils sur DEV |
-| Espaces personnels Google ou stockage local sans compte | [Deux Drive réels qualifiés sur DEV](tests/ESPACES-DRIVE-DEV.md). Export local disponible dans l’aperçu | Tester sur deux appareils et traiter les conflits simultanés |
+| Espaces personnels Google ou stockage local sans compte | [Deux Drive réels](tests/ESPACES-DRIVE-DEV.md) et [partage du dossier en lecture seule](tests/PARTAGE-ANDROID-DEV.md) testés sur DEV | Terminer les essais PC et Android et traiter les conflits simultanés |
 | Administration des recettes | Catalogue Drive et accès par rôle implémentés | Tester les révisions sur le Worker distant |
 | Superadministration et gestion des inscriptions | [Droits vérifiés sur le Worker avec deux comptes réels](tests/SESSIONS-DEV.md) | Observer une expiration naturelle |
 | Alerte de première publication | Essai facultatif dans l’aperçu | Étudier une préférence privée conservée entre visites |
@@ -99,7 +99,7 @@ Sur le [tableau DEV](https://mesrecettes-dev.laurent-068.workers.dev/), choisir 
 
 | Sous-dossier de MesRecettes | Membre | Administrateur | Superadministrateur |
 | --- | --- | --- | --- |
-| Mes recettes | Privé | Privé | Privé |
+| Mes recettes | Privé ou partagé en lecture seule | Privé ou partagé en lecture seule | Privé ou partagé en lecture seule |
 | Recettes reçues | Privé | Privé | Privé |
 | Favoris | Privé | Privé | Privé |
 | Profil | Privé | Privé | Privé |

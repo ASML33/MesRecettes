@@ -2,7 +2,8 @@
 const google='https://www.googleapis.com'
 const api='/drive/v3/files'
 const dossier='application/vnd.google-apps.folder'
-const champs='id,name,mimeType,parents,ownedByMe,shared,trashed,appProperties,size,version'
+const droits='id,type,role,emailAddress,deleted,pendingOwner'
+const champs='id,name,mimeType,parents,ownedByMe,shared,trashed,appProperties,size,version,permissions('+droits+')'
 const racine='MesRecettes · Espace personnel DEV'
 export const portee=google+'/auth/drive.file'
 export const rubriques={
@@ -24,7 +25,7 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
     signal.throwIfAborted()
     if(r.status===401)throw Error('Autorisation expirée. Rouvre ton Drive avec le même compte.')
     valider(r.ok,'Échange Drive interrompu ('+r.status+'). Relis ton espace avant de réessayer.')
-    return r.json()
+    return r.status===204?null:r.json()
   }
   const identite=await appel('/oauth2/v3/userinfo')
   const empreinte=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(origine+'|'+identite.sub))
@@ -47,13 +48,24 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
     }while(pageToken)
     return fichiers
   }
+  function lecteurs(m){
+    if(m.shared===false)return []
+    valider(m.shared===true&&m.appProperties.rubrique==='recettes'&&Array.isArray(m.permissions))
+    const liste=m.permissions.filter(p=>p.role!=='owner')
+    valider(liste.length&&liste.every(p=>p.type==='user'&&p.role==='reader'&&p.emailAddress&&
+      /^[\w-]+$/.test(p.id)&&!p.deleted&&!p.pendingOwner),
+      'Accès inattendu. Vérifie les autorisations du dossier Mes recettes dans Google Drive.')
+    return liste.map(p=>({id:p.id,email:p.emailAddress.toLowerCase()})).sort((a,b)=>a.id.localeCompare(b.id))
+  }
   function prive(m){
-    valider(m?.ownedByMe===true&&m.shared===false&&m.trashed===false&&
+    valider(m?.ownedByMe===true&&m.trashed===false&&
       /^[\w-]{5,180}$/.test(m.id)&&m.parents?.length===1&&m.appProperties?.mrPersoDev1===profil)
+    lecteurs(m)
   }
   async function arbre(creer=false){
     const fichiers=await lister()
     const dossiers={},derniers={},versions=new Set()
+    let acces=[]
     for(const f of fichiers){
       prive(f)
       const k=f.appProperties.rubrique
@@ -61,6 +73,7 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
       valider((k==='racine'||Object.hasOwn(rubriques,k))&&!dossiers[k]&&
         f.name===(k==='racine'?racine:rubriques[k]))
       dossiers[k]=f.id
+      if(k==='recettes')acces=lecteurs(f)
     }
     if(dossiers.racine){
       const roots=await lister(filtre+" and 'root' in parents")
@@ -74,6 +87,8 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
       }
       valider(Object.hasOwn(limites,k)&&f.parents[0]===dossiers[k]&&f.mimeType==='application/json'&&
         Number(f.size)<=65536&&/^[1-9]\d{0,8}$/.test(revision)&&f.name===k+'-'+revision+'.json')
+      if(k==='recettes'&&lecteurs(f).some(p=>!acces.some(a=>a.id===p.id)))
+        throw Object.assign(Error('Un fichier possède un accès distinct. Vérifie son partage dans Drive.'),{accesDistinct:true})
       valider(!versions.has(f.name),'Deux copies concurrentes sont conservées. Vérifie les versions dans Drive.')
       versions.add(f.name)
       if(!derniers[k]||Number(revision)>derniers[k].revision)
@@ -90,7 +105,7 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
     }
     await ajouter('racine',racine,'root')
     for(const [k,nom] of Object.entries(rubriques))await ajouter(k,nom,dossiers.racine)
-    return {dossiers,derniers}
+    return {dossiers,derniers,acces}
   }
   const initial=await arbre(true)
   let base=null
@@ -115,13 +130,15 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
         doc.profil===profil&&Object.keys(doc).length===5)
       valeurs[k]=texte(k,doc.valeur)
     }))
-    base={valeurs,derniers:a.derniers}
+    base={valeurs,derniers:a.derniers,acces:a.acces}
     return {...valeurs}
   }
   async function enregistrer(valeurs){
     valider(base&&Object.keys(valeurs).length===Object.keys(limites).length)
     const changes=Object.keys(limites).filter(k=>texte(k,valeurs[k])!==base.valeurs[k])
     const a=await verifier()
+    if(changes.includes('recettes'))valider(JSON.stringify(a.acces)===JSON.stringify(base.acces),
+      'Les lecteurs ont changé. Vérifie les accès avant de modifier tes recettes.')
     for(const k of changes)valider(JSON.stringify(a.derniers[k])===JSON.stringify(base.derniers[k]),conflit)
     // Une révision est ajoutée sans écraser l'ancienne, y compris en cas de concurrence.
     const crees={}
@@ -146,5 +163,44 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
     }
     return relu
   }
-  return {racine:initial.dossiers.racine,lire,enregistrer}
+  const cible=initial.dossiers.recettes
+  const url=api+'/'+cible+'/permissions'
+  async function actualiserAcces(){
+    const a=await verifier()
+    if(base)base.acces=a.acces
+    return a.acces
+  }
+  // Drive peut mettre à jour le dossier avant ses descendants. Ne jamais répéter la mutation.
+  async function confirmerAcces(id,attendu){
+    for(const delai of [0,500,1200,2500,4000]){
+      if(delai)await new Promise(fin=>setTimeout(fin,delai))
+      signal.throwIfAborted()
+      try{
+        const liste=await actualiserAcces()
+        if(liste.some(p=>p.id===id)===attendu)return liste
+      }catch(e){
+        if(signal.aborted||!e.accesDistinct)throw e
+      }
+    }
+    throw Error('Propagation non confirmée. Actualise les lecteurs avant toute autre action.')
+  }
+  async function inviter(adresse){
+    const email=adresse.trim().toLowerCase()
+    valider(/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email)&&email.length<=254&&
+      email!==identite.email?.toLowerCase(),'Choisis une autre adresse Google valide.')
+    const avant=await verifier()
+    valider(!avant.acces.some(p=>p.email===email),'Ce compte est déjà lecteur.')
+    const p=await appel(url+'?sendNotificationEmail=false&fields='+droits,{method:'POST',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'user',role:'reader',emailAddress:email})})
+    valider(p.type==='user'&&p.role==='reader'&&p.id,'Vérifie les accès dans Drive.')
+    return confirmerAcces(p.id,true)
+  }
+  async function retirer(id){
+    const a=await verifier()
+    valider(a.acces.some(p=>p.id===id),'Ce lecteur a changé. Actualise les accès.')
+    await appel(url+'/'+encodeURIComponent(id),{method:'DELETE'})
+    return confirmerAcces(id,false)
+  }
+  return {racine:initial.dossiers.racine,recettes:cible,lire,enregistrer,inviter,retirer,actualiserAcces,
+    get lecteurs(){return base?.acces||[]}}
 }

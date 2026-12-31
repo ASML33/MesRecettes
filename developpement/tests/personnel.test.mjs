@@ -6,21 +6,53 @@ import {ouvrirDrive} from '../webdev/drive-personnel.js'
 const origine='https://mesrecettes-dev.simulation.workers.dev'
 const id=k=>createHash('sha256').update(origine+'|'+k).digest('hex')
 const exemple=k=>({profil:k,notes:'Note '+k,recettes:'Recette '+k,recues:'Reçue '+k,favoris:'Favori '+k})
-function simulation(){
+function simulation(retard=false){
+  let ancien
   const disques={A:[],B:[]}
   const appels=[]
+  const permissions=[]
   async function envoyer(url,options){
     const u=new URL(url)
     assert.equal(u.origin,'https://www.googleapis.com')
     const compte=options.headers.Authorization.split(' ')[1]
     appels.push([compte,u.pathname])
-    if(u.pathname==='/oauth2/v3/userinfo')return Response.json({sub:compte,email_verified:true})
+    if(u.pathname==='/oauth2/v3/userinfo')return Response.json({sub:compte,email:compte+'@example.invalid',email_verified:true})
     const fichiers=disques[compte]
+    const chemin=u.pathname.match(/^\/drive\/v3\/files\/([^/]+)\/permissions(?:\/([^/]+))?$/)
+    if(chemin){
+      const cible=fichiers.find(f=>f.id===chemin[1])
+      assert.ok(cible)
+      const liste=cible.permissions||[]
+      if(!options.method)return Response.json({permissions:liste})
+      permissions.push([cible.appProperties.rubrique,options.method])
+      let resultat
+      if(options.method==='POST'){
+        const demande=JSON.parse(options.body)
+        assert.equal(u.searchParams.get('sendNotificationEmail'),'false')
+        assert.equal(demande.type,'user')
+        assert.equal(demande.role,'reader')
+        resultat={...demande,id:'lecteur'+permissions.length}
+        liste.push(resultat)
+      }else{
+        assert.equal(options.method,'DELETE')
+        if(retard)ancien=structuredClone(fichiers.find(f=>f.parents[0]===cible.id))
+        const i=liste.findIndex(p=>p.id===chemin[2])
+        assert.ok(i>=0)
+        liste.splice(i,1)
+      }
+      for(const f of fichiers)if(f===cible||f.parents[0]===cible.id){
+        f.shared=liste.length>0
+        f.permissions=[...liste]
+      }
+      return resultat?Response.json(resultat):new Response(null,{status:204})
+    }
     if(options.method==='POST'){
       const parties=options.body.split('\r\n').filter(l=>l.startsWith('{')).map(l=>JSON.parse(l))
       const [m,data]=parties
       const f={...m,id:crypto.randomUUID(),ownedByMe:true,shared:false,trashed:false,version:'1',
         size:data?'180':undefined,data}
+      const parent=fichiers.find(x=>x.id===m.parents[0])
+      if(parent?.shared)Object.assign(f,{shared:true,permissions:[...parent.permissions]})
       fichiers.push(f)
       return Response.json(f)
     }
@@ -28,19 +60,59 @@ function simulation(){
     if(u.searchParams.has('q')){
       const q=u.searchParams.get('q')
       assert.ok(q.includes(id(compte)))
+      if(ancien){
+        const copie=fichiers.map(f=>f.id===ancien.id?ancien:f)
+        ancien=undefined
+        return Response.json({files:copie})
+      }
       return Response.json({files:fichiers.filter(x=>!q.includes("'root' in parents")||x.parents[0]==='root')})
     }
     assert.equal(u.searchParams.get('alt'),'media')
     return Response.json(fichiers.find(f=>u.pathname.endsWith('/'+f.id)).data)
   }
   const ouvrir=(k,choix=k,signal=new AbortController().signal)=>ouvrirDrive({profil:id(k),jeton:choix,origine,envoyer,signal})
-  return {disques,appels,ouvrir}
+  return {disques,appels,ouvrir,permissions}
 }
 test('Mauvais compte et déconnexion avant accès Drive',async()=>{
   const {ouvrir,appels}=simulation()
   await assert.rejects(ouvrir('A','B'),/correspond pas/)
   await assert.rejects(ouvrir('A','A',AbortSignal.abort()))
   assert.deepEqual(appels,[['B','/oauth2/v3/userinfo']])
+})
+test('Lecture seule nominative et retrait unique malgré un retard sur les fichiers enfants',async()=>{
+  const {ouvrir,disques,permissions}=simulation(true)
+  const a=await ouvrir('A')
+  await a.lire()
+  await a.enregistrer(exemple('A'))
+  const ancien=await ouvrir('A')
+  await ancien.lire()
+  await assert.rejects(a.inviter('a@example.invalid'))
+  await assert.rejects(a.inviter('invalide'))
+  const [b]=await a.inviter('b@example.invalid')
+  assert.equal(b.email,'b@example.invalid')
+  await assert.rejects(a.inviter('B@example.invalid'))
+  await assert.rejects(ancien.enregistrer({...exemple('A'),recettes:'nouvelle'}),/lecteurs/)
+  await a.enregistrer({...exemple('A'),recettes:'nouvelle'})
+  assert.deepEqual(disques.A.filter(f=>f.shared).map(f=>f.name),['Mes recettes','recettes-1.json','recettes-2.json'])
+  const retour=await ouvrir('A')
+  assert.equal((await retour.lire()).recettes,'nouvelle')
+  assert.deepEqual(retour.lecteurs,[b])
+  await assert.rejects(retour.retirer('inconnu'))
+  assert.deepEqual(await retour.retirer(b.id),[])
+  assert.deepEqual(permissions,[['recettes','POST'],['recettes','DELETE']])
+  assert.equal(disques.A.some(f=>f.shared),false)
+})
+test('Ni accès public, ni groupe, ni éditeur, ni lecteur hors dossier',async()=>{
+  for(const [role,type,cle] of [['writer','user','recettes'],['reader','group','recettes'],
+    ['reader','anyone','recettes'],['reader','user','notes'],['reader','user','racine'],['reader','user','recettes-1.json']]){
+    const {ouvrir,disques}=simulation()
+    const a=await ouvrir('A')
+    await a.lire()
+    await a.enregistrer(exemple('A'))
+    const f=disques.A.find(m=>m.appProperties.rubrique===cle||m.name===cle)
+    Object.assign(f,{shared:true,permissions:[{id:'essai',emailAddress:'test@example.invalid',role,type}]})
+    await assert.rejects(a.lire())
+  }
 })
 test('Deux racines distinctes, six dossiers privés et relecture indépendante de cinq rubriques',async()=>{
   const {ouvrir,disques}=simulation()

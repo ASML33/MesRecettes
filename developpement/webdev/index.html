@@ -30,7 +30,7 @@
 <section id="personnel" hidden>
 <p class="rubrique">PRIVÉ · DEV</p>
 <h2>Mon espace personnel</h2>
-<p>Ouvre ton propre Drive pour créer ou retrouver « MesRecettes · Espace personnel DEV ». Les six dossiers restent privés. Utilise uniquement des données fictives. Chaque enregistrement conserve les versions précédentes dans ton Drive.</p>
+<p>Ouvre ton propre Drive pour créer ou retrouver « MesRecettes · Espace personnel DEV ». Seul « Mes recettes » peut être partagé en lecture seule. Utilise uniquement des données fictives.</p>
 <div class="ligne"><button id="autoriser" class="primaire">Ouvrir mon Drive personnel</button>
 <button id="fermerDrive" hidden>Fermer mon espace</button></div>
 <p id="etatDrive" role="status"></p>
@@ -40,11 +40,24 @@
 <label>Profil · Surnom privé<input name="profil" maxlength="32"></label>
 <label>Notes<textarea name="notes" rows="4" maxlength="1500"></textarea></label>
 <label>Mes recettes<textarea name="recettes" rows="4" maxlength="8000" placeholder="Titre, ingrédients et préparation"></textarea></label>
+<p id="visibilite"></p>
 <label>Recettes reçues<textarea name="recues" rows="3" maxlength="8000" placeholder="Recettes à conserver dans mon carnet"></textarea></label>
 <label>Favoris<textarea name="favoris" rows="2" maxlength="4000" placeholder="Un titre par ligne"></textarea></label>
 <p>Le dossier MesCourses est réservé à une prochaine version.</p>
 <button class="primaire">Enregistrer dans mon Drive</button>
-</form></section>
+</form>
+<details id="partage" hidden>
+<summary>Partager « Mes recettes » en lecture seule</summary>
+<p>Le lecteur pourra consulter et copier tout le contenu du dossier dans Google Drive, y compris les versions passées et futures. Les notes, le profil, les favoris, les recettes reçues et MesCourses restent privés.</p>
+<p>Vérifie le contenu du dossier avant de partager. Aucun e-mail ne sera envoyé. Communique le lien au lecteur après confirmation.</p>
+<form id="invitation" autocomplete="off">
+<label>Adresse Google du lecteur<input id="destinataire" type="email" required maxlength="254" autocapitalize="none" spellcheck="false"></label>
+<div class="ligne"><button class="primaire">Ajouter un lecteur</button><button type="button" id="majLecteurs">Actualiser les lecteurs</button></div>
+</form>
+<p id="etatPartage" role="status"></p>
+<div id="lecteurs"></div>
+<a id="lienRecettes" target="_blank" rel="noopener noreferrer">Ouvrir le dossier Mes recettes ↗</a>
+</details></section>
 <section id="comptes" hidden><h2>Superadministration</h2><p>Registre privé du propriétaire</p><div id="membres"></div></section>
 <section><h2>Catalogue de test</h2><p>La publication est visible uniquement dans cet espace de test.</p>
 <form id="creation" hidden autocomplete="off">

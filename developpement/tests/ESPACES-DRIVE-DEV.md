@@ -5,7 +5,7 @@
 ## Utiliser le carnet
 
 1. Se connecter au tableau avec un compte de test. L’espace est disponible au propriétaire, aux membres actifs et aux administrateurs. Si nécessaire, confirmer l’inscription volontaire. Un visiteur ou un compte suspendu n’a pas accès au formulaire.
-2. Sélectionner **Ouvrir mon Drive personnel** et choisir le même compte. Le navigateur demande l’identité et le périmètre `drive.file`. L’ouverture crée ou retrouve **MesRecettes · Espace personnel DEV** à la racine du Drive. Laisser les dossiers privés et utiliser uniquement des données fictives.
+2. Sélectionner **Ouvrir mon Drive personnel** et choisir le même compte. Le navigateur demande l’identité et le périmètre `drive.file`. L’ouverture crée ou retrouve **MesRecettes · Espace personnel DEV** à la racine du Drive. La racine reste privée. Seul [Mes recettes peut être partagé en lecture seule](PARTAGE-ANDROID-DEV.md). Utiliser uniquement des données fictives.
 3. Renseigner les rubriques souhaitées. **Enregistrer dans mon Drive** écrit les rubriques modifiées et les relit. Attendre la confirmation. **Relire mon Drive** demande confirmation avant de remplacer une saisie locale en attente.
 4. En cas d’expiration, rester dans l’onglet et renouveler l’accès avec le même compte. En cas de conflit, copier la variante locale avant de relire la version distante. **Fermer mon espace** masque le formulaire et abandonne l’accès en mémoire. Se déconnecter du tableau avant de quitter un appareil partagé.
 
