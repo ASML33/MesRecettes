@@ -2,6 +2,7 @@ import {DurableObject} from 'cloudflare:workers'
 import {identiteGoogle,serveur,turnstile} from '../api/worker.mjs'
 import {Refus} from '../api/catalogue.mjs'
 import {partages} from '../api/partages.mjs'
+import {discussion} from '../api/discussions.mjs'
 import {clientDev,origineDev,stockage,oauth} from './drive.mjs'
 
 const repondre=(data,status=200)=>Response.json(data,{status,headers:{
@@ -50,6 +51,11 @@ export class CoordinationDev extends DurableObject {
           const outils={STAGE:'dev',OWNER_SUB:env.OWNER_SUB,DEV_ORIGIN:env.DEV_ORIGIN,
             GOOGLE_CLIENT_ID:env.GOOGLE_CLIENT_ID,REGISTRE:stockage(this.token,ids,'registre',send),
             CATALOGUE:stockage(this.token,ids,'catalogue',send)}
+          if(chemin==='/api/discussion'){
+            const demande=await req.json().catch(()=>null)
+            if(!demande?.action)return refus(400)
+            return repondre(await discussion(this.ctx.storage,identite,env.OWNER_SUB,await outils.REGISTRE.lire(),demande))
+          }
           if(chemin==='/api/partages'){
             const demande=await req.json().catch(()=>null)
             if(!demande?.action)return refus(400)

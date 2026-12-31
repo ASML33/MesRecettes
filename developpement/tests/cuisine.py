@@ -32,6 +32,15 @@ def repondre(route):
         return route.fulfill(json={'client':'dev'})
     if path.startswith('api/'):
         assert route.request.headers['authorization']=='Bearer identite'
+        if path=='api/discussion':
+            d=route.request.post_data_json
+            if d['action']=='lire':
+                return route.fulfill(json={'notes':list(messages.values()),'seq':len(messages),'lu':0,'vue':0})
+            if d['action']=='reduire':
+                messages[d['id']]['reduite']=d['reduite']
+            if d['action']=='ecrire':
+                messages[d['id']]={**d,'modification':1,'version':d['version']+1,'moi':True,'seq':2}
+            return route.fulfill(json={'lu':1})
         if path=='api/connexion':
             assert route.request.post_data_json=={'nonce':demandes[-1]}
             empreinte=base64.urlsafe_b64encode(hashlib.sha256(b'essai').digest()[:16]).decode().rstrip('=')
@@ -66,6 +75,7 @@ with sync_playwright() as pw:
         p.on('pageerror',lambda e:errs.append(str(e)))
         p.on('dialog',lambda d:d.accept())
         demandes=[]
+        messages={'autre':dict(id='autre',moi=False,nom='B',texte='<b>Test B</b>',etape=12,version=1,seq=1,modification=1)}
         p.context.route('**/*',repondre)
         p.goto(base+'cuisine/'+('?session=onglet' if width==320 else ''))
         p.click('#accountButton')
@@ -101,6 +111,29 @@ with sync_playwright() as pw:
         p.click('#monCarnet')
         assert len(demandes)==1
         p.click('#carnet [data-close]')
+        p.click('#nouvelleNote')
+        expect(p.locator('#messagesFil p')).to_have_text('<b>Test B</b>')
+        expect(p.locator('#messagesFil b')).to_have_count(0)
+        p.get_by_role('button',name='Réduire la note de B').click()
+        expect(p.locator('#messagesFil p')).to_have_count(0)
+        p.get_by_role('button',name='Afficher la note de B').click()
+        expect(p.locator('#messagesFil p')).to_have_count(1)
+        p.select_option('#etapeFil','12')
+        p.fill('#texteFil','Essai A')
+        p.click('#envoyerFil')
+        expect(p.locator('#etatFil')).to_have_text('Note envoyée.')
+        expect(p.locator('#messagesFil p')).to_have_text(['<b>Test B</b>','Essai A'])
+        p.locator('#messagesFil').get_by_role('button',name='Modifier').click()
+        p.fill('#texteFil','Essai A corrigé')
+        p.click('#envoyerFil')
+        expect(p.locator('#etatFil')).to_have_text('Note modifiée.')
+        assert p.locator('#discussion').evaluate('e=>e.scrollWidth<=e.clientWidth')
+        p.fill('#texteFil','Brouillon')
+        p.click('#discussion [data-close]')
+        p.click('#discuter')
+        expect(p.locator('#texteFil')).to_have_value('Brouillon')
+        p.fill('#texteFil','')
+        p.click('#discussion [data-close]')
         p.click('#accountButton')
         p.click('#menuLogout')
         expect(p.locator('#editerCarnet [name=notes]')).to_have_value('')

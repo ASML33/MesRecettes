@@ -10,7 +10,11 @@ function change(avant,apres){
  if(html.split(avant).length!==2)throw Error('Ancre absente ou ambiguë '+avant)
  html=html.replace(avant,()=>apres)
 }
+change('<div id="personalTools">','<div id="personalTools"><button type="button" class="quietAction" id="discuter" hidden>Discussion</button>')
+change('<label for="noteTarget">','<button id="filEtape" hidden>Discussion de la recette</button><button id="copierAuFil" hidden>Partager une copie de ma note…</button><label for="noteTarget">')
+change('<dialog id="notebook"',(await readFile(new URL('./discussion.html',import.meta.url),'utf8'))+'<dialog id="notebook"')
 change('<title>','<title>DEV · ')
+change('<div id="loginDetails">','<button id="discussionCompte" type="button" hidden>Discussion de la recette</button><div id="loginDetails">')
 change('</head>','<link rel="stylesheet" href="/carnet.css"></head>')
 change('<div id="mainMenu">','<div id="mainMenu"><button id="monCarnet" type="button" aria-haspopup="dialog">Mes recettes et partages</button>')
 change('<div id="folderSetup"','<button id="carnetConnexion" type="button" class="primary" hidden>Mes recettes et partages</button><div id="folderSetup"')

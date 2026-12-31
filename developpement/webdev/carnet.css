@@ -19,6 +19,20 @@
 #lectures li{padding:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 #lectures li+li{border-top:1px solid var(--line)}
 #carnet :disabled{opacity:.55}
+#discussion{width:min(540px,95vw);max-height:90dvh;overflow-wrap:anywhere}
+#discussion [hidden],#nouvelleNote[hidden],#discuter[hidden]{display:none!important}
+#discussion .dlgHead{z-index:2}
+#discussion :is(textarea,select){width:100%;padding:10px;font:inherit;color:inherit;background:white;border:1px solid #97ada4;border-radius:12px}
+#discussion label{display:block;font-weight:600;margin:12px 0 5px}
+#discussion button{min-height:42px}
+#publicFil,#etatFil{font-size:.92rem;color:#425b53}
+#messagesFil article{padding:10px 14px;background:#e8f1eb;border-radius:14px;margin:12px 0}
+#messagesFil article>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#messagesFil article button{display:grid;place-items:center;min-width:42px;width:auto;padding:6px 12px;margin:0}
+#messagesFil article p{white-space:pre-wrap;margin:8px 0 0}
+#nouvelleNote{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));right:4vw;width:auto;max-width:92vw;background:#154c40;color:white;box-shadow:0 6px 22px #14382d33;z-index:100}
+#lectures li button,#mesFils button{display:block;width:auto;max-width:100%;overflow-wrap:anywhere}
+@media print{#nouvelleNote,#discussion{display:none!important}}
 #accountPanel #folderSetup{margin-top:18px}
 #accountButton::before{content:"DEV";font-size:.64rem;letter-spacing:.04em}
 @media(max-width:480px){#accountButton::before{display:none}}

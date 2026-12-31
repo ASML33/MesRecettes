@@ -1,6 +1,6 @@
 import {ouvrirDrive,limites} from './drive-personnel.js'
 
-export function creerCarnet(){
+export function creerCarnet(discussion){
   const $=id=>document.getElementById(id)
   const dialog=$('carnet'), form=$('editerCarnet'), invitation=$('inviterCarnet')
   const pages=[...dialog.querySelectorAll('[data-page]')]
@@ -54,15 +54,25 @@ export function creerCarnet(){
   }
   for(const b of pages)b.onclick=()=>page(b.dataset.page)
   const relais=(action,data={})=>api('partages',{action,...data})
+  function liens(recettes=[]){
+    $('mesFils').replaceChildren()
+    for(const r of recettes)$('mesFils').append(discussion.bouton(r))
+  }
   async function diffuser(){
     const {signal}=controle
     const {id:precedent}=await relais('etat')
     const contenu=await drive.partage()
     signal.throwIfAborted()
-    if(contenu.lecteurs.length)await relais('publier',{precedent,...contenu})
-    else if(precedent)await relais('effacer')
+    if(contenu.lecteurs.length){
+      await relais('publier',{precedent,...contenu})
+      liens((await relais('etat')).recettes)
+    }else{
+      if(precedent)await relais('effacer')
+      liens()
+    }
   }
   function lecteurs(){
+    if(!drive.lecteurs.length)liens()
     const liste=$('listeCarnet')
     liste.replaceChildren()
     $('accesCarnet').textContent=drive.lecteurs.length?'En lecture seule pour '+drive.lecteurs.map(p=>p.email).join(', '):'Toi uniquement'
@@ -116,6 +126,7 @@ export function creerCarnet(){
     signal.throwIfAborted()
     drive=espace
     remplir(data)
+    if(drive.lecteurs.length)liens((await relais('etat')).recettes)
     $('contenuCarnet').hidden=false
     $('optionsCarnet').hidden=c.role==='superadmin'
     page('perso')
@@ -144,6 +155,7 @@ export function creerCarnet(){
     const f=e.currentTarget.elements
     agir('etatCarnet','Inscription…',async()=>{
       await api('inscription',{confirmer:true,surnom:f.surnom.value,visible:f.visible.checked})
+      discussion.actualiser()
       return charger()
     })
   }
@@ -153,6 +165,7 @@ export function creerCarnet(){
       agir('etatCarnet','Désinscription…',async()=>{
         await relais('effacer')
         await api('desinscription',{confirmer:true})
+        discussion.suspendre()
         fermer()
       })
   }
@@ -213,7 +226,7 @@ export function creerCarnet(){
       await verifier()
       const catalogue=await relais('liste')
       const versions=catalogue.versions.map(({id,email,revision})=>({email,revision,
-        lire:async()=>(await relais('lire',{id,revision})).valeur}))
+        lire:()=>relais('lire',{id,revision})}))
       let incomplet=false
       const directs=await drive.recus().catch(()=>{incomplet=true;return []})
       signal.throwIfAborted()
@@ -230,11 +243,14 @@ export function creerCarnet(){
         titre.textContent=v.email
         groupe.append(titre)
         try{
-          const lignes=(await v.lire()).split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
+          const doc=await v.lire()
+          const lignes=(doc.valeur??doc).split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
           const liste=document.createElement('ul')
-          for(const ligne of lignes){
+          for(const [i,ligne] of lignes.entries()){
             const recette=document.createElement('li')
             recette.textContent=ligne
+            const r=doc.recettes?.[i]
+            if(r?.titre===ligne)recette.append(discussion.bouton(r,true))
             liste.append(recette)
           }
           groupe.append(lignes.length?liste:'Aucune recette pour le moment.')
@@ -254,6 +270,7 @@ export function creerCarnet(){
   $('lirePartages').onclick=recevoir
   dialog.onclose=()=>{$('lectures').replaceChildren()}
   function fermer(conserver=false){
+    liens()
     if(conserver&&compte&&contientSaisie())brouillons.set(compte.profil,{base,valeurs:valeurs()})
     if(!conserver)brouillons.clear()
     controle?.abort()

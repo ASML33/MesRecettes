@@ -1,0 +1,17 @@
+<button id="nouvelleNote" type="button" aria-live="polite" hidden></button>
+<dialog id="discussion" class="accountDialog" aria-labelledby="titreDiscussion">
+ <div class="dlgHead"><h2 id="titreDiscussion">Discussion</h2><button aria-label="Fermer la discussion" data-close>×</button></div>
+ <strong id="recetteFil"></strong>
+ <p id="publicFil"></p>
+ <div id="messagesFil"></div>
+ <form id="ecrireFil" autocomplete="off">
+  <label for="etapeFil">À propos de</label>
+  <select id="etapeFil"></select>
+  <label for="texteFil" id="labelFil">Écrire une note</label>
+  <textarea id="texteFil" rows="3" maxlength="1500" placeholder="Une question, un conseil…" required></textarea>
+  <button type="submit" class="primary" id="envoyerFil">Envoyer</button>
+  <button type="button" id="annulerFil" hidden>Annuler la modification</button>
+ </form>
+ <p role="status" id="etatFil"></p>
+ <button type="button" id="relireFil">Actualiser la discussion</button>
+</dialog>

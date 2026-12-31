@@ -1,26 +1,22 @@
-# Étude DEV · Échanger des notes pendant une recette
+# Notes partagées · DEV
 
-Proposition à tester après le partage du carnet. Aucun ancien texte n’a été publié. Les boutons et alertes ci-dessous restent à développer.
+## Utilisation
 
-## Expérience proposée
+Dans [MesRecettes DEV](https://mesrecettes-dev.laurent-068.workers.dev/cuisine/), se connecter avec Google et ouvrir **Discussion** ou **Discussion de la recette** dans **Synchroniser**. La synchronisation de la préparation reste facultative. Choisir la recette entière ou une étape, écrire jusqu’à 1 500 caractères et toucher **Envoyer**. Seul l’auteur peut utiliser **Modifier**. L’œil masque ou réaffiche le texte d’un autre membre pour son propre compte, en conservant l’auteur et la date.
 
-- Dans la recette consultée, le bouton **Mes notes** ouvre deux rubriques, **Discussion** et **Privé**. Sur une recette partagée, l’action **Écrire une note** indique les destinataires et propose la discussion. L’utilisateur peut conserver un brouillon privé. L’envoi est explicite. Les anciennes notes restent privées avec une action individuelle **Partager cette note**.
-- A et B peuvent écrire même si la recette reste en lecture seule. Chaque message affiche auteur, heure et étape éventuelle. Seul l’auteur peut modifier son texte. Une correction affiche « modifiée ». Le propriétaire de la recette ne peut pas réécrire le texte d’un lecteur.
-- Un œil ouvert réduit le message d’un autre auteur. L’œil fermé le réaffiche. Le bandeau réduit conserve l’auteur et l’heure. Les boutons portent les libellés accessibles « Réduire la note » et « Afficher la note », avec état annoncé. Ce choix appartient au lecteur. Il ne supprime rien et ne change pas l’écran de l’auteur.
-- Exemple : à l’étape 12, B écrit « Tu as attendu combien de minutes ? ». A voit « Nouvelle note de B · étape 12 » et un bouton **Voir**. La recette reste à la même étape, sans arrêt du minuteur ni déplacement du clavier. A peut répondre, réduire le message puis le rouvrir.
+Les anciennes notes restent privées. Copier une note dans le formulaire prépare un brouillon. Relire le texte et les destinataires avant de l’envoyer. Fermer la page ou se déconnecter efface les brouillons en mémoire.
 
-## Données et droits
+## Audience et conservation
 
-Le carnet existant contient du texte libre et des révisions du dossier complet. La recette guidée utilise déjà des identifiants internes d’étapes et une note générale. Une discussion par recette nécessite un identifiant stable de recette distinct du titre, du numéro d’affichage, de la version et du dossier. Conserver cet identifiant entre deux versions. Garder les anciennes notes d’une étape retirée dans la vue générale avec son ancien libellé.
+- La recette guidée réunit tous les membres DEV autorisés. Pour une recette personnelle partagée, le fil réunit le propriétaire et les lecteurs autorisés. Les nouveaux lecteurs voient aussi l’historique du fil. Écrire dans le fil ne donne aucun droit de modifier la recette.
+- Le Worker DEV conserve les messages, les états de lecture et les préférences de réduction dans son Durable Object. Chaque accès à /api/discussion vérifie les droits. Le serveur fixe l’auteur, refuse les modifications par un tiers, contrôle les révisions et reconnaît les renvois d’une même requête.
+- Une ligne de recette inchangée conserve son fil si elle est déplacée. Remplacer son texte ou recréer un partage entièrement effacé peut ouvrir un nouveau fil. La désinscription ne supprime pas les contributions. Il reste à définir la durée de conservation et la suppression des messages avant toute diffusion plus large.
+- La page visible et connectée vérifie les nouveautés toutes les 30 secondes, avec reprise au premier plan et délai progressif jusqu’à deux minutes en cas d’erreur. L’alerte dans la page permet d’ouvrir le fil. Aucune notification système.
 
-Séparer les messages du contenu partagé en lecture seule. Un message porte un identifiant, la recette, l’étape facultative, la version de référence, l’auteur vérifié par le serveur, des dates serveur et une révision. Contrôler l’accès à la recette à chaque lecture et écriture. Refuser toute modification dont l’auteur authentifié diffère du créateur, même si le client fournit un autre identifiant. Un numéro de révision évite l’écrasement entre deux appareils. Un identifiant de requête empêche les doubles envois. Rendre les messages comme texte brut.
+## Qualification du 31 décembre 2026
 
-Conserver séparément pour chaque lecteur les identifiants réduits et la dernière séquence consultée par recette. Conserver un brouillon hors connexion sous le compte actif, le proposer après reconnexion avec le même compte, revérifier les droits avant envoi. À la révocation, fermer le fil du lecteur et arrêter les vérifications. Définir la durée de conservation et le sort des contributions en cas de désinscription avant toute mise en service.
+Worker DEV 142f9b8c-e72e-471d-8f8a-68f813d1d213. Aucun déploiement en production.
 
-## Alertes et vérifications proposées
-
-1. Au premier affichage, charger les messages existants sans alerte rétrospective. Ensuite interroger les nouveautés toutes les 30 secondes tant que la recette est visible, puis immédiatement au retour au premier plan ou à la reconnexion. Suspendre hors connexion ou quand l’onglet est masqué. Espacer les essais en cas d’erreur. Éviter les appels Drive complets à chaque contrôle.
-2. Utiliser une séquence serveur par fil et un accusé de lecture par compte. Regrouper les alertes et ne signaler qu’une fois les nouvelles notes d’autrui pour cette recette. Ne pas rouvrir automatiquement un message réduit. Une alerte discrète dans l’application suffit pour le premier essai.
-3. Vérifier A sur PC et B sur Android, puis inverser. Tester une réponse, un refus de modification croisée côté serveur, une reconnexion, deux appareils du même auteur, la réduction persistante, une autre recette ouverte, une alerte unique, une révocation pendant la consultation et un minuteur actif. Contrôler séparément que les notes privées ne passent jamais dans le fil.
-
-Décision à prendre avant développement : pour trois lecteurs ou plus, discussion commune à tous les lecteurs autorisés ou échanges séparés avec le propriétaire. Une discussion commune doit afficher clairement son audience et préciser si un nouveau lecteur voit l’historique.
+- Automatisation réussie sur 32 tests Node et parcours Chrome simulés aux largeurs 320, 390 et 1 366 pixels. Les contrôles serveur incluent le refus de modification croisée. Ces simulations ne remplacent pas un téléphone réel.
+- PC, deux comptes Google réels, recette guidée. A a envoyé puis corrigé une note à l’étape 12. B a reçu une alerte automatique, ouvert le texte corrigé marqué « modifiée » sans commande de modification, puis réduit et réaffiché le texte. A a continué à voir sa note.
+- Android réel en attente de confirmation. Vérifier la lecture avec B, les deux états de l’œil, une nouvelle alerte sans actualisation manuelle, puis une réponse corrigée de B et sa relecture par A. Retirer ensuite l’inscription temporaire de B.

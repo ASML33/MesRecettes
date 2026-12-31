@@ -128,11 +128,19 @@ test('Moteur Cloudflare local, jetons signés de test, deux comptes et modificat
   assert.deepEqual((await appel(a,'partages',{action:'liste'})).versions,[])
   assert.equal((await appel(b,'partages',{action:'liste'})).versions.length,1)
   const lecture={action:'lire',revision:1,id:partage.id}
+  const {fil}=(await appel(b,'partages',lecture)).recettes[0]
+  const poster={action:'ecrire',fil,id:crypto.randomUUID(),requete:crypto.randomUUID(),texte:'Essai',version:0,etape:0}
+  const filB=()=>appel(b,'discussion',{action:'lire',fil,depuis:0,vue:0})
+  assert.equal((await appel(b,'discussion',poster)).code,200)
+  assert.equal((await filB()).notes[0].moi,true)
+  assert.equal((await appel(a,'discussion',{...poster,version:1,texte:'Interdit'})).code,403)
   assert.equal((await appel(b,'partages',lecture)).valeur,'Tarte')
   await appel(b,'partages',{action:'effacer'})
   assert.equal((await appel(b,'partages',lecture)).valeur,'Tarte')
   assert.equal((await appel(a,'partages',{action:'effacer'})).efface,true)
   assert.equal((await appel(b,'partages',lecture)).code,403)
+  assert.equal((await filB()).code,403)
+  assert.equal((await appel(b,'discussion',{...poster,version:1})).code,403)
   const cible=(await appel(a,'membres')).membres.find(m=>m.role==='membre')
   assert.equal((await appel(a,'gestion',{id:cible.id,version:cible.version,action:'nommer'})).code,200)
   assert.equal((await appel(b,'membres')).code,403)

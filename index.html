@@ -1712,6 +1712,8 @@ function switchSpace(next,user='',guide){
  change()
  drawBar();tick()
  for(const el of document.querySelectorAll('main > :not(.switch,#spaceNotice),.recipeNav'))el.inert=!space
+ const discussion=$('#discuter')
+ if(discussion)(space?$('#personalTools'):$('#spaceNotice')).prepend(discussion)
 }
 
 function syncClocks(){saveTimers();drawBar();if(panel.open)buildPanel();tick();soundState()}
@@ -2548,6 +2550,7 @@ function display(msg,mode='idle'){
 }
 function tip(text){return Object.assign(new Error(text),{userText:text})}
 function logout(message,expired=false,keepLocal=false){
+ if(cuisineDev)config?.discussion?.fermer(keepLocal||expired)
  if(cuisineDev)carnet?.fermer(keepLocal||expired)
  paused=keepLocal
  const old=session
@@ -2645,7 +2648,7 @@ async function configuration(){
  if(cuisineDev){
   const res=await fetch('/configuration',{cache:'no-store',signal:AbortSignal.timeout(15000)})
   if(!res.ok)throw Error()
-  return {clientId:(await res.json()).client,connecter:(await import('/connexion.js')).connecter}
+  return {clientId:(await res.json()).client,connecter:(await import('/connexion.js')).connecter,discussion:await import('/discussion.js')}
  }
  const res=await fetch('./google.json',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)})
  if(!res.ok)throw Error()
@@ -2696,7 +2699,7 @@ if(cuisineDev){
   try{
    const {creerCarnet}=await import('/carnet.js')
    same(s)
-   carnet??=creerCarnet()
+   carnet??=creerCarnet(config.discussion)
    showWindow(carnet.dialog)
    carnet.ouvrir(s,()=>{if(session===s)pauseDrive()})
   }catch{if(session===s)alert('Espace indisponible. Réessaie dans un instant.')}
@@ -2728,6 +2731,7 @@ $('#retryDrive').onclick=()=>resumePending?resumeDrive():prepare()
 $('#menuLogout').onclick=disconnectAccount
 function disconnectAccount(){
  if(!session&&!paused)return
+ if(cuisineDev&&config?.discussion?.saisie()&&!confirm('Quitter et abandonner le brouillon de discussion ?'))return
  if(cuisineDev&&carnet?.saisie()&&!confirm('Quitter sans enregistrer les modifications de ton carnet ?'))return
  if(session?.pending&&!confirm('Le choix d’affichage n’est pas encore enregistré dans Drive. Quitter sans l’enregistrer ?'))return
  forget()
@@ -2797,6 +2801,7 @@ async function openDrive(token,until,saved,identite,email){
   stopRetry()
   paused=false
   s.ready=true;busy=false
+  if(cuisineDev)config.discussion.connecter(s,()=>{if(session===s)pauseDrive()},noteHeading,()=>recipe.map(x=>x.id))
   $('#pickParent').hidden=!config.pickerKey
   $('#destination').textContent='Dans Mon Drive'
   if(folder){start();return}

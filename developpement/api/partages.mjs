@@ -1,5 +1,6 @@
 import {verifier,champs} from './catalogue.mjs'
 import {rolePour} from './membres.mjs'
+import {indexer} from './discussions.mjs'
 
 // Les deux identités sont contrôlées côté Worker. Jamais de jeton Drive ni de fichier arbitraire.
 export async function partages(stock,identite,owner,liste,demande){
@@ -27,12 +28,13 @@ export async function partages(stock,identite,owner,liste,demande){
     const ancien=await stock.get(auteur)
     verifier((ancien?.id??null)===precedent,409,'Les accès ont changé. Actualise le partage.')
     const id=crypto.randomUUID()
-    await stock.put(auteur,{id,sub,email,lecteurs,versions})
+    await stock.put(auteur,{id,sub,email,lecteurs,versions,recettes:indexer(versions,ancien)})
     return {id}
   }
   if(action==='etat'){
     champs(demande,['action'])
-    return {id:(await stock.get(auteur))?.id??null}
+    const partage=await stock.get(auteur)
+    return {id:partage?.id??null,recettes:partage?.recettes||[]}
   }
   verifier(action==='liste'||action==='lire')
   champs(demande,action==='liste'?['action']:['action','id','revision'])
@@ -40,7 +42,8 @@ export async function partages(stock,identite,owner,liste,demande){
   for(const item of (await stock.list({prefix:'carnet:'})).values()){
     if(!actif(item.sub)||item.sub===sub||!item.lecteurs.includes(email.toLowerCase()))continue
     for(const v of item.versions){
-      if(action==='lire'&&demande.id===item.id&&demande.revision===v.revision)return {valeur:v.valeur}
+      if(action==='lire'&&demande.id===item.id&&demande.revision===v.revision)
+        return {valeur:v.valeur,recettes:item.recettes?.filter(r=>r.revision===v.revision)||[]}
       disponibles.push({id:item.id,email:item.email,revision:v.revision})
     }
   }
