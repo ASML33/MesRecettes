@@ -27,3 +27,27 @@ Déconnexion de la recette confirmée, serveur local arrêté, dossiers d’essa
 ## Portée
 
 Cette séance valide le changement de compte sur un seul appareil. La divergence locale injectée ne représente pas une saisie hors ligne en attente. La propagation entre deux appareils, les conflits simultanés, l’expiration longue des autorisations et l’hébergement public restent hors de ce résultat. Aucune décision de publication.
+
+## Recette suivante · PC et Android — à exécuter
+
+Objectif : vérifier la propagation dans les deux sens avec **le même compte A**, deux stockages de navigateur indépendants et un seul dossier privé d’essai. Le succès précédent ne valide pas cette étape.
+
+### Préparation
+
+Utiliser les deux copies locales appariées issues de la révision qualifiée. Le paquet de séance reste hors du dépôt. Les copies conservent la logique de synchronisation de la recette, avec le client public DEV, un espace de stockage et un marqueur de dossier propres à la séance, le service worker désactivé et un bouton DEV pour ouvrir la synchronisation. Seul le PC peut créer le dossier. Deux lancements de Test-Comptes-DEV.cmd généreraient deux essais indépendants.
+
+Servir chaque copie sur la boucle locale de son appareil, à `http://localhost:43822/`. Sur Android, extraire le paquet Second et servir uniquement son répertoire depuis un serveur local lié à 127.0.0.1. Utiliser Chrome en mode normal. Ne pas ouvrir index.html directement, ni utiliser une adresse réseau du PC. Vérifier le même suffixe DEV sur les deux appareils. Refuser toute demande d’accès global à Drive, tout import ou tout dossier sans le suffixe attendu.
+
+### Manipulations et critères
+
+Attendre « Synchronisé à … » après chaque écriture. Fermer les notes pour déclencher la synchronisation. Sur le récepteur, utiliser le bouton DEV puis « Synchroniser maintenant » avant de conclure à une anomalie. N’éditer que sur un appareil à la fois.
+
+| Ordre | Action | Résultat requis | Verdict |
+| --- | --- | --- | --- |
+| 1 | PC seul, connecter A, créer le dossier d’essai, synchroniser. Ouvrir l’étape 12 et revenir à la recette. Saisir « DUO PC » à l’étape 2 et cocher uniquement la poire. | Étape 12, note et poire synchronisées | À faire |
+| 2 | Android, connecter A sans rien saisir ni créer. | Même dossier, étape 12, « DUO PC », poire seule | À faire |
+| 3 | Android, passer à 6, remplacer la note par « DUO Android », décocher la poire et cocher le citron jaune. Vérifier sur PC. | PC à 6, « DUO Android », citron jaune seul | À faire |
+| 4 | PC, revenir à 12 et remplacer la note par « DUO retour ». Garder le citron jaune. Actualiser Android. | Android à 12, nouvelle note et citron jaune seul | À faire |
+| 5 | Déconnecter Android de la recette. Vérifier le PC puis reconnecter A sur Android. | Mode local Android vierge, PC inchangé, données restaurées sur Android | À faire |
+
+Consigner les versions des navigateurs, les valeurs réellement vues, toute synchronisation manuelle nécessaire et les éventuels messages sans adresse ni identifiant. En cas d’écart, suspendre les écritures, conserver le stockage et les dossiers. Ne pas arbitrer un conflit pendant ce parcours. Après réussite, déconnecter la recette sur chaque appareil et arrêter les deux serveurs. Ce protocole ne teste pas le travail hors ligne ni les écritures concurrentes.
