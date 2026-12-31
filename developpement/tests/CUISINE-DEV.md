@@ -13,7 +13,11 @@
 
 Le parcours [OpenID Connect Google](https://developers.google.com/identity/openid-connect/openid-connect) fournit en une fenêtre l’identité et le droit Drive. Le retour HTTPS dédié efface le fragment. La fenêtre principale contrôle l’origine, la fenêtre et la correspondance de la demande. Le Worker vérifie la signature, le client, le compte et le nonce. Le navigateur vérifie la liaison avec le droit Drive et la concordance des comptes. Seule la preuve d’identité est envoyée au Worker. Les deux autorisations sont conservées ensemble dans le stockage chiffré existant, sauf en session éphémère. Le renouvellement reste nécessaire si Google expire ou révoque l’accès ou lors de la migration d’une ancienne session.
 
-Sur PC, A et B ont accédé à leurs carnets respectifs avec une seule sélection Google. A a rechargé la recette et B a fermé puis rouvert son carnet sans deuxième identification. Le retrait précédent a été vérifié dans Reçues. Les 28 tests Node passent, y compris les refus de nonce et de compte incorrects. La simulation Chromium contrôle une seule demande aux trois largeurs. La connexion unique reste à vérifier sur Android physique.
+Sur PC, A et B ont accédé à leurs carnets respectifs avec une seule sélection Google. A a rechargé la recette et B a fermé puis rouvert son carnet sans deuxième identification. Le retrait précédent a été vérifié dans Reçues. Les 28 tests Node passent, y compris les refus de nonce et de compte incorrects. La simulation Chromium contrôle une seule demande aux trois largeurs.
+
+Sur Android physique, le testeur a confirmé la connexion unique de B et la réouverture de **Mes recettes et partages** sans nouvelle identification. Un premier essai avait échoué avec `400 redirect_uri_mismatch`. L’adresse de retour enregistrée correspondait à celle du Worker. Le nouvel essai a réussi sans modification supplémentaire. La cause initiale reste indéterminée.
+
+À la clôture, le PC a confirmé que A n’avait aucun lecteur, que la copie du relais avait été supprimée et que la liste de B était vide. Après retrait de l’inscription temporaire de B, la réouverture du carnet proposait à nouveau l’inscription. Les deux sessions PC ont été déconnectées. Les dossiers privés d’essai ont été conservés.
 
 ## Liste par personne · PC et Android
 
