@@ -216,23 +216,46 @@ export function creerCarnet(){
   function recevoir(){
     $('lectures').replaceChildren()
     agir('etatRecu','Recherche des recettes…',async()=>{
+      const {signal}=controle
       await verifier()
       const catalogue=await relais('liste')
       const versions=catalogue.versions.map(({id,email,revision})=>({email,revision,
         lire:async()=>(await relais('lire',{id,revision})).valeur}))
-      const directs=await drive.recus().catch(()=>[])
-      versions.push(...directs.filter(v=>!versions.some(r=>r.email===v.email&&r.revision===v.revision)))
-      for(const v of versions){
-        const bouton=document.createElement('button'),texte=document.createElement('p')
-        bouton.textContent=v.email+' · Version '+v.revision
-        bouton.onclick=()=>agir('etatRecu','Lecture…',async()=>{
-          for(const p of $('lectures').querySelectorAll('p'))p.textContent=''
-          texte.textContent=await v.lire()
-          return ''
-        })
-        $('lectures').append(bouton,texte)
+      let incomplet=false
+      const directs=await drive.recus().catch(()=>{incomplet=true;return []})
+      signal.throwIfAborted()
+      // Chaque révision remplace tout le carnet. Fusionner les anciennes réintroduirait les suppressions.
+      const auteurs=new Map()
+      for(const v of [...versions,...directs]){
+        const cle=v.email.trim().toLowerCase()
+        if(!auteurs.has(cle)||v.revision>auteurs.get(cle).revision)auteurs.set(cle,v)
       }
-      return versions.length?'':'Aucune recette partagée visible.'
+      const vue=document.createDocumentFragment()
+      for(const v of [...auteurs.values()].sort((a,b)=>a.email.localeCompare(b.email,'fr'))){
+        signal.throwIfAborted()
+        const groupe=document.createElement('section'),titre=document.createElement('h3')
+        titre.textContent=v.email
+        groupe.append(titre)
+        try{
+          const lignes=(await v.lire()).split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
+          const liste=document.createElement('ul')
+          for(const ligne of lignes){
+            const recette=document.createElement('li')
+            recette.textContent=ligne
+            liste.append(recette)
+          }
+          groupe.append(lignes.length?liste:'Aucune recette pour le moment.')
+        }catch{
+          signal.throwIfAborted()
+          incomplet=true
+          groupe.append('Lecture indisponible. Actualise les recettes reçues.')
+        }
+        vue.append(groupe)
+      }
+      signal.throwIfAborted()
+      if(dialog.open)$('lectures').replaceChildren(vue)
+      if(incomplet)return 'Lecture incomplète. Réessaie dans un instant.'
+      return auteurs.size?'':'Aucune recette partagée visible.'
     })
   }
   $('lirePartages').onclick=recevoir

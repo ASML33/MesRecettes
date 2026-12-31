@@ -6,10 +6,16 @@
 2. Confirmer le même compte pour le registre DEV. La première inscription est volontaire. Le surnom du registre est distinct du surnom privé du carnet. La case de recherche par surnom autorise les membres à connaître l’adresse correspondante. Le propriétaire a déjà accès au registre. Aucun annuaire public.
 3. **Mes recettes** retrouve le texte du carnet et ses versions. Le profil, les notes, les favoris et les recettes conservées sont dans **Mon carnet privé**. Enregistrer avant de partager. La progression et les notes par étape restent gérées par la synchronisation de la préparation.
 4. Dans **Partager**, saisir le surnom exact ou une adresse Google individuelle et vérifier l’adresse avant de confirmer. En cas d’homonymie, de surnom invisible ou absent, utiliser l’adresse. Le dossier « Mes recettes » entier est partagé, y compris les versions passées et futures et les éventuels fichiers ajoutés manuellement. Aucun courriel automatique. Le lecteur peut copier les recettes. Ne placer que des données fictives dans les dossiers d’essai.
-5. Le lecteur connecté, autorisé et inscrit ouvre **Reçues** et choisit une version. Il peut actualiser sans quitter la recette. Seules les versions de recettes gérées par MesRecettes apparaissent dans cette vue.
+5. Le lecteur connecté, autorisé et inscrit ouvre **Reçues**. Chaque personne apparaît une seule fois avec sa liste actuelle en lecture seule. La source est le dernier carnet complet. Les anciennes sauvegardes ne sont pas cumulées, ce qui évite de réintroduire des recettes supprimées. Chaque ligne non vide du carnet texte constitue une entrée. Les recettes sur plusieurs lignes ne sont pas encore des fiches structurées. **Actualiser les recettes reçues** recharge la liste.
 6. **Partager → Retirer** coupe l’accès. Les copies déjà effectuées et les textes déjà affichés peuvent subsister chez le lecteur. **Actualiser les accès** resynchronise le relais, notamment après un changement externe. Retirer les lecteurs avant de se désinscrire. Une déconnexion laisse les partages en place.
 
-## Qualification du 31 décembre 2026
+## Liste par personne · PC et Android
+
+Sur l’ancienne présentation, B a confirmé sur Android son carnet et les deux sauvegardes reçues. Après retrait depuis le PC, B a confirmé le refus de lecture puis la liste vide après actualisation.
+
+Sur le Worker DEV `87515247-3313-4284-b9f0-c0f4ac67b1bd`, le partage par surnom de A vers B affiche directement sur le PC de B un seul auteur et deux entrées, la tarte aux poires et le crumble. Le carnet de B conserve sa tarte aux pommes et son clafoutis. Deux auteurs, des révisions dans le désordre, une ancienne recette supprimée et une source en double ont été testés en simulation à 320, 390 et 1 366 px. La nouvelle présentation reste à confirmer sur Android réel.
+
+## Qualification initiale du 31 décembre 2026
 
 Deux comptes Google réels sur PC, dans l’interface principale du Worker DEV. Le second onglet utilise `/cuisine/?session=onglet` pour ne pas reprendre ni écraser la session mémorisée du premier. Pour une nouvelle connexion, choisir le même compte aux deux demandes Google. Les essais PC–Android précédents portaient sur le tableau. La nouvelle interface reste à vérifier sur un appareil Android physique.
 

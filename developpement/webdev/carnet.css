@@ -13,7 +13,11 @@
 #carnet [role=status]:empty{margin:0}
 #carnet .lecteur{display:flex;gap:6px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);flex-wrap:wrap}
 #carnet .lecteur button{width:auto;color:#8d341c}
-#lectures p{white-space:pre-wrap}
+#lectures section{margin:16px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#lectures h3{margin:0;padding:12px 15px;background:#e6efe6;color:#154c40;font:600 1rem/1.4 system-ui;overflow-wrap:anywhere}
+#lectures ul{list-style:none;padding:0 15px;margin:0}
+#lectures li{padding:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#lectures li+li{border-top:1px solid var(--line)}
 #identification{display:flex;justify-content:center}
 #carnet :disabled{opacity:.55}
 #accountPanel #folderSetup{margin-top:18px}

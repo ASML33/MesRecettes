@@ -26,6 +26,12 @@ def repondre(route):
     if path.startswith('api/'):
         assert route.request.headers['authorization']=='Bearer identite'
         if path=='api/partages':
+            data=route.request.post_data_json
+            if data['action']=='liste':
+                return route.fulfill(json={'versions':[{'email':'c@example.org','id':'c','revision':i} for i in [3,1,2]]})
+            if data['action']=='lire':
+                assert data['revision']==3
+                return route.fulfill(json={'valeur':'Tarte aux poires\n\nCrumble'})
             return route.fulfill(json={'versions':[],'id':None})
         return route.fulfill(json={'email':'b@example.org'} if path=='api/lecteur' else
             {'email':'a@example.org','profil':'A','role':'superadmin'})
@@ -33,7 +39,8 @@ def repondre(route):
         return js("""export const limites={profil:32,notes:1500,recettes:8000,recues:8000,favoris:4000}
           export const ouvrirDrive=async()=>({lecteurs:[],lire:async()=>({profil:'A',notes:'privé',recettes:'poires',recues:'',favoris:''}),
           enregistrer:async d=>d,partage:async()=>({lecteurs:['b@example.org'],versions:[]}),actualiserAcces:async()=>{},async inviter(email){this.lecteurs=[{id:'b',email}]},
-          async retirer(){this.lecteurs=[]},recus:async()=>[{email:'b@example.org',revision:2,lire:async()=>'<b>Pommes</b>'}]})""")
+          async retirer(){this.lecteurs=[]},recus:async()=>[{email:'b@example.org',revision:2,lire:async()=>'<b>Pommes</b>'},
+          {email:'C@example.org',revision:2,lire:async()=>'Ancienne recette supprimée'}]})""")
     f=web/(path+'index.html' if path.endswith('/') else path)
     if f.is_file():
         return route.fulfill(path=f)
@@ -72,8 +79,12 @@ with sync_playwright() as pw:
             p.click('#listeCarnet button')
             expect(p.locator('#etatPartageCarnet')).to_contain_text('Accès retiré')
         p.click('[data-page=recu]')
-        p.click('#lectures button')
-        expect(p.locator('#lectures p')).to_have_text('<b>Pommes</b>')
+        expect(p.locator('#lectures h3')).to_have_text(['b@example.org','c@example.org'])
+        expect(p.locator('#lectures li')).to_have_text(['<b>Pommes</b>','Tarte aux poires','Crumble'])
+        expect(p.locator('#lectures button, #lectures textarea')).to_have_count(0)
+        assert 'Version' not in p.locator('#lectures').inner_text()
+        p.click('#lirePartages')
+        expect(p.locator('#lectures li')).to_have_count(3)
         p.click('#carnet [data-close]')
         p.click('#accountButton')
         p.click('#monCarnet')

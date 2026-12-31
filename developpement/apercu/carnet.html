@@ -15,7 +15,8 @@
   </nav>
   <section id="perso">
    <form id="editerCarnet" autocomplete="off">
-    <label>Mes recettes<textarea name="recettes" rows="6" maxlength="8000" placeholder="Titre, ingrédients et préparation…"></textarea></label>
+    <label>Mes recettes<textarea name="recettes" rows="6" maxlength="8000" placeholder="Une recette par ligne…" aria-describedby="formatCarnet"></textarea></label>
+    <small id="formatCarnet">Chaque ligne apparaît séparément dans la liste de tes lecteurs.</small>
     <small id="accesCarnet"></small>
     <details><summary>Mon carnet privé</summary>
      <label>Surnom privé<input name="profil" maxlength="32"></label>
