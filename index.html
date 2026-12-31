@@ -866,7 +866,7 @@ label.profileOption,.nickOption label{display:flex;align-items:center;gap:12px;c
   <small id="rememberHelp" role="status"></small>
  </div>
  <div id="loginDetails">
- <p>La connexion est facultative. Ton navigateur mémorise automatiquement la session et ton compte Google. Sur un appareil partagé, utilise ton propre profil et choisis « Déconnexion » après usage.</p>
+ <p>La connexion est facultative. Ce navigateur garde ta recette accessible jusqu’à ta déconnexion, même si Drive est en pause. Sur un appareil partagé, utilise ton propre profil et choisis « Déconnexion » après usage.</p>
  <div class="legalLinks"><a target="_blank" rel="noopener noreferrer" href="./confidentialite.html">Politique de confidentialité</a><a target="_blank" rel="noopener noreferrer" href="./conditions.html">Conditions d’utilisation</a></div>
  </div>
 </dialog>
@@ -894,7 +894,7 @@ label.profileOption,.nickOption label{display:flex;align-items:center;gap:12px;c
  <p>Les changements hors ligne restent liés à ton compte. Si Drive a changé aussi, compare les versions avant de choisir. Les données locales en attente sont conservées si tu fermes la page.</p>
  <p>Pour ton profil, attends la confirmation de Drive avant de quitter la page.</p>
  <h3>Connexion et accès</h3>
- <p>La session reprend automatiquement tant que Google l’autorise. Si le réseau est indisponible, MesRecettes réessaie automatiquement. Après expiration, choisis « Relancer Drive » puis « Continuer avec Google ». Pour effacer la session mémorisée, choisis « Déconnexion » dans le menu du compte.</p>
+ <p>Ta recette reste ouverte même quand Google demande de renouveler l’accès. Tes changements restent sur cet appareil. Pour les synchroniser, choisis « Relancer Drive » puis « Continuer avec Google » avec le même compte. Pour effacer la session mémorisée, choisis « Déconnexion » dans le menu du compte.</p>
  <p>Tu peux aussi <a href="https://myaccount.google.com/connections" rel="noopener noreferrer" target="_blank">retirer l’accès dans Google</a>.</p>
 </dialog>
 <dialog id="notebook" aria-labelledby="bookTitle">
@@ -2003,7 +2003,7 @@ document.addEventListener('keydown',e=>{
   badge.focus({preventScroll:true})
  }
 })
-$('#forgetAccount').onclick=()=>{forget();useGuest();prepare()}
+$('#forgetAccount').onclick=()=>{if(paused){disconnectAccount();return}forget();useGuest();prepare()}
 const scope='https://www.googleapis.com/auth/drive.file'
 const root='https://www.googleapis.com/drive/v3/',upload='https://www.googleapis.com/upload/drive/v3/files'
 const folderType='application/vnd.google-apps.folder'
@@ -2021,7 +2021,7 @@ const prefix=id=>recipeRoot+'compte:'+id+':'
 const keyOf=id=>prefix(id)+'donnees'
 const load=key=>JSON.parse(localStorage.getItem(key)||'null')
 const defaultGuide=()=>({n:'6',d:'24',insert:'20',decor:'p',step:1})
-let offlineOwner='',offlineId='',offlineUntil=0,offlineTimer
+let offlineOwner='',offlineId='',paused=false
 let storeKey='',focusReview=null,displayFields={}
 function getAccount(id,includeLegacy=false){
  if(!validID(id))return null
@@ -2057,8 +2057,8 @@ function lockRecipe(){
  selectSpace('','')
 }
 function useGuest(){
- clearTimeout(offlineTimer)
- offlineId=offlineOwner='';offlineUntil=0
+ paused=false
+ offlineId=offlineOwner=''
  if(space===guest){refreshNotice();return}
  let guide
  try{guide=load(stateKey)}catch{}
@@ -2068,20 +2068,18 @@ function useGuest(){
  }
  selectSpace(guest,'',valid('guide',guide)?guide:defaultGuide())
 }
-// Hors ligne, une reprise exige le compte de la session chiffrée non expirée.
+// La copie locale appartient au compte vérifié dans la session chiffrée.
 // Un simple identifiant trouvé dans le stockage de la recette ne suffit pas.
 function cachedAccount(id,mark){
- if(!id||mark!==marker()||offlineId!==mark||offlineOwner!==id||offlineUntil<=Date.now())return
+ if(!id||mark!==marker()||offlineId!==mark||offlineOwner!==id)return
  try{
   const doc=getAccount(id)
   if(!doc?.ready)return
   if(owner!==id)selectSpace(prefix(id),id,doc.fields.guide?.[0].value)
-  clearTimeout(offlineTimer)
-  offlineTimer=setTimeout(()=>{if(!session&&offlineId===mark){useGuest();resumeDrive()}},Math.max(1,offlineUntil-Date.now()))
  }catch{}
 }
 function rememberOwner(info){
- offlineOwner=info.owner;offlineId=info.id;offlineUntil=info.until
+ offlineOwner=info.owner;offlineId=info.id
 }
 function refreshNotice(){
  const box=$('#spaceNotice'),actions=$('#reviewChanges')
@@ -2092,6 +2090,7 @@ function refreshNotice(){
  let text=''
  if(!space)text=session?.failed?'Lecture de Drive interrompue. Vérifie la synchronisation dans le menu du compte.':session?.ready&&!running?'Choisis ton dossier dans le menu du compte pour commencer.':
   'Chargement de ton espace. La progression sera disponible après la lecture de Drive.'
+ else if(owner&&paused)text='Drive en pause. Tu peux continuer sur cet appareil. Pour synchroniser, choisis « Relancer Drive » avec le même compte.'
  else if(owner&&(resumePending||!navigator.onLine))text='Hors connexion. Modifications conservées pour ce compte sur cet appareil.'
  else if(pending)text=pending===1?'Une modification locale est à vérifier.':pending+' modifications locales sont à vérifier.'
  else if(owner&&session?.failed)text='Synchronisation en attente. Ouvre le menu du compte pour vérifier Drive.'
@@ -2364,7 +2363,7 @@ function removeSaved(id,keepHint=false){
  }).catch(()=>{})
 }
 function forget(){
- clearTimeout(offlineTimer);offlineOwner=offlineId='';offlineUntil=0
+ paused=false;offlineOwner=offlineId=''
  stopRetry()
  epoch++
  hint=''
@@ -2383,8 +2382,8 @@ async function persist(s){
  try{
   const id=newID()
   const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt'])
-  const info=await seal(key,{id,owner:s.owner,email:s.email,client:config.clientId,until:s.until,forgetAt:Date.now()+30*86400000})
-  const access=await seal(key,{id,token:s.token})
+  const info=await seal(key,{id,owner:s.owner,client:config.clientId,until:s.until,localSession:true})
+  const access=await seal(key,{id,token:s.token,email:s.email})
   if(!valid())return
   const stored=await vault(store=>{
    if(!valid())return false
@@ -2394,7 +2393,7 @@ async function persist(s){
   if(!valid()){removeSaved(id);return}
   if(!stored)throw Error()
   try{localStorage.setItem(rememberKey,id)}catch(e){removeSaved(id);throw e}
-  rememberOwner({id,owner:s.owner,until:s.until})
+  rememberOwner({id,owner:s.owner})
   s.savedId=id
   hint=s.email
   rememberHelp.textContent=''
@@ -2403,6 +2402,20 @@ async function persist(s){
 function expiredHint(){
  stopRetry()
  rememberHelp.textContent='Ton compte est mémorisé. Google demande une nouvelle autorisation pour synchroniser Drive.'
+}
+// Dissocier l’accès réseau du droit de continuer dans l’espace local ouvert.
+// Ne pas appeler switchSpace sur un compte déjà affiché : il ferme le lecteur,
+// les notes et les minuteurs. Le jeton, lui, ne doit plus être réutilisé.
+function pauseDrive(message='Drive en pause. Continue ta recette puis confirme avec Google pour synchroniser.'){
+ const s=session
+ if(s?.savedId&&s.savedId!==marker()){logout('Session modifiée dans un autre onglet.');return}
+ if(offlineId&&offlineId===marker()){
+  removeSaved(offlineId,true)
+  cachedAccount(offlineOwner,offlineId)
+ }
+ if($('#resolvePanel').open)$('#resolvePanel').close()
+ expiredHint()
+ logout(message,false,!!owner)
 }
 async function resumeDrive(){
  const id=marker()
@@ -2421,14 +2434,14 @@ async function resumeDrive(){
   if(!row||row.id!==id)throw Error()
   const info=await unseal(row.key,row.info)
   if(!valid())return
-  if(info.id!==id||!validID(info.owner)||!Number.isFinite(info.until)||!(info.forgetAt>Date.now()))throw Error()
+  if(info.id!==id||!validID(info.owner)||!Number.isFinite(info.until)||(!info.localSession&&!(info.forgetAt>Date.now())))throw Error()
   rememberOwner(info)
   rememberedOwner=info.owner
-  hint=info.email
+  hint=info.email||''
   if(!row.access||info.until<=Date.now()){
-   removeSaved(id,true)
-   expiredHint()
-   display('Autorisation expirée. Confirme la reconnexion pour reprendre la synchronisation.','expired')
+   // Une ancienne session déjà expirée ne donne pas de nouvel accès local.
+   if(!info.localSession){removeSaved(id,true);expiredHint();display('Reconnecte ton compte Google.','expired');return}
+   pauseDrive()
    return
   }
   if(!navigator.onLine){
@@ -2440,11 +2453,12 @@ async function resumeDrive(){
   const access=await unseal(row.key,row.access)
   if(!valid())return
   if(access.id!==id||!access.token)throw Error()
+  hint=access.email||hint
   local=false
   const cfg=await configuration()
   if(!valid())return
   if(info.client!==cfg.clientId){forget();useGuest();display('Configuration modifiée. Reconnecte ton compte.','expired');return}
-  if(info.until<=Date.now()){removeSaved(id,true);expiredHint();display('Autorisation expirée. Reconnecte ton compte.','expired');return}
+  if(info.until<=Date.now()){pauseDrive();return}
   config=cfg
   await openDrive(access.token,info.until,{id,owner:info.owner})
  }catch{
@@ -2457,7 +2471,7 @@ async function resumeDrive(){
   if(!session&&marker()&&marker()!==id&&!connecting){
    resumeDrive()
   }else if(!session&&turn===epoch){
-   if(!resumePending)useGuest()
+   if(!resumePending&&!paused)useGuest()
    display(status.textContent,resumePending?'error':'expired')
    if(panel.open&&!connecting&&!loading&&!resumePending)prepare()
   }
@@ -2472,7 +2486,8 @@ window.addEventListener('storage',e=>{
   logout('Déconnecté sur cet appareil.')
  }else if(e.key===rememberKey){
   if(e.newValue&&e.newValue===marker()){
-   if(session?.savedId&&session.savedId!==e.newValue){
+   if((session?.savedId||offlineId)&&e.newValue!==(session?.savedId||offlineId)){
+    stopRetry()
     epoch++;logout('Le compte a changé dans un autre onglet.')
    }
    if(!session&&!connecting&&!loading&&!restoring)resumeDrive()
@@ -2483,7 +2498,7 @@ window.addEventListener('storage',e=>{
    if(!connecting)epoch++
    hint=''
    rememberHelp.textContent=''
-   if(session?.savedId)logout('Déconnecté sur cet appareil.')
+   if(session?.savedId||paused){epoch++;logout('Déconnecté sur cet appareil.')}
    else if(!connecting){useGuest();display('Compte oublié sur cet appareil.')}
   }
  }
@@ -2497,7 +2512,7 @@ function display(msg,mode='idle'){
  status.textContent=msg
  status.toggleAttribute('data-error',mode==='error')
  const label=session?.who?'Mon Compte':resumePending?'Drive en pause':
-  session||connecting||restoring&&mode==='wait'?'Reprise…':hint?'Relancer Drive':'Connexion'
+  session||connecting||restoring&&mode==='wait'?'Reprise…':paused||hint?'Relancer Drive':'Connexion'
  badge.querySelector('span').textContent=label
  badge.dataset.mode=session&&mode==='ok'?'ok':label==='Connexion'?'idle':'wait'
  badge.title=msg
@@ -2507,9 +2522,10 @@ function display(msg,mode='idle'){
  $('#importGuest').hidden=!running||busy||!space||!owner||!hasGuestData()
  refreshNotice()
  $('#connectDrive').hidden=!!session||!config||loading||restoring||resumePending||!window.google?.accounts?.oauth2
- $('#connectDrive').textContent=hint?'Continuer avec Google':'Se connecter avec Google'
+ $('#connectDrive').textContent=paused||hint?'Continuer avec Google':'Se connecter avec Google'
  $('#connectDrive').disabled=connecting
- $('#forgetAccount').hidden=!!session||!marker()||connecting||restoring||loading
+ $('#forgetAccount').textContent=paused?'Déconnexion':'Oublier ce compte'
+ $('#forgetAccount').hidden=!!session||(!marker()&&!paused)||connecting||restoring
  $('#retryDrive').hidden=!!session||mode!=='error'
  panelMode()
  $('#folderSetup').hidden=!session?.ready||!!session.folder
@@ -2519,7 +2535,8 @@ function display(msg,mode='idle'){
  for(const el of panel.querySelectorAll('#syncDrive,#createFolder,#startDrive,#pickParent'))el.disabled=busy
 }
 function tip(text){return Object.assign(new Error(text),{userText:text})}
-function logout(message,expired=false){
+function logout(message,expired=false,keepLocal=false){
+ paused=keepLocal
  const old=session
  if(expired&&old?.savedId&&marker()===old.savedId){
   removeSaved(old.savedId,true)
@@ -2538,7 +2555,7 @@ function logout(message,expired=false){
  recent.clear()
  $('#folderName').value='MesRecettes'
  $('#destination').textContent='Dans Mon Drive'
- if(!resumePending)useGuest()
+ if(!resumePending&&!paused)useGuest()
  display(message,expired?'expired':'idle')
  if(menuFocused)badge.focus({preventScroll:true})
  if(panel.open&&!window.google?.accounts?.oauth2&&!resumePending)prepare()
@@ -2567,7 +2584,8 @@ async function request(s,url,opts={}){
 function fail(s,e){
  if(s!==session)return
  if(s.savedId&&marker()!==s.savedId){logout('La session a changé.');return}
- if(e.code===401){logout('Autorisation expirée. Reconnecte-toi pour reprendre la synchronisation.',true);return}
+ if(e.code===401){pauseDrive();return}
+ if(s.resuming&&!s.ready){pauseDrive(e.userText||'Drive indisponible. Réessaie avec le même compte.');return}
  const messages={403:'Accès refusé ou limite Drive atteinte. Vérifie les autorisations et l’espace disponible.',404:'Dossier ou fichier introuvable. Vérifie son emplacement et sa présence dans la corbeille.',429:'Limite de requêtes atteinte. Nouvel essai automatique plus tard.'}
  const msg=e.userText||messages[e.code]||'Échange avec Drive interrompu. Tes modifications locales seront reprises à la prochaine synchronisation.'
  if(s.ready&&!owner&&(!e.code||e.code>=500)&&!e.userText)cachedAccount(s.owner,s.savedId)
@@ -2628,7 +2646,7 @@ async function prepare(){
   await script('https://accounts.google.com/gsi/client',()=>window.google?.accounts?.oauth2)
   config=cfg
   loading=false
-  display(hint?'Confirme avec Google pour reprendre la synchronisation.':readLocal()?'Reconnecte ton compte pour synchroniser les modifications.':'Choisis ton compte, puis le dossier où enregistrer tes données.')
+  display(paused||hint?'Confirme avec Google pour reprendre la synchronisation.':readLocal()?'Reconnecte ton compte pour synchroniser les modifications.':'Choisis ton compte, puis le dossier où enregistrer tes données.')
  }catch{
   loading=false
   display('Connexion indisponible. Vérifie le réseau, le stockage local et les autorisations Google de ton navigateur.','error')
@@ -2658,8 +2676,8 @@ $('#showInfo').onclick=()=>showWindow(infoDialog)
 for(const link of $('#legalMenu').querySelectorAll('a'))link.onclick=returnToBadge
 function panelMode(){
  const signed=!!session?.owner
- $('#accountPanelTitle').textContent=signed?'Synchroniser':'Connexion'
- $('#loginIntro').hidden=signed
+ $('#accountPanelTitle').textContent=signed?'Synchroniser':paused?'Relancer Drive':'Connexion'
+ $('#loginIntro').hidden=signed||paused
  $('#loginDetails').hidden=signed
 }
 function openAccount(){
@@ -2673,7 +2691,7 @@ function openAccount(){
 $('#retryDrive').onclick=()=>resumePending?resumeDrive():prepare()
 $('#menuLogout').onclick=disconnectAccount
 function disconnectAccount(){
- if(!session)return
+ if(!session&&!paused)return
  if(session?.pending&&!confirm('Le choix d’affichage n’est pas encore enregistré dans Drive. Quitter sans l’enregistrer ?'))return
  forget()
  try{localStorage.setItem(exitKey,newID())}catch{}
@@ -2696,21 +2714,23 @@ async function authorize(response){
  if(response.error||!response.access_token||!google.accounts.oauth2.hasGrantedAllScopes(response,scope)){
   display('Accès à Drive non accordé. La recette reste disponible sur cet appareil.','error');return
  }
- const duration=Math.min(3600,Number(response.expires_in))*1000-15000
- if(!(duration>0)){display('Autorisation trop courte. Réessaie.','error');return}
+ const duration=Number(response.expires_in)*1000-15000
+ if(!Number.isFinite(duration)||duration<=0){display('Autorisation trop courte. Réessaie.','error');return}
  return openDrive(response.access_token,Date.now()+duration)
 }
 async function openDrive(token,until,saved){
  const duration=until-Date.now()
- if(!saved||!owner||owner!==saved.owner)lockRecipe()
- const s=session={token,abort:new AbortController(),until,savedId:saved?.id,expected:saved?.owner}
- expiry=setTimeout(()=>{if(session===s)logout('Autorisation expirée. Reconnecte ton compte pour synchroniser.',true)},duration)
+ const resuming=paused?owner:''
+ if(!resuming&&(!saved||!owner||owner!==saved.owner))lockRecipe()
+ const s=session={token,abort:new AbortController(),until,resuming,savedId:saved?.id,expected:saved?.owner}
+ expiry=setTimeout(()=>{if(session===s)pauseDrive()},duration)
  busy=true
  display('Recherche de ton dossier MesRecettes…')
  try{
   const {user}=await request(s,root+'about?fields=user(permissionId,emailAddress,displayName,photoLink)')
   same(s)
   if(!validID(user?.permissionId))throw tip('Impossible d’identifier le compte Drive.')
+  if(resuming&&(user.permissionId!==resuming||owner!==resuming||offlineId&&offlineId!==marker()))throw tip('Compte différent. Choisis le même compte ou déconnecte la recette.')
   if(saved&&saved.owner!==user.permissionId){forget();throw tip('Compte différent. Reconnecte ton compte Google.')}
   s.email=user.emailAddress||''
   s.owner=user.permissionId
@@ -2737,6 +2757,7 @@ async function openDrive(token,until,saved){
    }
   }
   stopRetry()
+  paused=false
   s.ready=true;busy=false
   $('#pickParent').hidden=!config.pickerKey
   $('#destination').textContent='Dans Mon Drive'
@@ -2947,8 +2968,9 @@ function restore(doc){
 }
 function canEdit(){
  if(!owner||space!==prefix(owner))return false
- if(session?.owner===owner&&session.until>Date.now()&&(!session.savedId||marker()===session.savedId))return true
- return !!(offlineId&&offlineId===marker()&&offlineOwner===owner&&offlineUntil>Date.now()&&(resumePending||restoring))
+ if(session?.owner===owner&&(!session.savedId||marker()===session.savedId))return true
+ if(paused&&!offlineId)return !marker()
+ return !!(offlineId&&offlineId===marker()&&offlineOwner===owner&&(paused||resumePending||restoring||session?.expected===owner))
 }
 driveEdit=(kind,id,text)=>{
  if(!owner)return
@@ -2966,7 +2988,7 @@ driveEdit=(kind,id,text)=>{
    plan(1300)
   }
  }catch(e){
-  if(session)display('Sauvegarde locale impossible. Vérifie l’espace disponible.','error')
+  if(session||paused)display('Sauvegarde locale impossible. Vérifie l’espace disponible.','error')
   if(kind==='note')throw e
  }
 }
@@ -3155,7 +3177,7 @@ function start(){
 $('#startDrive').onclick=start
 $('#syncDrive').onclick=sync
 book.addEventListener('close',()=>plan(150))
-window.addEventListener('online',()=>{if(running){profileInfo();plan(300)}else if(!session&&marker())resumeDrive();else if(panel.open&&!session)prepare()})
+window.addEventListener('online',()=>{if(running){profileInfo();plan(300)}else if(!session&&marker()&&!paused)resumeDrive();else if(panel.open&&!session)prepare()})
 window.addEventListener('offline',()=>{if(running){clearTimeout(timer);display('Hors connexion. Modifications conservées ici.','wait')}})
 window.addEventListener('pagehide',e=>{
  if(e.persisted)document.documentElement.style.visibility='hidden'
@@ -3166,8 +3188,8 @@ window.addEventListener('pageshow',e=>{
  if((session?.savedId&&marker()!==session.savedId)||(owner&&!canEdit())){
   hint='';stopRetry();logout('La connexion mémorisée a été effacée.')
  }
- if(session&&session.until<=Date.now())logout('Autorisation expirée. Reconnecte ton compte.',true)
- if(!session)resumeDrive()
+ if(session&&session.until<=Date.now())pauseDrive()
+ if(!session&&!paused)resumeDrive()
  else if(running)plan(50)
 })
 document.addEventListener('visibilitychange',()=>{
@@ -3175,7 +3197,7 @@ document.addEventListener('visibilitychange',()=>{
   if(session?.savedId&&marker()!==session.savedId){
    hint='';stopRetry();logout('Session modifiée dans un autre onglet.');resumeDrive();return
   }
-  if(session&&session.until<=Date.now())logout('Autorisation expirée. Confirme la reprise avec Google.',true)
+  if(session&&session.until<=Date.now())pauseDrive()
   else if(!session&&resumePending)resumeDrive()
   else plan(500)
  }

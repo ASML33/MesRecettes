@@ -1,6 +1,6 @@
 # Essai DEV de MesRecettes avec deux comptes Google
 
-Ce parcours utilise la recette de la révision `e760844` sur ton ordinateur. Il ne lance ni installation Cloudflare, ni service distant MesRecettes. Il utilise réellement Google Drive. Pour des tests sans aucun accès Google, utiliser le simulateur `comptes.py`.
+Ce parcours utilise la recette DEV dont l’empreinte est contrôlée par le lanceur sur ton ordinateur. Il ne lance ni installation Cloudflare, ni service distant MesRecettes. Il utilise réellement Google Drive. Pour des tests sans aucun accès Google, utiliser le simulateur `comptes.py`.
 
 ## 1. Préparer Google une seule fois
 
@@ -35,6 +35,14 @@ Ce parcours utilise la recette de la révision `e760844` sur ton ordinateur. Il 
 Le lanceur sert la recette en mémoire sur la boucle locale IPv4. Il isole le stockage, désactive le service worker pour cet essai et remplace la configuration Google servie au navigateur. Les requêtes Google partent du navigateur. Les deux identifiants Drive doivent être distincts. Un marqueur aléatoire réserve un nouveau dossier privé **MesRecettes DEV - Essai …** dans chaque Drive à chaque lancement. Seules les données fictives de cet essai sont utilisées. Chaque résultat compare l’interface et une relecture du fichier sans le cache applicatif. Pendant les trois derniers passages, les écritures Drive sont bloquées. Le contrôle observe aussi les changements du contenu de la recette sous le panneau. Il ne constitue pas un enregistrement image par image.
 
 Aucun dossier n’est supprimé. Après vérification, tu peux conserver les deux dossiers d’essai ou les placer dans la corbeille en vérifiant le suffixe affiché. N’interviens pas sur le dossier MesRecettes habituel. Les copies d’essai restent isolées dans le profil local. La déconnexion de la recette ne déconnecte pas les comptes de Google. Ce test ne couvre ni l’expiration longue des autorisations, ni la fermeture complète du navigateur, ni les conditions d’hébergement du site public.
+
+## Reprise après expiration Google
+
+Depuis la racine DEV, lancer `node developpement/tests/serveur-comptes.mjs --expiration`. Utiliser uniquement l’ID public Web DEV. Sélectionner le même compte A aux deux passages. Le mode normal à deux comptes reste accessible par le fichier CMD.
+
+**Essai du 31 décembre 2026 sur Drive réel, 2/2.** Dans un dossier privé neuf, le programme a relu l’étape 12 puis avancé l’échéance locale pendant la lecture. Le pas-à-pas est resté ouvert. L’étape 16, la nouvelle note, la poire décochée et le citron coché ont été enregistrés sur l’appareil. Après relance par le bouton Google, la relecture directe du fichier a confirmé ces valeurs, sans modification restant en attente. Déconnexion vérifiée, serveur arrêté et dossier fictif conservé.
+
+Le renouvellement et les lectures Drive sont réels. L’échéance a été avancée dans la copie d’essai, sans révoquer l’autorisation Google. Les tests simulés couvrent aussi l’échéance dans le carnet ouvert, une erreur HTTP 401 pendant l’envoi, un autre compte présenté à la reprise, un conflit avec un autre appareil et le redémarrage après 31 jours simulés. Le parcours réel ne mesure ni une attente de 31 jours ni une expiration naturelle côté Google.
 
 ## Si un contrôle bloque
 

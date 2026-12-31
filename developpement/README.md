@@ -14,11 +14,17 @@ La progression de référence provient des répliques Drive. En cas de modificat
 
 [Résultats et protocole PC ↔ Android](tests/QUALIFICATION-2026-12-31.md) · Après les 36 tests simulés, les cinq contrôles de la recette avec deux comptes Google réels ont réussi sur un ordinateur. Les cinq étapes PC ↔ Android avec un même compte ont également réussi, y compris la déconnexion indépendante et la restauration à la reconnexion. Qualification en ligne clôturée sur DEV, sans déploiement. [Rejouer le parcours Google](tests/COMPTES-DEV.md).
 
+### Continuité de la recette après expiration Google
+
+La session locale créée lors d’une nouvelle connexion reste disponible jusqu’à la déconnexion explicite ou la perte du stockage du navigateur. Le jeton Google conserve sa propre échéance. Une ancienne session déjà expirée avant la mise à jour nécessite une reconnexion initiale. En mode « Drive en pause », la progression, les notes et la liste de courses restent modifiables dans l’espace du compte. Relancer Drive exige le même propriétaire et la vérification du dossier. Les conflits restent soumis au choix de l’utilisateur. Sur un appareil partagé, fermer la session avant de le céder.
+
+Voir le [protocole de reprise et les résultats DEV](tests/COMPTES-DEV.md#reprise-après-expiration-google).
+
 ### Rejouer les tests des comptes
 
 Depuis la racine du dépôt avec Python et Playwright installés, exécuter `python -m playwright install firefox chromium` puis `python developpement/tests/comptes.py`. Un nom de navigateur en argument limite l’exécution à ce moteur. Pour un Chromium local, définir `CHROMIUM_PATH`. Le script utilise des profils temporaires, des comptes fictifs, des réponses Drive simulées et un serveur sur la boucle locale pour le cache hors connexion. Aucun secret Google requis.
 
-Les 15 parcours de l’audit sont rejoués dans chaque navigateur. Trois contrôles complémentaires par moteur couvrent la migration, l’import volontaire et le changement de compte après saisie hors ligne. La configuration Google à la racine reste inchangée. Ne pas utiliser un compte de production pour qualifier DEV.
+Les 15 parcours de l’audit sont rejoués dans chaque navigateur. Trois contrôles complémentaires par moteur couvrent la migration, l’import volontaire et le changement de compte après saisie hors ligne. Cinq autres vérifient l’expiration et la reprise, soit 23 parcours par moteur. La configuration Google à la racine reste inchangée. Ne pas utiliser un compte de production pour qualifier DEV.
 
 ## Installer la liaison Drive et Cloudflare
 

@@ -9,7 +9,7 @@ const host = 'localhost:43822'
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8').replaceAll('\r\n','\n')
 const original = read('../../index.html')
 // Refuser les révisions pour lesquelles l’isolation n’a pas été vérifiée.
-if (createHash('sha256').update(original).digest('hex') !== '65e315cfdf5ac149c98c05291d8bf5598bebab87527a960cd28a94f42a80ad92')
+if (createHash('sha256').update(original).digest('hex') !== '62efcd3304a1926401f2b4846953be6246967bccdb0f1473d70cc2a15ab630db')
   throw Error('Version de la recette incompatible. Utilise le dossier complet de la version DEV dédiée au test.')
 console.log('MesRecettes DEV · projet mesrecettes-dev · aucune clé secrète requise.')
 console.log('Origines JavaScript à autoriser : http://localhost et http://' + host)
@@ -23,7 +23,9 @@ if (!/^[1-9]\d*-[\w-]+\.apps\.googleusercontent\.com$/.test(clientId) || clientI
 const run = randomBytes(12).toString('hex')
 const prefix = 'essai-' + run
 const folder = 'MesRecettes DEV - Essai ' + run.slice(0,8)
+const expiration = process.argv.includes('--expiration')
 const runner = read('./parcours-comptes.js').replaceAll('__RUN__',run).replaceAll('__FOLDER__',folder)
+  .replace("'__MODE__'",JSON.stringify(expiration?'expiration':'comptes'))
 const html = original
   .replace('<head>', '<head><style>body > :not(#qa):not(script){pointer-events:none}body:not(:has(#qa)) > *{visibility:hidden}</style>')
   .replace('<title>', '<title>ESSAI DEV · ')
@@ -57,5 +59,5 @@ server.listen(43822,'127.0.0.1',()=>{
   console.log('\nDossier privé dans chaque Drive : '+folder)
   console.log('Garde cette fenêtre ouverte. Dans un seul onglet, ouvre http://'+host+'/')
   console.log('Ferme la fenêtre de commande à la fin du test.')
-  if (process.platform==='win32') execFile('rundll32.exe',['url.dll,FileProtocolHandler','http://'+host+'/'],()=>{})
+  if (process.platform==='win32'&&!process.argv.includes('--sans-ouvrir')) execFile('rundll32.exe',['url.dll,FileProtocolHandler','http://'+host+'/'],()=>{})
 })

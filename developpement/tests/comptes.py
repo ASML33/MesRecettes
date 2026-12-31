@@ -145,7 +145,7 @@ class Lab:
             if u.hostname == "accounts.google.com" and p == "/gsi/client":
                 return await r.fulfill(
                     content_type="application/javascript",
-                    body="""window.google={accounts:{oauth2:{initTokenClient:({callback})=>({requestAccessToken(){callback({access_token:'fake'+window.__auditIdentity,expires_in:3600})}}),hasGrantedAllScopes:()=>true}}}""",
+                    body="""window.google={accounts:{oauth2:{initTokenClient:({callback})=>({requestAccessToken(){callback({access_token:'fake'+window.__auditIdentity,expires_in:window.__lifetime||3600})}}),hasGrantedAllScopes:()=>true}}}""",
                 )
             if u.hostname != "www.googleapis.com":
                 return await r.abort()
@@ -155,6 +155,9 @@ class Lab:
             items = self.data[k]
             fid = p.rsplit("/", 1)[1]
             self.calls.append([k, req.method, fid])
+            if getattr(self, "reject_write", False) and req.method in ("PATCH", "POST"):
+                self.reject_write = False
+                return await r.fulfill(status=401, json={})
             if self.down:
                 return await r.fulfill(status=503, json={})
             if self.slow == fid:
@@ -674,6 +677,9 @@ requests = []
 
 
 class Handler(BaseHTTPRequestHandler):
+    wbufsize = 65536
+    disable_nagle_algorithm = True
+
     def do_GET(self):
         p = urlsplit(self.path).path
         requests.append(p)
@@ -692,7 +698,8 @@ class Handler(BaseHTTPRequestHandler):
         )
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        for start in range(0, len(body), self.wbufsize):
+            self.wfile.write(body[start:start+self.wbufsize])
 
     def log_message(self, *a):
         pass
@@ -738,6 +745,122 @@ async def cache(a):
         server.server_close()
 
 
+async def expire(a):
+    # Simule le réveil d'un onglet dont l'autorisation est arrivée à échéance.
+    await a.p.evaluate("""() => {
+        const now = Date.now()
+        Date.now = () => now + 3600001
+        document.dispatchEvent(new Event('visibilitychange'))
+    }""")
+    await a.waittext("Drive en pause")
+
+
+async def expired_reader(a):
+    await a.login("A")
+    await a.move(14, False)
+    await expire(a)
+    assert await a.p.inner_text("#photoStep") == "14/30"
+    assert await a.p.is_visible("#reader")
+    await a.p.click("#exit")
+    before = len(a.calls)
+    await a.change(16, "après expiration")
+    await check(a, 16, "après expiration", ["poire", "champagne brut"], "A")
+    assert len(a.calls) == before
+    await a.login("A")
+    await check(a, 16, "après expiration", ["poire", "champagne brut"], "A")
+    assert a.writes[-1][-1]["guide"] == [16]
+    assert a.writes[-1][-1]["note:2"] == ["après expiration"]
+    assert a.writes[-1][-1]["item:champagne brut"] == [True]
+    await a.p.reload()
+    await a.synced()
+    await check(a, 16, "après expiration", ["poire", "champagne brut"], "A")
+
+
+async def expired_editor(a):
+    p = a.p
+    await p.evaluate("window.__lifetime=22")
+    await a.login("A")
+    await p.click("#myNotes")
+    await p.select_option("#noteTarget", "2")
+    await p.fill("#noteText", "avant")
+    await a.waittext("Drive en pause")
+    assert await p.is_visible("#notebook") and await p.input_value("#noteText") == "avant"
+    await p.fill("#noteText", "après")
+    await p.click("#notebook [data-close]")
+    before = len(a.calls)
+    await p.reload()
+    await a.waittext("Drive en pause")
+    await check(a, 12, "après", ["poire"], "A")
+    assert len(a.calls) == before
+    await a.login("B", wait=False)
+    await a.waittext("Compte différent")
+    assert a.calls[before:] == [["B", "GET", "about"]]
+    await check(a, 12, "après", ["poire"], "A")
+    await a.login("A")
+    assert a.writes[-1][0] == "A" and a.writes[-1][-1]["note:2"] == ["après"]
+
+
+async def expired_upload(a):
+    await a.login("A")
+    before = deepcopy(a.data)
+    a.reject_write = True
+    await a.move(8)
+    await a.waittext("Drive en pause")
+    await check(a, 8, "note-A", ["poire"], "A")
+    assert a.data == before
+    await a.p.click("#accountButton")
+    await a.p.click("#forgetAccount")
+    await a.p.click("#accountPanel [data-close]")
+    await blank(a)
+    await a.login("B")
+    await check(a, 4, "note-B", ["citron jaune"], "B")
+    assert a.data["A"] == before["A"]
+    await a.out()
+    await a.login("A")
+    await check(a, 8, "note-A", ["poire"], "A")
+    assert a.writes[-1][-1]["guide"] == [8]
+
+
+async def expired_restart(a):
+    await a.login("A")
+    await a.ctx.close()
+    before = len(a.calls)
+    await a.launch(False)
+    await a.p.add_init_script("""{
+        const now = Date.now.bind(Date)
+        Date.now = () => now() + 31*86400000
+    }""")
+    await a.p.goto(SITE)
+    await a.waittext("Drive en pause")
+    await alice(a)
+    await a.change(9, "retour après 31 jours")
+    await a.p.reload()
+    await a.waittext("Drive en pause")
+    assert len(a.calls) == before
+    await check(a, 9, "retour après 31 jours", ["poire", "champagne brut"], "A")
+    await a.login("A")
+    assert a.writes[-1][-1]["guide"] == [9]
+    assert a.writes[-1][-1]["note:2"] == ["retour après 31 jours"]
+    await a.out()
+    await a.p.reload()
+    await blank(a)
+
+
+async def expired_conflict(a):
+    await a.login("A")
+    await expire(a)
+    await a.move(16)
+    a.update("A", 18)
+    before = deepcopy(a.data)
+    await a.login("A", wait=False)
+    await a.waittext("Compare les modifications")
+    assert a.data == before
+    await a.p.click("#reviewChanges")
+    await a.p.click("#preferLocal")
+    await a.synced()
+    assert a.writes[-1][-1]["guide"] == [16]
+
+
 audit = [
     switch,
     sole,
@@ -755,7 +878,8 @@ audit = [
     tab,
     cache,
 ]
-additional = [migration, guest_import, offline_switch]
+expiration = [expired_reader, expired_editor, expired_upload, expired_conflict, expired_restart]
+additional = [migration, guest_import, offline_switch] + expiration
 
 
 async def main():

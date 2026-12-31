@@ -3,11 +3,12 @@ const qa = (() => {
   const run = '__RUN__', key = 'parcours-' + run
   const state = JSON.parse(sessionStorage.getItem(key) || '{"phase":0,"ids":{},"folders":{},"results":[]}')
   const save = () => sessionStorage.setItem(key,JSON.stringify(state))
-  const letters = ['A','B','A','A','B']
-  const labels = ['A · étape 12','B · étapes 4 puis 6','Retour de A · étape 12','Rechargement automatique de A','Retour de B · étape 6']
+  const expiration = '__MODE__' === 'expiration'
+  const letters = expiration?['A','A']:['A','B','A','A','B']
+  const labels = expiration?['Expiration locale · étape 12 puis 16','Reprise Drive · étape 16']:['A · étape 12','B · étapes 4 puis 6','Retour de A · étape 12','Rechargement automatique de A','Retour de B · étape 6']
   const person = () => letters[state.phase]
-  const note = who => 'Essai DEV ' + who + ' ' + run.slice(0,8)
-  const item = who => who==='A' ? 'poire' : 'citron jaune'
+  const note = who => 'Essai DEV ' + who + ' ' + run.slice(0,8) + (state.edited?' reprise':'')
+  const item = who => (who==='A')!==!!state.edited ? 'poire' : 'citron jaune'
   const box = document.createElement('section')
   box.id = 'qa'
   box.innerHTML = `<style>
@@ -25,6 +26,7 @@ const qa = (() => {
     <ol></ol><p role="status" aria-live="polite"></p><button type="button" hidden></button>
     <p><small>Ne communique que les résultats ci-dessus. Aucun code Google ni fichier de configuration.</small></p></article>`
   document.body.append(box)
+  if(expiration)box.querySelectorAll('p')[1].textContent='Choisis deux fois le même compte A. Seule l’échéance locale est avancée. La seconde connexion doit envoyer les modifications et relire le fichier privé.'
   const title = box.querySelector('h1'), info = box.querySelector('[role=status]'), button = box.querySelector('button')
   const say = message => {info.textContent=message}
   function render(){
@@ -122,7 +124,7 @@ const qa = (() => {
     requireOK(!session && !owner && !marker() && current===1 && !readNote('2') && !checkedItems.size,'Retour au mode local incomplet.')
   }
   async function runPhase(){
-    const who=person(), first=state.phase<2
+    const who=person(), first=state.phase<(expiration?1:2)
     say('Vérification du compte '+who+' et du dossier d’essai…')
     await until(()=>session?.ready&&!busy || !connecting&&!restoring&&!session,180000)
     requireOK(session?.ready && session.owner===state.ids[who],status.textContent)
@@ -146,7 +148,29 @@ const qa = (() => {
       }
     }
     say('Comparaison de l’écran avec une nouvelle lecture du fichier Drive…')
-    await verify(who==='A'?12:6)
+    await verify(state.edited?16:who==='A'?12:6)
+    if(expiration){
+      if(first){
+        $('#step12 .enter').click()
+        session.until=Date.now()
+        document.dispatchEvent(new Event('visibilitychange'))
+        requireOK(!session&&paused&&owner===state.ids.A&&!reader.hidden&&current===12,'Interruption à l’échéance.')
+        $('#exit').click()
+        document.querySelector('#courses input:checked').click()
+        state.edited=true
+        editRecipe(16,true)
+        requireOK(!session&&Object.keys(getAccount(owner).pending).length>=4,'Changements locaux non conservés.')
+        state.results.push('Drive relu à 12, lecteur ouvert à l’échéance, étape 16, note et citron enregistrés localement.')
+      }else{
+        requireOK(!Object.keys(getAccount(owner).pending).length,'Modifications encore en attente.')
+        leaveAccount()
+        state.results.push('Étape 16, note et citron relus dans Drive. Déconnexion terminée.')
+      }
+      state.phase++
+      state.active=false
+      save()
+      return ready()
+    }
     if(state.phase===2){
       requireOK(marker() && session.savedId===marker(),'Session non mémorisée.')
     }else leaveAccount()
@@ -176,7 +200,7 @@ const qa = (() => {
   async function ready(){
     render()
     if(!person()){
-      say('5/5 · Deux comptes distincts, reprise de session, progression, notes et ingrédients vérifiés. Déconnexion terminée.')
+      say(expiration?'2/2 · Reprise après expiration locale vérifiée.':'5/5 · Deux comptes distincts, reprise de session, progression, notes et ingrédients vérifiés. Déconnexion terminée.')
       monitor.disconnect()
       sessionStorage.removeItem(key)
       return
