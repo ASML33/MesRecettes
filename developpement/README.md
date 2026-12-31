@@ -10,6 +10,10 @@ L’ancien stockage est conservé. Une réplique liée à un compte n’est prop
 
 La progression de référence provient des répliques Drive. En cas de modification hors ligne, chaque champ est comparé aux versions observées avant la modification. Si Drive a changé aussi, l’application suspend la publication de la recette et propose une comparaison. Les notes peuvent être conservées ensemble.
 
+### Qualification du 31 décembre 2026
+
+[Résultats et protocole PC ↔ Android](tests/QUALIFICATION-2026-12-31.md) · Après les 36 tests simulés, les cinq contrôles de la recette avec deux comptes Google réels ont réussi sur un ordinateur. La synchronisation entre deux appareils reste à vérifier. [Rejouer le parcours Google](tests/COMPTES-DEV.md).
+
 ### Rejouer les tests des comptes
 
 Depuis la racine du dépôt avec Python et Playwright installés, exécuter `python -m playwright install firefox chromium` puis `python developpement/tests/comptes.py`. Un nom de navigateur en argument limite l’exécution à ce moteur. Pour un Chromium local, définir `CHROMIUM_PATH`. Le script utilise des profils temporaires, des comptes fictifs, des réponses Drive simulées et un serveur sur la boucle locale pour le cache hors connexion. Aucun secret Google requis.
