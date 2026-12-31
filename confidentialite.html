@@ -55,11 +55,11 @@ footer{padding:26px 0;border-top:1px solid #d5dacd}
 <body id="haut"><div class="switch">
 <a class="logo" href="./"><img src="./mesrecettes-192.png?v=piment" width="44" height="44" alt=""><span class="wordmark"><b class="mrGold">Mes</b><b class="mrSilver">Recettes</b></span></a>
 <a class="back" href="./">← La recette</a></div>
-<main><header><div class="eyebrow">Mise à jour · 30 décembre 2026</div><h1>Politique de confidentialité</h1><p>La recette est accessible sans compte. Tu peux conserver tes notes sur cet appareil ou les synchroniser avec Google Drive pour les retrouver ailleurs.</p></header>
+<main><header><div class="eyebrow">Mise à jour · 31 décembre 2026</div><h1>Politique de confidentialité</h1><p>La recette est accessible sans compte. Tu peux conserver tes notes sur cet appareil ou les synchroniser avec Google Drive pour les retrouver ailleurs.</p></header>
 <nav aria-label="Sommaire"><a href="#appareil"><span>01</span>Sur cet appareil</a><a href="#drive"><span>02</span>Google Drive</a><a href="#effacer"><span>03</span>Effacer mes données</a><a href="#services"><span>04</span>Services externes</a><a href="#contact"><span>05</span>Droits et contact</a></nav><article><section id="appareil">
 <h2>Sur ton appareil</h2>
 <p>Ton navigateur mémorise tes notes, les cases de ta liste de courses, les réglages de la recette, l’étape en cours et les minuteurs. Il garde également une copie de la recette et de ses images pour la consultation hors connexion.</p>
-<p>Ces données restent dans ce profil de navigateur jusqu’à leur modification, leur suppression ou l’effacement du stockage par le navigateur. Les autres personnes qui utilisent ce même profil peuvent les voir.</p>
+<p>Ces données restent dans ce profil de navigateur jusqu’à leur modification, leur suppression ou l’effacement du stockage par le navigateur. Le mode sans compte est commun aux personnes qui utilisent ce profil de navigateur. Chaque compte Google dispose d’un espace distinct par recette. Les copies locales de tes recettes ne sont pas chiffrées par l’application. Utilise des profils de navigateur distincts pour limiter l’accès sur un appareil partagé.</p>
 </section>
 <section id="drive">
 <h2>Ce que Google Drive synchronise</h2>
@@ -71,13 +71,15 @@ footer{padding:26px 0;border-top:1px solid #d5dacd}
 <li><strong>Profil.</strong> Le fichier « Profil MesRecettes.json » contient le mode d’affichage et le surnom, même si tu affiches ensuite la photo. La photo elle-même reste chez Google. Pour retirer ton surnom, vide le champ et attends la confirmation de Drive.</li>
 <li><strong>Recette.</strong> Un fichier par navigateur contient tes notes, les ingrédients cochés, le nombre d’invités, les diamètres, le décor et l’étape à reprendre. Des identifiants techniques et des dates de modification servent à réunir les changements. Les minuteurs restent sur leur appareil.</li>
 </ul>
+<p>Pour la recette, l’application vérifie le compte puis lit son Drive. Le mode sans compte reste séparé. Tu peux demander l’import de tes propres données locales dans « Synchroniser ». Une ancienne copie liée à ton compte est conservée pour récupération. En cas de divergence, tu peux comparer les versions avant tout envoi.</p>
+<p>Hors connexion, l’application utilise la copie du compte déjà identifié si sa session est encore valide. Au retour du réseau, elle envoie ses modifications si le champ correspondant est inchangé dans Drive. En cas de conflit, la valeur Drive s’affiche et la version locale reste en attente de ton choix.</p>
 <p>À la première synchronisation, le site reprend ton ancien choix local si aucun profil Drive n’existe. Il efface ce réglage local après confirmation. Les changements de profil en attente restent en mémoire uniquement pendant la session.</p>
 <p>MesRecettes utilise les données Google pour ces seules fonctions, conformément aux principes d’utilisation limitée des <a href="https://developers.google.com/terms/api-services-user-data-policy?hl=fr">règles Google relatives aux données utilisateur</a>. Le site ne les vend pas, ne les utilise pas à des fins publicitaires ni pour entraîner une IA. La synchronisation ne transmet pas tes notes à GitHub ou à l’éditeur du site.</p>
 </section>
 <section id="effacer">
 <h2>Modifier ou supprimer tes données</h2>
 <p>Tu peux modifier une note ou l’effacer depuis « Mes notes ». Le bouton « Décocher la liste » réinitialise les cases. Les autres appareils reçoivent ces changements lors de leur prochaine synchronisation. Une ancienne copie peut subsister dans un navigateur déconnecté ou dans un fichier de cet appareil.</p>
-<p><strong>Se déconnecter interrompt les échanges.</strong> Les copies existantes restent disponibles. Pour supprimer l’ensemble des données de MesRecettes, procède dans cet ordre.</p>
+<p><strong>Se déconnecter interrompt les échanges.</strong> La recette revient au mode sans compte. Les copies de ton compte restent enregistrées sur l’appareil, y compris les modifications en attente, et seront accessibles dans l’application après reconnexion avec ce compte. Pour supprimer l’ensemble des données de MesRecettes, procède dans cet ordre.</p>
 <ol>
 <li>Déconnecte MesRecettes sur tes appareils et <a href="https://myaccount.google.com/connections">retire l’autorisation dans ton compte Google</a>.</li>
 <li>Dans Drive, vérifie le contenu du dossier choisi, puis supprime les fichiers de MesRecettes. Ils restent dans ton Drive tant que tu ne les supprimes pas. La corbeille et les éventuelles versions antérieures suivent les règles de Google.</li>

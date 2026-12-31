@@ -711,6 +711,11 @@ label.profileOption,.nickOption label{display:flex;align-items:center;gap:12px;c
 #infoPanel h3{margin:18px 0 5px;font:700 1.06rem DMSans,system-ui}
 #infoPanel p{margin:0 0 9px}
 @media(max-width:365px){.accountDialog .driveBox{padding:13px}#syncDrive{font-size:.93rem}#syncDrive svg{display:none}.accountDialog .profileOption{padding:11px}}
+#spaceNotice{margin:12px auto;padding:12px 16px;border:1px solid #d5dacd;border-radius:12px;background:#edf3ec;color:#153e32;font-size:.96rem}
+#spaceNotice button,#resolvePanel > button{padding:9px 13px;border-radius:18px;margin:5px 4px 5px 0}
+#resolvePanel p{white-space:pre-wrap;overflow-wrap:anywhere}
+#resolvePanel #localValue,#resolvePanel #driveValue{background:#edf3ec;padding:12px;border-radius:10px}
+@media print{#spaceNotice{display:none!important}}
 </style></head>
 <body><main id="accueil">
 <header class="switch">
@@ -735,8 +740,8 @@ label.profileOption,.nickOption label{display:flex;align-items:center;gap:12px;c
  </div>
  <div id="legalMenu" hidden>
   <button type="button" class="backMenu" data-back="profileMenu" aria-label="Informations légales, retour à Profil et synchronisation"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Informations légales</button>
-  <a id="privacyLink" href="https://mesrecettes.rondolat.com/confidentialite.html" target="_blank" rel="noopener noreferrer">Politique de confidentialité<svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L9 15M10 5H4v15h15v-6"/></svg></a>
-  <a href="https://mesrecettes.rondolat.com/conditions.html" target="_blank" rel="noopener noreferrer">Conditions d’utilisation<svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L9 15M10 5H4v15h15v-6"/></svg></a>
+  <a id="privacyLink" href="./confidentialite.html" target="_blank" rel="noopener noreferrer">Politique de confidentialité<svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L9 15M10 5H4v15h15v-6"/></svg></a>
+  <a href="./conditions.html" target="_blank" rel="noopener noreferrer">Conditions d’utilisation<svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L9 15M10 5H4v15h15v-6"/></svg></a>
   <button type="button" id="showInfo" aria-haspopup="dialog" aria-controls="infoPanel"><span>Confidentialité et fonctionnement</span></button>
  </div>
 </div>
@@ -752,6 +757,9 @@ label.profileOption,.nickOption label{display:flex;align-items:center;gap:12px;c
 <button type="button" class="print" aria-label="Imprimer la recette" onclick="window.print()"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 11.6h.4"/></svg><span>Imprimer</span></button>
 </nav>
 </header>
+<div id="spaceNotice" hidden><span role="status" id="spaceMessage"></span>
+<button id="reviewChanges" type="button" hidden>Comparer les versions</button>
+<button id="localOnly" type="button" hidden>Continuer sans compte</button></div>
 <button id="running" hidden></button>
 <div class="cover">
 <div class="intro">
@@ -808,7 +816,7 @@ label.profileOption,.nickOption label{display:flex;align-items:center;gap:12px;c
 <small>La gelée contient du champagne non cuit. Le dessert contient du lait, des œufs, du blé et des amandes. Vérifie les sulfites sur la bouteille. Illustrations générées par IA. Suis les mesures et températures écrites.</small>
 <p class="guideHelp"><b>En mode pas à pas</b> · Glisse vers la gauche pour avancer ou vers la droite pour revenir. Double-clique ou touche deux fois la photo ou le texte pour passer en plein écran ou en sortir.</p>
 <p id="timerHelp"><b>Minuteurs</b> · Touche la durée pour la modifier, puis « Démarrer ». Dans « Minuteurs », teste la sonnerie et vérifie que l’écran reste allumé. Garde la page visible pour entendre l’alarme.</p><button class="primary" id="resume"></button><button id="restart" hidden>Recommencer à l’étape 1</button>
-<section id="steps"></section><footer class="siteFooter"><p><b>MesRecettes</b> te permet d’adapter les quantités, de préparer tes courses et de suivre la recette pas à pas. La connexion à Google Drive est facultative.</p><div class="legalLinks"><a target="_blank" rel="noopener noreferrer" href="https://mesrecettes.rondolat.com/confidentialite.html">Politique de confidentialité</a><a target="_blank" rel="noopener noreferrer" href="https://mesrecettes.rondolat.com/conditions.html">Conditions d’utilisation</a><a href="#accueil">Retour aux réglages ↑</a></div></footer>
+<section id="steps"></section><footer class="siteFooter"><p><b>MesRecettes</b> te permet d’adapter les quantités, de préparer tes courses et de suivre la recette pas à pas. La connexion à Google Drive est facultative.</p><div class="legalLinks"><a target="_blank" rel="noopener noreferrer" href="./confidentialite.html">Politique de confidentialité</a><a target="_blank" rel="noopener noreferrer" href="./conditions.html">Conditions d’utilisation</a><a href="#accueil">Retour aux réglages ↑</a></div></footer>
 </section>
 </main>
 <section id="reader" aria-label="Recette pas à pas" hidden>
@@ -817,6 +825,14 @@ label.profileOption,.nickOption label{display:flex;align-items:center;gap:12px;c
 <div id="stage"><div id="visual"><img id="photo" alt="" draggable="false"><span id="photoStep" role="img"></span><button type="button" id="expand" title="Plein écran" aria-label="Plein écran"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="enlarge" d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/><path class="shrink" d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button><div id="timed" hidden></div><button id="soundProblem" hidden>Son inactif · Vérifier</button></div><div id="instructions" tabindex="0" aria-live="polite"></div></div>
 <div id="turn"><button id="prev">Précédente</button><div id="middle"><span id="now"></span><button id="wakeInfo" aria-label="Veille de l’écran et son"></button></div><button class="primary" id="next"></button></div>
 </section>
+<dialog class="accountDialog" id="resolvePanel" aria-labelledby="resolveTitle">
+ <div class="dlgHead"><h2 id="resolveTitle">Comparer les versions</h2><button type="button" aria-label="Décider plus tard" title="Décider plus tard" data-close><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+ <p id="resolveWhat"></p><strong>Google Drive</strong><p id="driveValue"></p>
+ <strong id="localSource">Sur cet appareil</strong><p id="localValue"></p>
+ <button id="preferDrive" type="button" class="primary">Garder Drive</button>
+ <button id="preferLocal" type="button">Utiliser la version locale</button>
+ <button id="preferBoth" type="button" hidden>Garder les deux notes</button>
+</dialog>
 <dialog class="accountDialog" id="accountPanel" aria-labelledby="accountPanelTitle">
  <div class="dlgHead"><h2 id="accountPanelTitle">Connexion</h2><button type="button" aria-label="Fermer" data-close><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
  <div id="loginIntro">
@@ -846,11 +862,12 @@ label.profileOption,.nickOption label{display:flex;align-items:center;gap:12px;c
   <button id="connectDrive" type="button" hidden>Se connecter avec Google</button>
   <button id="forgetAccount" type="button" hidden>Oublier ce compte</button>
   <button id="retryDrive" type="button" hidden>Réessayer</button>
+  <button type="button" id="importGuest" hidden>Importer mes données du mode sans compte…</button>
   <small id="rememberHelp" role="status"></small>
  </div>
  <div id="loginDetails">
  <p>La connexion est facultative. Ton navigateur mémorise automatiquement la session et ton compte Google. Sur un appareil partagé, utilise ton propre profil et choisis « Déconnexion » après usage.</p>
- <div class="legalLinks"><a target="_blank" rel="noopener noreferrer" href="https://mesrecettes.rondolat.com/confidentialite.html">Politique de confidentialité</a><a target="_blank" rel="noopener noreferrer" href="https://mesrecettes.rondolat.com/conditions.html">Conditions d’utilisation</a></div>
+ <div class="legalLinks"><a target="_blank" rel="noopener noreferrer" href="./confidentialite.html">Politique de confidentialité</a><a target="_blank" rel="noopener noreferrer" href="./conditions.html">Conditions d’utilisation</a></div>
  </div>
 </dialog>
 <dialog class="accountDialog" id="profilePanel" aria-labelledby="profilePanelTitle">
@@ -869,12 +886,12 @@ label.profileOption,.nickOption label{display:flex;align-items:center;gap:12px;c
 <dialog class="accountDialog" id="infoPanel" aria-labelledby="infoPanelTitle">
  <div class="dlgHead"><h2 id="infoPanelTitle">Confidentialité et fonctionnement</h2><button type="button" aria-label="Fermer" data-close><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
  <h3>Sur cet appareil</h3>
- <p>Tes notes, tes ingrédients cochés et ta progression restent dans ce navigateur, même après déconnexion. Sur un appareil partagé, utilise ton propre profil de navigateur.</p>
+ <p>Chaque compte a son espace local. La déconnexion le masque et revient au mode sans compte, commun aux personnes utilisant ce profil de navigateur. Pour protéger les copies stockées sur un appareil partagé, utilise ton propre profil de navigateur.</p>
  <h3>Dans Google Drive</h3>
- <p>La première synchronisation réunit les données de cet appareil et celles de ton dossier privé. MesRecettes y conserve un profil commun et un fichier par navigateur pour cette recette. Ta photo reste chez Google.</p>
+ <p>Drive est lu en premier. Tu peux importer tes propres données du mode sans compte dans « Synchroniser » après vérification. MesRecettes y conserve un profil commun et un fichier par navigateur pour cette recette. Ta photo reste chez Google.</p>
  <p>Garde le dossier privé. Tu peux le déplacer dans Drive en conservant ses fichiers. Évite de modifier ceux-ci à la main.</p>
  <h3>Hors connexion</h3>
- <p>Les changements de la recette sont repris à la prochaine synchronisation. Deux versions différentes d’une note sont conservées ensemble. Pour la progression et les cases, la dernière modification prévaut.</p>
+ <p>Les changements hors ligne restent liés à ton compte. Si Drive a changé aussi, compare les versions avant de choisir. Les données locales en attente sont conservées si tu fermes la page.</p>
  <p>Pour ton profil, attends la confirmation de Drive avant de quitter la page.</p>
  <h3>Connexion et accès</h3>
  <p>La session reprend automatiquement tant que Google l’autorise. Si le réseau est indisponible, MesRecettes réessaie automatiquement. Après expiration, choisis « Relancer Drive » puis « Continuer avec Google ». Pour effacer la session mémorisée, choisis « Déconnexion » dans le menu du compte.</p>
@@ -1083,16 +1100,26 @@ function updateCart(){
 // Les identifiants restent stables quand les quantités ou le décor changent.
 // Garder aussi les ingrédients temporairement absents (isomalt).
 let driveEdit=()=>{}
-const cartKey='mesrecettes:poire-champagne-vanille:courses:v1';
+// Une seule source de données par compte et recette. Au démarrage, aucun
+// espace personnel n’est lisible tant que l’identité n’est pas établie.
+const recipeRoot='mesrecettes:v2:poire-vanille-1:'
+const guest=recipeRoot+'local:',cartKey=guest+'courses'
+let owner='',space='',activeFields=()=>({})
+
 let checkedItems=new Set(),cartUnsaved=false;
 function readCart(){
  if(cartUnsaved)return;
  try{
+  if(space!==guest){
+   checkedItems=new Set(Object.entries(activeFields()).filter(([k,v])=>k.startsWith('item:')&&v[0].value).map(([k])=>k.slice(5)))
+   return
+  }
   const names=JSON.parse(localStorage.getItem(cartKey)||'[]');
   if(Array.isArray(names))checkedItems=new Set(names.filter(name=>typeof name==='string'));
  }catch{} // Stockage inaccessible ou données illisibles.
 }
 function saveCart(){
+ if(space!==guest)return
  try{
   if(checkedItems.size)localStorage.setItem(cartKey,JSON.stringify([...checkedItems]));
   else localStorage.removeItem(cartKey);
@@ -1142,18 +1169,13 @@ $('#copy').onclick=async()=>{
  $('#status').textContent=ok?(count===1?'1 ingrédient copié.':count+' ingrédients copiés.'):'Le texte est sélectionné. Choisis « Copier » dans le menu.';
 };
 
-const stateKey='poire-guide-v3'
-let historyState={}
-try{historyState=JSON.parse(localStorage.getItem(stateKey))||{}}catch{}
+const stateKey=guest+'guide'
 const prefs=['n','d','decor','insert']
-for(const k of prefs)if([...$('#'+k).options].some(o=>o.value===historyState[k]))$('#'+k).value=historyState[k]
-const preset=new URLSearchParams(location.search);
-if((preset.get('cercle')==='24'&&preset.get('insert')==='20')||(!historyState.n&&!historyState.d)){
- $('#d').value='24';$('#insert').value='20';
- if(preset.has('cercle')){try{history.replaceState(null,'',location.pathname+location.hash)}catch{}}
-}
-let current=historyState.step||1, recipe=[],index=0
+const preset=new URLSearchParams(location.search)
+if(preset.has('cercle')){try{history.replaceState(null,'',location.pathname+location.hash)}catch{}}
+let current=1, recipe=[],index=0
 function remember(){
+ if(space!==guest)return
  try{localStorage.setItem(stateKey,JSON.stringify({n:$('#n').value,d:$('#d').value,decor:$('#decor').value,insert:$('#insert').value,step:current}))}catch{}
 }
 const day=id=>id<=18?'La veille':'Jour J'
@@ -1164,13 +1186,14 @@ function illustration(s){
  return '<img src="'+pictures[s.pic]+'" alt="'+s.title+'" loading="eager" decoding="sync">'
 }
 // Une clé par étape, indépendante de la position de l’étape dans le décor choisi.
-const notePrefix='mesrecettes:poire-champagne-vanille:note:'
+const notePrefix=guest+'note:'
 const noteIDs=['0',...Object.keys(steps)]
 const unsavedNotes=new Map()
 const book=$('#notebook'),noteTarget=$('#noteTarget'),noteText=$('#noteText')
 function readNote(id){
  id=String(id)
  if(unsavedNotes.has(id))return unsavedNotes.get(id)
+ if(space!==guest)return (activeFields()['note:'+id]||[]).map(v=>v.value).filter((v,i,a)=>v&&a.indexOf(v)===i).join('\n\n— Autre version —\n\n')
  try{return localStorage.getItem(notePrefix+id)||''}catch{return ''}
 }
 function refreshNotes(){
@@ -1213,14 +1236,14 @@ function loadNote(id){
 function saveNote(){
  const id=noteTarget.value,text=noteText.value
  try{
-  if(text)localStorage.setItem(notePrefix+id,text)
+  if(space!==guest)driveEdit('note',id,text)
+  else if(text)localStorage.setItem(notePrefix+id,text)
   else localStorage.removeItem(notePrefix+id)
   unsavedNotes.delete(id)
  }catch{unsavedNotes.set(id,text)}
  noteTarget.selectedOptions[0].textContent=(text.trim()?'●  ':'')+noteHeading(id)
  noteStatus()
  refreshNotes()
- driveEdit('note',id)
 }
 noteText.oninput=saveNote
 noteTarget.onchange=()=>loadNote(noteTarget.value)
@@ -1247,7 +1270,7 @@ document.addEventListener('click',e=>{
  }
 })
 window.addEventListener('storage',e=>{
- if(e.key!==null&&!e.key.startsWith(notePrefix))return
+ if(space!==guest||e.key!==null&&!e.key.startsWith(notePrefix))return
  refreshNotes()
  if(book.open&&(e.key===null||e.key===notePrefix+noteTarget.value)){
   if(document.activeElement!==noteText)loadNote(noteTarget.value)
@@ -1427,6 +1450,8 @@ stage.addEventListener('dblclick',e=>{
  toggleReadingMode()
 })
 function show(i){
+ if(!space)return
+ const previous=current
  cancelGesture()
  if(i<0||i>=recipe.length)return
  index=i
@@ -1448,7 +1473,7 @@ function show(i){
  $('#stage').scrollTop=0;$('#instructions').scrollTop=0
  $('#prev').disabled=i===0
  $('#next').textContent=i===recipe.length-1?'Terminer ✓':'Suivante'
- remember();resume();driveEdit("progress")
+ remember();resume();if(previous!==current)driveEdit("progress")
 }
 function leave(done=false){
  stopVoice()
@@ -1496,10 +1521,11 @@ const clocks={
  discs:[28,'Refroidissement',15,'Ne décolle les pastilles qu’une fois complètement froides.'],
  domes:[35,'Prise des dômes',180,'Laisse les dômes au frais jusqu’au service.']
 }
-const clockKey='entremets-clocks-v1'
+let clockKey=''
 const clockNames=Object.keys(clocks), timers={}, panel=$('#clockPanel'), ring=$('#ring')
-let savedTimers={}
-try{savedTimers=JSON.parse(localStorage.getItem(clockKey))||{}}catch{}
+function loadTimers(){
+ let savedTimers={}
+try{if(clockKey)savedTimers=JSON.parse(localStorage.getItem(clockKey))||{}}catch{}
 for(const k of clockNames){
  let t=savedTimers[k]
  if(k==='mirror'&&t?.duration===7200000&&!t.updatedMirror){
@@ -1509,8 +1535,10 @@ for(const k of clockNames){
  }
  timers[k]=t&&['idle','run','pause','done'].includes(t.phase)&&[t.end,t.ms,t.duration].every(Number.isFinite)&&t.duration>=1000&&t.duration<=86400000?t:blank(k)
 }
+}
+loadTimers()
 function blank(k,duration=clocks[k][2]*60000){return {phase:'idle',duration,ms:duration,end:0}}
-function saveTimers(){try{timers.mirror.updatedMirror=true;localStorage.setItem(clockKey,JSON.stringify(timers))}catch{}}
+function saveTimers(){if(!clockKey)return;try{timers.mirror.updatedMirror=true;localStorage.setItem(clockKey,JSON.stringify(timers))}catch{}}
 function idsHere(){return clockNames.filter(k=>clocks[k][0]===current)}
 function activeKeys(){return clockNames.filter(k=>timers[k].phase!=='idle')}
 function timeLeft(k){const t=timers[k];return t.phase==='run'?Math.max(0,t.end-Date.now()):t.ms}
@@ -1656,6 +1684,35 @@ function tick(){
  const status=k?clocks[k][1]+' · '+mini+(active.length>1?' (+'+(active.length-1)+')':''):''
  if($('#running').textContent!==status)$('#running').textContent=status
 }
+// Le changement d’espace invalide aussi les vues masquées et les éditeurs.
+function switchSpace(next,user='',guide){
+ stopVoice()
+ if(!reader.hidden)leave()
+ for(const id of ['#notebook','#resolvePanel','#clockPanel','#ring'])if($(id).open)$(id).close()
+ stopSound();ringingKey=null
+ noteText.value=''
+ noteTarget.replaceChildren()
+ $('#instructions').replaceChildren()
+ $('#clockRows').replaceChildren()
+ $('#finishedTitle').textContent=$('#finishedText').textContent=''
+ $('#driveValue').textContent=$('#localValue').textContent=$('#resolveWhat').textContent=''
+ $('#photoStep').textContent=$('#now').textContent=''
+ $('#status').textContent=''
+ $('#saveNoteStatus').textContent=''
+ cartUnsaved=false;unsavedNotes.clear()
+ $('#cartWarning').hidden=true
+ owner=user;space=next
+ clockKey=space?space+'minuteurs':''
+ loadTimers()
+ checkedItems=new Set()
+ readCart()
+ for(const k of prefs)$('#'+k).value=guide?.[k]||({n:'6',d:'24',insert:'20',decor:'p'})[k]
+ current=guide?.step||1
+ change()
+ drawBar();tick()
+ for(const el of document.querySelectorAll('main > :not(.switch,#spaceNotice),.recipeNav'))el.inert=!space
+}
+
 function syncClocks(){saveTimers();drawBar();if(panel.open)buildPanel();tick();soundState()}
 let lock=null,pending=false,keepScreen=true,delayed
 function wanted(){return keepScreen&&!$('#reader').hidden&&document.visibilityState==='visible'}
@@ -1946,12 +2003,12 @@ document.addEventListener('keydown',e=>{
   badge.focus({preventScroll:true})
  }
 })
-$('#forgetAccount').onclick=()=>{forget();prepare()}
+$('#forgetAccount').onclick=()=>{forget();useGuest();prepare()}
 const scope='https://www.googleapis.com/auth/drive.file'
 const root='https://www.googleapis.com/drive/v3/',upload='https://www.googleapis.com/upload/drive/v3/files'
 const folderType='application/vnd.google-apps.folder'
 const meta='id,name,mimeType,shared,ownedByMe,trashed,parents,appProperties,version'
-const project='poire-vanille-1',storeKey='mesrecettes:drive:'+project
+const project='poire-vanille-1'
 const products=new Set([...Array.from(document.querySelectorAll('#courses input'),c=>c.name),'Isomalt alimentaire'])
 const validID=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,200}$/.test(id)
 const newID=()=>crypto.randomUUID()
@@ -1959,12 +2016,133 @@ const format='mesrecettes/poire/1'
 let config,session,connecting=false,loading=false,busy=false,running=false
 let timer,expiry,again=false,backoff=0,delayed=false
 const recent=new Map()
+const former='mesrecettes:drive:'+project
+const prefix=id=>recipeRoot+'compte:'+id+':'
+const keyOf=id=>prefix(id)+'donnees'
+const load=key=>JSON.parse(localStorage.getItem(key)||'null')
+const defaultGuide=()=>({n:'6',d:'24',insert:'20',decor:'p',step:1})
+let offlineOwner='',offlineId='',offlineUntil=0,offlineTimer
+let storeKey='',focusReview=null,displayFields={}
+function getAccount(id,includeLegacy=false){
+ if(!validID(id))return null
+ const data=load(keyOf(id))
+ if(data){
+  if(data.owner!==id||!validID(data.home)||!data.pending||!data.review)throw badData()
+  return parse(data)
+ }
+ if(includeLegacy){
+  const old=load(former)
+  if(old?.owner===id&&validID(old.home))return parse(old)
+ }
+ return null
+}
 function readLocal(){
- const raw=localStorage.getItem(storeKey)
- return raw?JSON.parse(raw):null
+ return getAccount(session?.owner||owner)
 }
 function localSave(doc){
- localStorage.setItem(storeKey,JSON.stringify(doc))
+ if(!doc||!doc.owner||doc.owner!==(session?.owner||owner))throw badData()
+ if(session)same(session)
+ localStorage.setItem(keyOf(doc.owner),JSON.stringify(doc))
+ if(owner===doc.owner)displayFields=doc.fields
+}
+activeFields=()=>displayFields
+function selectSpace(next,id,guide){
+ delayed=false;focusReview=null
+ displayFields=id?getAccount(id)?.fields||{}:{}
+ storeKey=id?keyOf(id):''
+ switchSpace(next,id,guide)
+ refreshNotice()
+}
+function lockRecipe(){
+ selectSpace('','')
+}
+function useGuest(){
+ clearTimeout(offlineTimer)
+ offlineId=offlineOwner='';offlineUntil=0
+ if(space===guest){refreshNotice();return}
+ let guide
+ try{guide=load(stateKey)}catch{}
+ if(preset.get('cercle')==='24'&&preset.get('insert')==='20'){
+  guide={...(guide||defaultGuide()),d:'24',insert:'20'}
+  preset.delete('cercle')
+ }
+ selectSpace(guest,'',valid('guide',guide)?guide:defaultGuide())
+}
+// Hors ligne, une reprise exige le compte de la session chiffrée non expirée.
+// Un simple identifiant trouvé dans le stockage de la recette ne suffit pas.
+function cachedAccount(id,mark){
+ if(!id||mark!==marker()||offlineId!==mark||offlineOwner!==id||offlineUntil<=Date.now())return
+ try{
+  const doc=getAccount(id)
+  if(!doc?.ready)return
+  if(owner!==id)selectSpace(prefix(id),id,doc.fields.guide?.[0].value)
+  clearTimeout(offlineTimer)
+  offlineTimer=setTimeout(()=>{if(!session&&offlineId===mark){useGuest();resumeDrive()}},Math.max(1,offlineUntil-Date.now()))
+ }catch{}
+}
+function rememberOwner(info){
+ offlineOwner=info.owner;offlineId=info.id;offlineUntil=info.until
+}
+function refreshNotice(){
+ const box=$('#spaceNotice'),actions=$('#reviewChanges')
+ let pending=0
+ try{if(owner)pending=Object.keys(getAccount(owner)?.review||{}).length}catch{}
+ actions.hidden=!pending||!session?.owner||busy
+ $('#localOnly').hidden=!!space&&!resumePending||connecting
+ let text=''
+ if(!space)text=session?.failed?'Lecture de Drive interrompue. Vérifie la synchronisation dans le menu du compte.':session?.ready&&!running?'Choisis ton dossier dans le menu du compte pour commencer.':
+  'Chargement de ton espace. La progression sera disponible après la lecture de Drive.'
+ else if(owner&&(resumePending||!navigator.onLine))text='Hors connexion. Modifications conservées pour ce compte sur cet appareil.'
+ else if(pending)text=pending===1?'Une modification locale est à vérifier.':pending+' modifications locales sont à vérifier.'
+ else if(owner&&session?.failed)text='Synchronisation en attente. Ouvre le menu du compte pour vérifier Drive.'
+ else if(owner&&running&&status.textContent.includes('en attente'))text='Modifications enregistrées sur cet appareil. Envoi à Drive en attente.'
+ $('#spaceMessage').textContent=text
+ box.hidden=!text
+}
+$('#localOnly').onclick=()=>{
+ if(session)disconnectAccount()
+ else{forget();useGuest();display('Mode sans compte.')}
+}
+// Les clés historiques restent intactes. L’ancien espace sans compte est
+// repris localement une seule fois et seulement en l’absence d’un propriétaire.
+function legacyView(){
+ const fields={}
+ for(const id of noteIDs){
+  const value=localStorage.getItem('mesrecettes:poire-champagne-vanille:note:'+id)
+  if(value)fields['note:'+id]=value
+ }
+ for(const name of load('mesrecettes:poire-champagne-vanille:courses:v1')||[])
+  if(products.has(name))fields['item:'+name]=true
+ const g=load('poire-guide-v3')
+ if(valid('guide',g))fields.guide=g
+ return fields
+}
+function migrateGuest(){
+ if(localStorage.getItem(former)||localStorage.getItem(guest+'migre')||marker())return
+ const items=[]
+ for(const [k,v] of Object.entries(legacyView())){
+  if(k.startsWith('item:'))items.push(k.slice(5))
+  else if(k==='guide'&&!localStorage.getItem(stateKey))localStorage.setItem(stateKey,JSON.stringify(v))
+  else if(k.startsWith('note:')&&localStorage.getItem(guest+k)===null)localStorage.setItem(guest+k,v)
+ }
+ if(items.length&&!localStorage.getItem(cartKey))localStorage.setItem(cartKey,JSON.stringify(items))
+ const time=localStorage.getItem('entremets-clocks-v1')
+ if(time&&!localStorage.getItem(guest+'minuteurs'))localStorage.setItem(guest+'minuteurs',time)
+ localStorage.setItem(guest+'migre','1')
+}
+function guestData(){
+ const fields={}
+ const g=load(stateKey)
+ if(valid('guide',g)&&!equal(g,defaultGuide()))fields.guide=g
+ for(const name of load(cartKey)||[])if(products.has(name))fields['item:'+name]=true
+ for(const id of noteIDs){
+  const text=localStorage.getItem(notePrefix+id)
+  if(text)fields['note:'+id]=text
+ }
+ return fields
+}
+function hasGuestData(){
+ try{return Object.keys(guestData()).length>0}catch{return false}
 }
 // Profil du compte, commun à toutes les recettes. L’ancien réglage local
 // est uniquement lu pour la migration. Les nouveaux choix restent en
@@ -2186,6 +2364,7 @@ function removeSaved(id,keepHint=false){
  }).catch(()=>{})
 }
 function forget(){
+ clearTimeout(offlineTimer);offlineOwner=offlineId='';offlineUntil=0
  stopRetry()
  epoch++
  hint=''
@@ -2215,6 +2394,7 @@ async function persist(s){
   if(!valid()){removeSaved(id);return}
   if(!stored)throw Error()
   try{localStorage.setItem(rememberKey,id)}catch(e){removeSaved(id);throw e}
+  rememberOwner({id,owner:s.owner,until:s.until})
   s.savedId=id
   hint=s.email
   rememberHelp.textContent=''
@@ -2227,13 +2407,14 @@ function expiredHint(){
 async function resumeDrive(){
  const id=marker()
  if(!id||session||restoring||connecting||loading)return
+ if(!space||space===guest||offlineId!==id)lockRecipe()
  const turn=++epoch
  restoring=true
  clearTimeout(retryTimer)
  resumePending=false
  display('Reprise de la session sur cet appareil…','wait')
  const valid=()=>turn===epoch&&marker()===id&&!session
- let local=true
+ let local=true,rememberedOwner=''
  try{
   const row=await vault((_,row)=>row)
   if(!valid())return
@@ -2241,6 +2422,8 @@ async function resumeDrive(){
   const info=await unseal(row.key,row.info)
   if(!valid())return
   if(info.id!==id||!validID(info.owner)||!Number.isFinite(info.until)||!(info.forgetAt>Date.now()))throw Error()
+  rememberOwner(info)
+  rememberedOwner=info.owner
   hint=info.email
   if(!row.access||info.until<=Date.now()){
    removeSaved(id,true)
@@ -2249,6 +2432,7 @@ async function resumeDrive(){
    return
   }
   if(!navigator.onLine){
+   cachedAccount(info.owner,id)
    retryLater()
    display('Hors connexion. La reprise sera tentée au retour du réseau.','error')
    return
@@ -2259,18 +2443,21 @@ async function resumeDrive(){
   local=false
   const cfg=await configuration()
   if(!valid())return
-  if(info.client!==cfg.clientId){forget();display('Configuration modifiée. Reconnecte ton compte.','expired');return}
+  if(info.client!==cfg.clientId){forget();useGuest();display('Configuration modifiée. Reconnecte ton compte.','expired');return}
   if(info.until<=Date.now()){removeSaved(id,true);expiredHint();display('Autorisation expirée. Reconnecte ton compte.','expired');return}
   config=cfg
   await openDrive(access.token,info.until,{id,owner:info.owner})
  }catch{
   if(!valid())return
-  if(local){rememberFailure();display('Session indisponible. Reconnecte ton compte.','expired')}
-  else{retryLater();display('Drive indisponible. Nouvelle tentative automatique.','error')}
+  if(local){rememberFailure();useGuest();display('Session indisponible. Reconnecte ton compte.','expired')}
+  else{cachedAccount(rememberedOwner,id);retryLater();display('Drive indisponible. Nouvelle tentative automatique.','error')}
  }finally{
   restoring=false
   // Réactiver les commandes si le panneau a été ouvert pendant la reprise.
-  if(!session&&turn===epoch){
+  if(!session&&marker()&&marker()!==id&&!connecting){
+   resumeDrive()
+  }else if(!session&&turn===epoch){
+   if(!resumePending)useGuest()
    display(status.textContent,resumePending?'error':'expired')
    if(panel.open&&!connecting&&!loading&&!resumePending)prepare()
   }
@@ -2285,6 +2472,9 @@ window.addEventListener('storage',e=>{
   logout('Déconnecté sur cet appareil.')
  }else if(e.key===rememberKey){
   if(e.newValue&&e.newValue===marker()){
+   if(session?.savedId&&session.savedId!==e.newValue){
+    epoch++;logout('Le compte a changé dans un autre onglet.')
+   }
    if(!session&&!connecting&&!loading&&!restoring)resumeDrive()
    return
   }
@@ -2293,8 +2483,8 @@ window.addEventListener('storage',e=>{
    if(!connecting)epoch++
    hint=''
    rememberHelp.textContent=''
-   if(session)session.savedId=null
-   else if(!connecting)display('Compte oublié sur cet appareil.')
+   if(session?.savedId)logout('Déconnecté sur cet appareil.')
+   else if(!connecting){useGuest();display('Compte oublié sur cet appareil.')}
   }
  }
 })
@@ -2313,6 +2503,9 @@ function display(msg,mode='idle'){
  badge.title=msg
  accountLabel(badge.querySelector('.accountName')?.textContent||label)
  $('#driveUser').textContent=session?.who||'Sur cet appareil'
+ $('#showProfile').disabled=!owner||owner!==session?.owner
+ $('#importGuest').hidden=!running||busy||!space||!owner||!hasGuestData()
+ refreshNotice()
  $('#connectDrive').hidden=!!session||!config||loading||restoring||resumePending||!window.google?.accounts?.oauth2
  $('#connectDrive').textContent=hint?'Continuer avec Google':'Se connecter avec Google'
  $('#connectDrive').disabled=connecting
@@ -2343,11 +2536,14 @@ function logout(message,expired=false){
  running=busy=again=connecting=false
  clearTimeout(timer);clearTimeout(expiry)
  recent.clear()
+ $('#folderName').value='MesRecettes'
+ $('#destination').textContent='Dans Mon Drive'
+ if(!resumePending)useGuest()
  display(message,expired?'expired':'idle')
  if(menuFocused)badge.focus({preventScroll:true})
  if(panel.open&&!window.google?.accounts?.oauth2&&!resumePending)prepare()
 }
-function same(s){if(session!==s||s.abort.signal.aborted)throw tip('Session terminée.')}
+function same(s){if(session!==s||s.abort.signal.aborted||s.savedId&&marker()!==s.savedId)throw tip('Session terminée.')}
 function mustPrivate(item){
  if(!item||!validID(item.id)||!item.ownedByMe||item.shared||item.trashed)
   throw tip('Synchronisation suspendue. Choisis un emplacement privé dans ton Drive et vérifie que les fichiers ne sont ni partagés ni supprimés.')
@@ -2370,12 +2566,15 @@ async function request(s,url,opts={}){
 }
 function fail(s,e){
  if(s!==session)return
+ if(s.savedId&&marker()!==s.savedId){logout('La session a changé.');return}
  if(e.code===401){logout('Autorisation expirée. Reconnecte-toi pour reprendre la synchronisation.',true);return}
  const messages={403:'Accès refusé ou limite Drive atteinte. Vérifie les autorisations et l’espace disponible.',404:'Dossier ou fichier introuvable. Vérifie son emplacement et sa présence dans la corbeille.',429:'Limite de requêtes atteinte. Nouvel essai automatique plus tard.'}
  const msg=e.userText||messages[e.code]||'Échange avec Drive interrompu. Tes modifications locales seront reprises à la prochaine synchronisation.'
+ if(s.ready&&!owner&&(!e.code||e.code>=500)&&!e.userText)cachedAccount(s.owner,s.savedId)
  if(!s.ready){
   // Une panne passagère ne doit pas invalider un accès encore valable.
   if(s.savedId&&marker()===s.savedId&&!e.userText&&(!e.code||e.code===429||e.code>=500)){
+   cachedAccount(s.owner||s.expected,s.savedId)
    retryLater()
    logout(msg)
    display('Drive indisponible. Nouvelle tentative automatique.','error')
@@ -2453,7 +2652,7 @@ function showWindow(dialog){
  dialog.showModal()
  dialog.scrollTop=0
 }
-$('#showProfile').onclick=()=>{if(session?.owner)showWindow(profileDialog)}
+$('#showProfile').onclick=()=>{if(session?.owner&&owner===session.owner)showWindow(profileDialog)}
 $('#showSync').onclick=()=>{returnToBadge();openAccount()}
 $('#showInfo').onclick=()=>showWindow(infoDialog)
 for(const link of $('#legalMenu').querySelectorAll('a'))link.onclick=returnToBadge
@@ -2503,7 +2702,8 @@ async function authorize(response){
 }
 async function openDrive(token,until,saved){
  const duration=until-Date.now()
- const s=session={token,abort:new AbortController(),until,savedId:saved?.id}
+ if(!saved||!owner||owner!==saved.owner)lockRecipe()
+ const s=session={token,abort:new AbortController(),until,savedId:saved?.id,expected:saved?.owner}
  expiry=setTimeout(()=>{if(session===s)logout('Autorisation expirée. Reconnecte ton compte pour synchroniser.',true)},duration)
  busy=true
  display('Recherche de ton dossier MesRecettes…')
@@ -2513,9 +2713,8 @@ async function openDrive(token,until,saved){
   if(!validID(user?.permissionId))throw tip('Impossible d’identifier le compte Drive.')
   if(saved&&saved.owner!==user.permissionId){forget();throw tip('Compte différent. Reconnecte ton compte Google.')}
   s.email=user.emailAddress||''
-  const prior=readLocal()
-  if(prior&&prior.owner!==user.permissionId)throw tip('Ces données sont liées à un autre compte. Utilise le compte initial ou un autre profil de navigateur. Aucun transfert effectué.')
   s.owner=user.permissionId
+  const prior=getAccount(s.owner,true)
   // Valider l’identité avant toute sauvegarde. Attendre la fin de l’écriture
   // locale avant d’afficher le compte, indépendamment du délai de Drive.
   if(!saved)await persist(s)
@@ -2541,14 +2740,14 @@ async function openDrive(token,until,saved){
   s.ready=true;busy=false
   $('#pickParent').hidden=!config.pickerKey
   $('#destination').textContent='Dans Mon Drive'
-  if(prior){start();return}
-  display(folder?'Dossier retrouvé. Tes données locales seront réunies avec celles de Drive.':'Crée un dossier privé. Tu peux le déplacer dans Drive avant de lancer la première synchronisation.')
+  if(folder){start();return}
+  display('Crée un dossier privé. Tu peux le déplacer dans Drive avant de lancer la première synchronisation.')
  }catch(e){fail(s,e)}
 }
 $('#connectDrive').onclick=()=>{
  if(!config||connecting||session||restoring||resumePending)return
  try{
-  localStorage.getItem(storeKey)
+  localStorage.getItem(rememberKey)
   stopRetry()
   const attempt=++epoch
   rememberHelp.textContent=''
@@ -2638,13 +2837,79 @@ function edit(doc,key,value,initial=false){
  const time=initial?1:Math.max(Date.now(),...Object.values(seen).map(t=>t+1))
  doc.fields[key]=[{by:doc.device,time,value,seen}]
 }
-function seed(s){
- const doc={format,home:s.folder,owner:s.owner,device:newID(),fields:{}}
- for(const id of noteIDs)if(readNote(id))edit(doc,'note:'+id,readNote(id),true)
- for(const name of checkedItems)if(products.has(name))edit(doc,'item:'+name,true,true)
- const guide=settings()
- if(guide.step!==1||guide.decor!=='p'||guide.n!=='6'||guide.d!=='24'||guide.insert!=='20')edit(doc,'guide',guide,true)
+// Un ordre différent des clés JSON ne justifie ni un envoi ni un conflit.
+function equal(a,b){
+ if(a===b)return true
+ if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false
+ const keys=Object.keys(a)
+ return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&equal(a[k],b[k]))
+}
+function fieldValue(key,versions=[]){
+ if(key.startsWith('note:'))return noteValue(versions)
+ return versions[0]?.value??(key==='guide'?defaultGuide():false)
+}
+function queueReview(doc,key,value,source){
+ if(!valid(key,value)||equal(fieldValue(key,doc.fields[key]),value))return
+ const choices=doc.review[key]??=[]
+ if(!choices.some(entry=>equal(entry.value,value)))choices.push({value,source})
+}
+function seed(s,legacy){
+ const doc={format,home:s.folder,owner:s.owner,device:legacy?.device||newID(),
+  fields:{},pending:{},review:{},ready:false}
+ if(legacy){
+  // L'ancien navigateur pouvait aussi contenir des changements anonymes.
+  // Préserver les deux sources, sans les attribuer à Drive automatiquement.
+  const snapshot=Object.fromEntries(Object.entries(legacy.fields).map(([k,v])=>[k,fieldValue(k,v)]))
+  doc.migration=[snapshot,legacyView()]
+  const t=localStorage.getItem('entremets-clocks-v1')
+  if(t)localStorage.setItem(prefix(s.owner)+'minuteurs',t)
+ }
  return doc
+}
+function editLocal(doc,key,value){
+ if(!valid(key,value))throw badData()
+ if(equal(fieldValue(key,doc.fields[key]),value))return
+ if(!Object.hasOwn(doc.pending,key))doc.pending[key]=doc.fields[key]||[]
+ edit(doc,key,value)
+}
+// Les répliques Drive forment la référence. Une copie navigateur propre,
+// même plus récente, ne participe jamais au classement des versions Drive.
+function reconcileFields(doc,docs){
+ const cloud=combine({...doc,fields:{}},docs)
+ const merged={...doc,fields:cloud.fields,pending:{},review:doc.review}
+ for(const [key,base] of Object.entries(doc.pending)){
+  const value=fieldValue(key,doc.fields[key])
+  const remote=cloud.fields[key]||[]
+  if(equal(value,fieldValue(key,remote)))continue
+  if(equal(base,remote)){
+   merged.pending[key]=base
+   merged.fields[key]=doc.fields[key]
+  }else{
+   queueReview(merged,key,value,'Modification non synchronisée')
+  }
+ }
+ // Une disparition de fichier n'est pas une suppression explicite de note.
+ // Garder les valeurs absentes de Drive pour permettre une récupération.
+ for(const [key,versions] of Object.entries(doc.fields)){
+  if(!merged.fields[key]&&!Object.hasOwn(doc.pending,key))
+   queueReview(merged,key,fieldValue(key,versions),'Copie absente de Drive')
+ }
+ if(doc.migration){
+  for(const old of doc.migration)for(const [key,value] of Object.entries(old))
+   queueReview(merged,key,value,'Ancienne copie de ce navigateur')
+  delete merged.migration
+ }
+ for(const key of Object.keys(merged.review)){
+  const current=fieldValue(key,merged.fields[key])
+  merged.review[key]=merged.review[key].filter(choice=>!equal(choice.value,current))
+  if(!merged.review[key].length)delete merged.review[key]
+ }
+ if(!merged.fields.guide&&!merged.review.guide){
+  merged.pending.guide=[]
+  edit(merged,'guide',defaultGuide())
+ }
+ merged.ready=true
+ return merged
 }
 function combine(doc,others){
  const result={...doc,fields:{}}
@@ -2673,49 +2938,98 @@ function restoreGuide(guide){
  change()
 }
 function restore(doc){
- const items=new Set(checkedItems)
- for(const [key,versions] of Object.entries(doc.fields)){
-  if(key.startsWith('note:')){
-   const id=key.slice(5),value=noteValue(versions)
-   if(value===readNote(id))continue
-   if(value)localStorage.setItem(notePrefix+id,value)
-   else localStorage.removeItem(notePrefix+id)
-  }else if(key.startsWith('item:')){
-   const name=key.slice(5)
-   if(versions[0].value)items.add(name)
-   else items.delete(name)
-  }
- }
- if(items.size!==checkedItems.size||[...items].some(x=>!checkedItems.has(x))){
-  checkedItems=items;saveCart();applyCart()
- }
- restoreGuide(doc.fields.guide?.[0].value)
+ if(!owner||doc.owner!==owner)return
+ displayFields=doc.fields
+ readCart();applyCart()
+ restoreGuide(fieldValue('guide',doc.fields.guide))
  refreshNotes()
+ refreshNotice()
 }
-driveEdit=(kind,id)=>{
+function canEdit(){
+ if(!owner||space!==prefix(owner))return false
+ if(session?.owner===owner&&session.until>Date.now()&&(!session.savedId||marker()===session.savedId))return true
+ return !!(offlineId&&offlineId===marker()&&offlineOwner===owner&&offlineUntil>Date.now()&&(resumePending||restoring))
+}
+driveEdit=(kind,id,text)=>{
+ if(!owner)return
  try{
-  const doc=readLocal()
-  if(!doc)return
-  if(kind==='note')edit(doc,'note:'+id,readNote(id))
-  if(kind==='check')edit(doc,'item:'+id,checkedItems.has(id))
-  if(kind==='clear')for(const name of products)edit(doc,'item:'+name,false)
-  if(kind==='progress'){delayed=false;edit(doc,'guide',settings())}
+  if(!canEdit())throw tip('Session terminée.')
+  const doc=getAccount(owner)
+  if(!doc?.ready)throw badData()
+  if(kind==='note')editLocal(doc,'note:'+id,text)
+  if(kind==='check')editLocal(doc,'item:'+id,checkedItems.has(id))
+  if(kind==='clear')for(const name of products)editLocal(doc,'item:'+name,false)
+  if(kind==='progress'){delayed=false;editLocal(doc,'guide',settings())}
   localSave(doc)
   if(running){
    display(navigator.onLine?'Modifications en attente…':'Hors connexion. Modifications conservées ici.','wait')
    plan(1300)
   }
- }catch{if(session)display('Sauvegarde locale impossible. Vérifie l’espace disponible.','error')}
+ }catch(e){
+  if(session)display('Sauvegarde locale impossible. Vérifie l’espace disponible.','error')
+  if(kind==='note')throw e
+ }
+}
+function describe(key,value){
+ if(key==='guide')return 'Étape '+value.step+' · '+steps[value.step].title+'\n'+value.n+' invités · cercle '+(Number(value.d)?value.d+' cm':'auto')+' · insert '+(Number(value.insert)?value.insert+' cm':'auto')+' · '+[...$('#decor').options].find(o=>o.value===value.decor)?.text
+ if(key.startsWith('item:'))return value?'Déjà disponible':'À acheter'
+ return value||'Note vide'
+}
+function reviewNext(){
+ if(!canEdit()||!session?.owner)return
+ const doc=getAccount(owner),key=Object.keys(doc.review)[0]
+ const dialog=$('#resolvePanel')
+ if(!key){dialog.close();refreshNotice();plan(10);return}
+ const choice=doc.review[key][0],remote=fieldValue(key,doc.fields[key])
+ focusReview={owner,key,choice,remote}
+ $('#resolveWhat').textContent=key==='guide'?'Progression et réglages':key.startsWith('item:')?'Ingrédient · '+key.slice(5):'Note · '+noteHeading(key.slice(5))
+ $('#localSource').textContent=choice.source
+ $('#localValue').textContent=describe(key,choice.value)
+ $('#driveValue').textContent=describe(key,remote)
+ $('#preferBoth').hidden=!key.startsWith('note:')||!remote||!choice.value
+ if(!dialog.open)dialog.showModal()
+ dialog.scrollTop=0
+}
+function resolveChoice(which){
+ if(!canEdit()||!focusReview||focusReview.owner!==owner)return
+ const {key,choice,remote}=focusReview,doc=getAccount(owner)
+ if(!equal(doc.review[key]?.[0],choice)||!equal(fieldValue(key,doc.fields[key]),remote)){
+  reviewNext();return
+ }
+ doc.review[key].shift()
+ if(!doc.review[key].length)delete doc.review[key]
+ if(which!=='drive')editLocal(doc,key,which==='both'?remote+'\n\n— Autre version —\n\n'+choice.value:choice.value)
+ localSave(doc)
+ restore(doc)
+ reviewNext()
+}
+$('#preferDrive').onclick=()=>resolveChoice('drive')
+$('#preferLocal').onclick=()=>resolveChoice('local')
+$('#preferBoth').onclick=()=>resolveChoice('both')
+$('#reviewChanges').onclick=reviewNext
+$('#importGuest').onclick=()=>{
+ if(!canEdit()||busy||!running)return
+ if(!confirm('Ces données du mode sans compte peuvent appartenir à une autre personne. Sont-elles à toi ? Tu choisiras chaque élément avant de l’envoyer.'))return
+ const doc=getAccount(owner)
+ for(const [k,v] of Object.entries(guestData()))queueReview(doc,k,v,'Mode sans compte')
+ if(!Object.keys(doc.review).length){$('#rememberHelp').textContent='Les données sont déjà identiques.';return}
+ localSave(doc)
+ panel.close()
+ refreshNotice()
+ reviewNext()
 }
 window.addEventListener('storage',e=>{
- if(e.key!==storeKey&&e.key!==null)return
+ if(!storeKey||e.key!==storeKey&&e.key!==null)return
+ if(!owner)return
  try{
-  const doc=readLocal()
-  if(!doc){if(session)logout('Données locales effacées.');return}
-  if(session?.owner&&session.owner!==doc.owner){logout('Changement de compte dans un autre onglet.');return}
-  restoreGuide(parse(doc).fields.guide?.[0].value)
+  const doc=getAccount(owner)
+  if(!doc||!canEdit()){logout('La session a changé.');return}
+  if(book.open&&document.activeElement===noteText){
+   $('#saveNoteStatus').textContent='Changement dans un autre onglet. Vérifie la note avant de continuer.'
+  }
+  restore(doc)
   if(running)plan(1800)
- }catch{if(session)logout('Vérifie les données locales.')}
+ }catch{logout('Vérifie les données locales.')}
 })
 new MutationObserver(()=>{
  if(delayed&&reader.hidden){
@@ -2781,19 +3095,30 @@ async function reconcile(s){
  if(book.open){again=true;return}
  const updated=parse(readLocal())
  if(updated.owner!==local.owner||updated.home!==local.home||updated.device!==local.device)throw tip('La configuration a changé. Reconnecte ce compte.')
- const merged=combine(updated,docs)
- if(!merged.fields.guide)edit(merged,'guide',settings())
- if(JSON.stringify(merged.fields)!==JSON.stringify(updated.fields)){
-  restore(merged)
-  localSave(merged)
- }
+ const merged=reconcileFields(updated,docs)
+ const hasConflict=Object.keys(merged.review).length>0
+ if(!equal(merged,updated))localSave(merged)
+ if(owner!==s.owner)selectSpace(prefix(s.owner),s.owner,fieldValue('guide',merged.fields.guide))
+ else if(!equal(merged,updated))restore(merged)
+ // Ne jamais publier un arbitrage implicite, même pour l’ancienne copie.
+ if(hasConflict)return
  const before=ours.length?recent.get(ours[0].id).doc.fields:null
- if(JSON.stringify(before)!==JSON.stringify(merged.fields))await publish(s,merged,ours[0])
+ if(!equal(before,merged.fields))await publish(s,merged,ours[0])
  same(s)
- if(s.pending||JSON.stringify(readLocal()?.fields)!==JSON.stringify(merged.fields))again=true
+ const latest=getAccount(s.owner)
+ if(latest.device!==merged.device||latest.home!==s.folder)throw badData()
+ // Acquitter uniquement les valeurs réellement écrites. Préserver la saisie
+ // intervenue pendant l’envoi et la comparer à la nouvelle base au tour suivant.
+ for(const key of Object.keys(latest.pending)){
+  if(equal(latest.fields[key],merged.fields[key]))delete latest.pending[key]
+  else if(Object.hasOwn(merged.pending,key))latest.pending[key]=merged.fields[key]||[]
+ }
+ if(!equal(latest.pending,merged.pending))localSave(latest)
+ if(s.pending||!equal(latest.fields,merged.fields))again=true
 }
 async function sync(){
  if(!running||!session)return
+ if($('#resolvePanel').open){plan(3000);return}
  if(busy){again=true;return}
  clearTimeout(timer)
  if(book.open){display('Synchronisation à la fermeture des notes.','wait');return}
@@ -2803,10 +3128,15 @@ async function sync(){
  display('Synchronisation en cours…','wait')
  try{
   if(unsavedNotes.size||cartUnsaved)throw tip('Sauvegarde locale impossible. Vérifie l’espace disponible avant de continuer.')
-  if(navigator.locks)await navigator.locks.request(storeKey,{signal:s.abort.signal},()=>reconcile(s))
+  if(navigator.locks)await navigator.locks.request(keyOf(s.owner),{signal:s.abort.signal},()=>reconcile(s))
   else await reconcile(s)
   same(s)
   busy=false;backoff=0
+  if(Object.keys(readLocal().review).length){
+   display('Drive chargé. Compare les modifications locales en attente.','wait')
+   if(!document.hidden)plan(60000)
+   return
+  }
   if(again){display('Mise à jour en attente…','wait');plan(1200);return}
   display('Synchronisé à '+new Date().toLocaleTimeString('fr-FR')+'.','ok')
   if(!document.hidden)plan(60000)
@@ -2815,9 +3145,9 @@ async function sync(){
 function start(){
  if(!session?.folder||busy||running)return
  try{
-  const doc=readLocal()
-  if(doc&&(doc.owner!==session.owner||doc.home!==session.folder))throw tip('Le compte ou le dossier a changé. Aucun transfert effectué.')
-  if(!doc)localSave(seed(session))
+  const doc=getAccount(session.owner,true)
+  if(doc&&doc.home!==session.folder)throw tip('Le dossier a changé. Aucun transfert effectué.')
+  if(!getAccount(session.owner))localSave(seed(session,doc))
   running=true
   sync()
  }catch(e){display(e.userText||'Stockage indisponible. Vérifie les réglages du navigateur.','error')}
@@ -2827,23 +3157,34 @@ $('#syncDrive').onclick=sync
 book.addEventListener('close',()=>plan(150))
 window.addEventListener('online',()=>{if(running){profileInfo();plan(300)}else if(!session&&marker())resumeDrive();else if(panel.open&&!session)prepare()})
 window.addEventListener('offline',()=>{if(running){clearTimeout(timer);display('Hors connexion. Modifications conservées ici.','wait')}})
+window.addEventListener('pagehide',e=>{
+ if(e.persisted)document.documentElement.style.visibility='hidden'
+})
 window.addEventListener('pageshow',e=>{
+ document.documentElement.style.visibility=''
  if(!e.persisted)return
- if(session?.savedId&&marker()!==session.savedId)logout('La connexion mémorisée a été effacée.')
+ if((session?.savedId&&marker()!==session.savedId)||(owner&&!canEdit())){
+  hint='';stopRetry();logout('La connexion mémorisée a été effacée.')
+ }
  if(session&&session.until<=Date.now())logout('Autorisation expirée. Reconnecte ton compte.',true)
  if(!session)resumeDrive()
+ else if(running)plan(50)
 })
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden){
+  if(session?.savedId&&marker()!==session.savedId){
+   hint='';stopRetry();logout('Session modifiée dans un autre onglet.');resumeDrive();return
+  }
   if(session&&session.until<=Date.now())logout('Autorisation expirée. Confirme la reprise avec Google.',true)
   else if(!session&&resumePending)resumeDrive()
   else plan(500)
  }
  else if(running&&!busy&&!book.open&&badge.dataset.mode==='wait')sync()
 })
-try{if(readLocal())display('Reconnecte-toi pour mettre à jour tes données.','expired')}catch{}
+try{migrateGuest()}catch{}
+if(marker())resumeDrive()
+else useGuest()
 
-resumeDrive()
 
 })()
 </script></body></html>
