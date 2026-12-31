@@ -19,6 +19,7 @@ test('Alerte initiale, accusé de lecture et préférence œil propres à chaque
   await appel('a',note)
   const retour=await lire('b')
   assert.equal(retour.notes[0].moi,false)
+  assert.equal(retour.notes[0].proprietaire,true)
   assert.ok(retour.notes[0].seq>retour.lu)
   assert.equal((await lire('a')).lu,1)
   await appel('b',{action:'vu',seq:1})

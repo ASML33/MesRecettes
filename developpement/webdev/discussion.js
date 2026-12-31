@@ -137,7 +137,8 @@ function dansRecette(){
       bloc.dataset.message=n.id
       const bouton=n.moi?elem('button','Modifier'):oeil(n,zone)
       if(n.moi){bouton.type='button';bouton.onclick=()=>modifierNote(n)}
-      ligne.append(elem('strong',n.moi?'Moi · Note partagée':n.nom+' · Note partagée'),bouton)
+      const auteur=n.moi?'Moi · Note partagée':n.proprietaire?'Note du propriétaire':n.nom+' · Note partagée'
+      ligne.append(elem('strong',auteur),bouton)
       bloc.append(ligne,elem('small',dateNote(n)))
       if(!n.reduite)bloc.append(elem('p',n.texte))
       boite.append(bloc)

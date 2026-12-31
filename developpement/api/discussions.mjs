@@ -48,7 +48,7 @@ export async function discussion(stock,identite,owner,membres,d){
     if(d.depuis===seq&&d.vue===pref.version)return meta
     const notes=[...(await stock.list({prefix:prefix+'note:'})).values()]
       .sort((a,b)=>a.creation-b.creation)
-      .map(({auteur,requete,...note})=>({...note,moi:auteur===sub,reduite:pref.reduites.includes(note.id)}))
+      .map(({auteur,requete,...note})=>({...note,moi:auteur===sub,proprietaire:auteur===owner,reduite:pref.reduites.includes(note.id)}))
     return {...meta,notes}
   }
   if(action==='vu'){

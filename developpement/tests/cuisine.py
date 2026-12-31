@@ -75,7 +75,7 @@ with sync_playwright() as pw:
         p.on('pageerror',lambda e:errs.append(str(e)))
         p.on('dialog',lambda d:d.accept())
         demandes=[]
-        messages={'autre':dict(id='autre',moi=False,nom='B',texte='<b>Test B</b>',etape=12,version=1,seq=1,modification=1)}
+        messages={'autre':dict(id='autre',moi=False,proprietaire=True,nom='B',texte='<b>Test B</b>',etape=12,version=1,seq=1,modification=1)}
         p.context.route('**/*',repondre)
         p.goto(base+'cuisine/'+('?session=onglet' if width==320 else ''))
         p.click('#accountButton')
@@ -113,6 +113,12 @@ with sync_playwright() as pw:
         p.click('#carnet [data-close]')
         inline=p.locator('#step12 .notesEtape')
         expect(inline.locator('p')).to_have_text('<b>Test B</b>')
+        expect(inline.locator('strong')).to_have_text('Note du propriétaire')
+        expect(p.locator('#spaceNotice')).to_be_hidden()
+        expect(p.locator('.recipeNav a')).to_have_text(['Ingrédients','Ustensiles','Mesures','Préparation'])
+        assert p.locator('.recipeNav').evaluate('e=>e.scrollWidth<=e.clientWidth')
+        p.get_by_role('link',name='Mesures').click()
+        expect(p.locator('#pesees')).to_be_in_viewport()
         expect(p.locator('#step11 .notesEtape,#step13 .notesEtape')).to_have_count(0)
         expect(inline.get_by_text('Modifier')).to_have_count(0)
         inline.get_by_role('button',name='Réduire la note de B').click(timeout=4000)

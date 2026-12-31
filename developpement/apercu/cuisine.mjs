@@ -13,6 +13,7 @@ function change(avant,apres){
 change('<label for="noteTarget">','<button id="filEtape" hidden>Discussion de la recette</button><button id="copierAuFil" hidden>Partager une copie de ma note…</button><label for="noteTarget">')
 change('<dialog id="notebook"',(await readFile(new URL('./discussion.html',import.meta.url),'utf8'))+'<dialog id="notebook"')
 change('<title>','<title>DEV · ')
+change('<a href="#recipe">','<a href="#pesees"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h14v16H6L5 7zM17 7h2a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-2M6 9h5m-5 4h3m-3 4h5"/></svg><span>Mesures</span></a><a href="#recipe">')
 change('<div id="loginDetails">','<button id="discussionCompte" type="button" hidden>Discussion de la recette</button><div id="loginDetails">')
 change('</head>','<link rel="stylesheet" href="/carnet.css"></head>')
 change('<div id="mainMenu">','<div id="mainMenu"><button id="monCarnet" type="button" aria-haspopup="dialog">Mes recettes et partages</button>')
@@ -27,7 +28,9 @@ await writeFile(new URL('index.html',sortie),html)
 // Les notes restent interactives même sans synchronisation de la préparation.
 const verrou='main > :not(.switch,#spaceNotice),.recipeNav'
 if(parties[2].split(verrou).length!==2)throw Error('Verrou de préparation non reconnu')
-await writeFile(new URL('recette.js',sortie),parties[2].replace(verrou,
- 'main > :not(.switch,#spaceNotice,.method),.method > :not(#steps),#steps .guideActions,.recipeNav'))
+const invitation='Mon compte → Mes recettes et partages. Active la synchronisation pour enregistrer ta progression.'
+if(parties[2].split(invitation).length!==2)throw Error('Invitation à synchroniser non reconnue')
+await writeFile(new URL('recette.js',sortie),parties[2].replace(invitation,'').replace(verrou,
+ 'main > :not(.switch,#spaceNotice,.method),.method > :not(#steps),#steps .guideActions,.recipeNav .print'))
 for(const f of ['favicon.ico','mesrecettes-192.png','confidentialite.html','conditions.html'])
  await copyFile(new URL(f,site),new URL(f,sortie))
