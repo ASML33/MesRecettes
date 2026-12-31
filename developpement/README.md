@@ -1,6 +1,20 @@
 # MesRecettes · Plan de travail DEV
 
-Le développement est isolé dans ce répertoire de la branche `dev`. GitHub Pages reste sur `main`. Les fichiers racine, le domaine, la configuration Google et les données de cuisine sont inchangés. Aucun déploiement automatique. Les fichiers d’origine se trouvent toujours à la racine du dépôt public.
+GitHub Pages reste sur `main`. Sur la branche `dev`, la recette à la racine reprend la version auditée `684ac7d` et les correctifs de séparation des comptes. Le tableau d’administration et le Worker de test restent dans `developpement/`. Aucun déploiement automatique de la recette DEV.
+
+## Recette et comptes sur navigateur partagé
+
+La recette attend la vérification du propriétaire Google et la lecture du dossier privé. La déconnexion ferme aussi les éditeurs des autres onglets. Le stockage de recette v2 sépare le mode sans compte et les comptes par identifiant Drive. Les minuteurs sont locaux. Sur un appareil partagé, se déconnecter avant de le céder. Une session valide peut reprendre automatiquement. La séparation dans l’interface ne protège pas contre la lecture directe du stockage d’un profil partagé.
+
+L’ancien stockage est conservé. Une réplique liée à un compte n’est proposée qu’à son propriétaire, pour le même dossier. Les différences sont soumises à confirmation. L’espace anonyme reste indépendant et son import passe par le menu de synchronisation. Les choix en attente sont conservés dans le navigateur et exclus du fichier Drive. Ne pas effacer le stockage pendant une migration ou une synchronisation en attente.
+
+La progression de référence provient des répliques Drive. En cas de modification hors ligne, chaque champ est comparé aux versions observées avant la modification. Si Drive a changé aussi, l’application suspend la publication de la recette et propose une comparaison. Les notes peuvent être conservées ensemble.
+
+### Rejouer les tests des comptes
+
+Depuis la racine du dépôt avec Python et Playwright installés, exécuter `python -m playwright install firefox chromium` puis `python developpement/tests/comptes.py`. Un nom de navigateur en argument limite l’exécution à ce moteur. Pour un Chromium local, définir `CHROMIUM_PATH`. Le script utilise des profils temporaires, des comptes fictifs, des réponses Drive simulées et un serveur sur la boucle locale pour le cache hors connexion. Aucun secret Google requis.
+
+Les 15 parcours de l’audit sont rejoués dans chaque navigateur. Trois contrôles complémentaires par moteur couvrent la migration, l’import volontaire et le changement de compte après saisie hors ligne. La configuration Google à la racine reste inchangée. Ne pas utiliser un compte de production pour qualifier DEV.
 
 ## Installer la liaison Drive et Cloudflare
 
