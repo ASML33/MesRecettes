@@ -855,9 +855,25 @@ async def expired_conflict(a):
     await a.login("A", wait=False)
     await a.waittext("Compare les modifications")
     assert a.data == before
-    await a.p.click("#reviewChanges")
+    await a.p.click("#accountButton")
+    await a.p.click("#menuProfile")
+    await a.p.click("#showSync")
+    for width in (1366, 390, 320):
+        await a.p.set_viewport_size({"width":width,"height":768})
+        await a.p.wait_for_selector("#accountPanel #reviewDrive")
+        assert await a.p.is_visible("#syncDrive")
+        assert await a.p.locator("#accountPanel").evaluate("el=>el.scrollWidth<=el.clientWidth")
+        await a.p.click("#reviewDrive")
+        await a.p.wait_for_selector("#resolvePanel[open]")
+        assert "18" in await a.p.inner_text("#driveValue")
+        assert "16" in await a.p.inner_text("#localValue")
+        await a.p.click("#resolvePanel [data-close]")
+        assert a.data == before
+    await a.p.click("#reviewDrive")
     await a.p.click("#preferLocal")
     await a.synced()
+    assert await a.p.is_hidden("#reviewDrive")
+    assert await a.p.is_hidden("#reviewChanges")
     assert a.writes[-1][-1]["guide"] == [16]
 
 

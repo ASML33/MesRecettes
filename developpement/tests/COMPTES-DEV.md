@@ -44,6 +44,12 @@ Depuis la racine DEV, lancer `node developpement/tests/serveur-comptes.mjs --exp
 
 Le renouvellement et les lectures Drive sont réels. L’échéance a été avancée dans la copie d’essai, sans révoquer l’autorisation Google. Les tests simulés couvrent aussi l’échéance dans le carnet ouvert, une erreur HTTP 401 pendant l’envoi, un autre compte présenté à la reprise, un conflit avec un autre appareil et le redémarrage après 31 jours simulés. Le parcours réel ne mesure ni une attente de 31 jours ni une expiration naturelle côté Google.
 
+## Comparaison dans la fenêtre Synchroniser · DEV
+
+Quand Drive a chargé une autre version et que des modifications locales attendent une décision, **Mon Compte → Profil et synchronisation → Synchroniser** affiche **Comparer les versions** directement au-dessus de **Synchroniser maintenant**. Le bouton du bandeau de la recette reste disponible lorsque la fenêtre est fermée. Les deux commandes ouvrent la même comparaison. « Décider plus tard » conserve les choix en attente.
+
+Le parcours simulé `expired_conflict` présente la progression locale à l’étape 16 et Drive à la 18. Dans Chromium et Firefox aux largeurs 1 366, 390 et 320 pixels, la comparaison s’ouvre depuis la fenêtre, sans débordement horizontal. Les deux valeurs sont visibles. Fermer sans choisir ne modifie pas Drive. Le choix local synchronise la 16 et retire les deux commandes de comparaison. Les 46 parcours ont réussi, dont le contrôle du cache Firefox rejoué seul après un délai de chargement local dépassé. La capture PC a servi à identifier le défaut. Aucun conflit de production n’a été résolu pendant les essais.
+
 ## Si un contrôle bloque
 
 - **origin_mismatch** ou **invalid_client** — vérifie le projet et les deux origines, puis laisse Google appliquer les changements. Utilise bien localhost et le port indiqué.
