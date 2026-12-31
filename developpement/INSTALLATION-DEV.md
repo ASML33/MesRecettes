@@ -36,9 +36,9 @@ Aucun accès général au Drive, aucune API Gmail ni clé API ne sont nécessair
 | Nom | MesRecettes DEV |
 | Utiliser ce client pour un agent basé sur l’IA | Laisser décoché |
 | Origines JavaScript autorisées | `https://mesrecettes-dev.laurent-068.workers.dev` |
-| URI de redirection autorisés | `http://127.0.0.1:43821/retour` |
+| URI de redirection autorisés | `http://127.0.0.1:43821/retour` et `https://mesrecettes-dev.laurent-068.workers.dev/retour-google` |
 
-La seconde adresse ramène l’autorisation sur le PC pendant l’installation. La recopier exactement. Cliquer sur **Créer** puis **Télécharger le fichier JSON**. Ce fichier contient un secret. Le conserver dans un dossier privé du PC hors de GitHub et des dossiers partagés. Ne jamais le joindre à une conversation.
+La redirection locale sert à l’installation sur PC. La redirection HTTPS sert à la connexion unique de la recette DEV. Conserver les origines locales déjà utilisées pour les essais. Cliquer sur **Créer** puis **Télécharger le fichier JSON**. Ce fichier contient un secret. Le conserver dans un dossier privé du PC hors de GitHub et des dossiers partagés. Ne jamais le joindre à une conversation.
 
 ## 4. Installer sur le PC Windows
 

@@ -18,7 +18,6 @@
 #lectures ul{list-style:none;padding:0 15px;margin:0}
 #lectures li{padding:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 #lectures li+li{border-top:1px solid var(--line)}
-#identification{display:flex;justify-content:center}
 #carnet :disabled{opacity:.55}
 #accountPanel #folderSetup{margin-top:18px}
 #accountButton::before{content:"DEV";font-size:.64rem;letter-spacing:.04em}

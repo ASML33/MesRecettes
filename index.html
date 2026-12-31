@@ -2393,7 +2393,7 @@ async function persist(s){
   const id=newID()
   const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt'])
   const info=await seal(key,{id,owner:s.owner,client:config.clientId,until:s.until,localSession:true})
-  const access=await seal(key,{id,token:s.token,email:s.email})
+  const access=await seal(key,{id,token:s.token,email:s.email,...(cuisineDev?{identite:s.identite}:{})})
   if(!valid())return
   const stored=await vault(store=>{
    if(!valid())return false
@@ -2470,7 +2470,8 @@ async function resumeDrive(){
   if(info.client!==cfg.clientId){forget();useGuest();display('Configuration modifiée. Reconnecte ton compte.','expired');return}
   if(info.until<=Date.now()){pauseDrive();return}
   config=cfg
-  await openDrive(access.token,info.until,{id,owner:info.owner})
+  if(cuisineDev&&!access.identite){pauseDrive('Confirme une fois ton compte pour activer la connexion unique.');return}
+  await openDrive(access.token,info.until,{id,owner:info.owner},access.identite,access.email)
  }catch{
   if(!valid())return
   if(local){rememberFailure();useGuest();display('Session indisponible. Reconnecte ton compte.','expired')}
@@ -2532,7 +2533,7 @@ function display(msg,mode='idle'){
  $('#showProfile').disabled=!owner||owner!==session?.owner
  $('#importGuest').hidden=!running||busy||!space||!owner||!hasGuestData()
  refreshNotice()
- $('#connectDrive').hidden=!!session||!config||loading||restoring||resumePending||!window.google?.accounts?.oauth2
+ $('#connectDrive').hidden=!!session||!config||loading||restoring||resumePending||(!cuisineDev&&!window.google?.accounts?.oauth2)
  $('#connectDrive').textContent=paused||hint?'Continuer avec Google':'Se connecter avec Google'
  $('#connectDrive').disabled=connecting
  $('#forgetAccount').textContent=paused?'Déconnexion':'Oublier ce compte'
@@ -2570,7 +2571,7 @@ function logout(message,expired=false,keepLocal=false){
  if(!resumePending&&!paused)useGuest()
  display(message,expired?'expired':'idle')
  if(menuFocused)badge.focus({preventScroll:true})
- if(panel.open&&!window.google?.accounts?.oauth2&&!resumePending)prepare()
+ if(panel.open&&!window.google?.accounts?.oauth2&&!resumePending&&!session)prepare()
 }
 function same(s){if(session!==s||s.abort.signal.aborted||s.savedId&&marker()!==s.savedId)throw tip('Session terminée.')}
 function mustPrivate(item){
@@ -2644,7 +2645,7 @@ async function configuration(){
  if(cuisineDev){
   const res=await fetch('/configuration',{cache:'no-store',signal:AbortSignal.timeout(15000)})
   if(!res.ok)throw Error()
-  return {clientId:(await res.json()).client}
+  return {clientId:(await res.json()).client,connecter:(await import('/connexion.js')).connecter}
  }
  const res=await fetch('./google.json',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)})
  if(!res.ok)throw Error()
@@ -2660,7 +2661,7 @@ async function prepare(){
  display('Vérification de la connexion…')
  try{
   const cfg=await configuration()
-  await script('https://accounts.google.com/gsi/client',()=>window.google?.accounts?.oauth2)
+  if(!cuisineDev)await script('https://accounts.google.com/gsi/client',()=>window.google?.accounts?.oauth2)
   config=cfg
   loading=false
   display(paused||hint?'Confirme avec Google pour reprendre la synchronisation.':readLocal()?'Reconnecte ton compte pour synchroniser les modifications.':'Choisis ton compte, puis le dossier où enregistrer tes données.')
@@ -2693,14 +2694,11 @@ if(cuisineDev){
   const s=session
   if(!s?.owner||!s.email)return
   try{
-   const [{creerCarnet}]=await Promise.all([
-    import('/carnet.js'),
-    script('https://accounts.google.com/gsi/client',()=>window.google?.accounts?.id)
-   ])
+   const {creerCarnet}=await import('/carnet.js')
    same(s)
    carnet??=creerCarnet()
    showWindow(carnet.dialog)
-   carnet.ouvrir(s,config.clientId)
+   carnet.ouvrir(s,()=>{if(session===s)pauseDrive()})
   }catch{if(session===s)alert('Espace indisponible. Réessaie dans un instant.')}
  }
  $('#monCarnet').onclick=ouvrir
@@ -2750,18 +2748,18 @@ function metadata(s,id){
 }
 async function authorize(response){
  connecting=false
- if(response.error||!response.access_token||!google.accounts.oauth2.hasGrantedAllScopes(response,scope)){
+ if(response.error||!response.access_token||(cuisineDev?!response.id_token:!google.accounts.oauth2.hasGrantedAllScopes(response,scope))){
   display('Accès à Drive non accordé. La recette reste disponible sur cet appareil.','error');return
  }
  const duration=Number(response.expires_in)*1000-15000
  if(!Number.isFinite(duration)||duration<=0){display('Autorisation trop courte. Réessaie.','error');return}
- return openDrive(response.access_token,Date.now()+duration)
+ return openDrive(response.access_token,Date.now()+duration,null,response.id_token,response.email)
 }
-async function openDrive(token,until,saved){
+async function openDrive(token,until,saved,identite,email){
  const duration=until-Date.now()
  const resuming=paused?owner:''
  if(!resuming&&(!saved||!owner||owner!==saved.owner))lockRecipe()
- const s=session={token,abort:new AbortController(),until,resuming,savedId:saved?.id,expected:saved?.owner}
+ const s=session={token,identite,abort:new AbortController(),until,resuming,savedId:saved?.id,expected:saved?.owner}
  expiry=setTimeout(()=>{if(session===s)pauseDrive()},duration)
  busy=true
  display('Recherche de ton dossier MesRecettes…')
@@ -2769,6 +2767,7 @@ async function openDrive(token,until,saved){
   const {user}=await request(s,root+'about?fields=user(permissionId,emailAddress,displayName,photoLink)')
   same(s)
   if(!validID(user?.permissionId))throw tip('Impossible d’identifier le compte Drive.')
+  if(cuisineDev&&(!email||email.toLowerCase()!==user.emailAddress?.toLowerCase()))throw tip('Compte Drive différent de l’identité Google.')
   if(resuming&&(user.permissionId!==resuming||owner!==resuming||offlineId&&offlineId!==marker()))throw tip('Compte différent. Choisis le même compte ou déconnecte la recette.')
   if(saved&&saved.owner!==user.permissionId){forget();throw tip('Compte différent. Reconnecte ton compte Google.')}
   s.email=user.emailAddress||''
@@ -2812,8 +2811,16 @@ $('#connectDrive').onclick=()=>{
   const attempt=++epoch
   rememberHelp.textContent=''
   connecting=true;display('Choisis ton compte dans la fenêtre Google.')
+  if(cuisineDev){
+   config.connecter(config.clientId,scope,hint).then(r=>{if(attempt===epoch)authorize(r)},e=>{
+    if(attempt!==epoch)return
+    connecting=false
+    display(e.name==='Error'?e.message:'Connexion interrompue. Réessaie.','error')
+   })
+   return
+  }
   const client=google.accounts.oauth2.initTokenClient({
-   client_id:config.clientId,scope:cuisineDev?'openid email '+scope:scope,include_granted_scopes:false,callback:r=>{if(attempt===epoch)authorize(r)},
+   client_id:config.clientId,scope,include_granted_scopes:false,callback:r=>{if(attempt===epoch)authorize(r)},
    error_callback:()=>{if(attempt!==epoch)return;connecting=false;display('Fenêtre fermée ou bloquée. Autorise les fenêtres Google puis réessaie.','error')}
   })
   client.requestAccessToken(hint?{prompt:'',login_hint:hint}:{prompt:'select_account'})

@@ -1,6 +1,8 @@
 """Interface principale DEV. Construire avec node apercu/cuisine.mjs avant ce test hors ligne."""
 from pathlib import Path
 import os
+import base64, hashlib, time
+from urllib.parse import parse_qs, urlsplit, urlencode
 from playwright.sync_api import sync_playwright, expect
 web=Path(__file__).parent.parent/'webdev'
 base='https://mesrecettes-dev.simulation.workers.dev/'
@@ -8,12 +10,17 @@ def repondre(route):
     url=route.request.url.split('?')[0]
     def js(body):
         route.fulfill(content_type='application/javascript',body=body)
-    if url=='https://accounts.google.com/gsi/client':
-        return js("""window.google={accounts:{oauth2:{
-          initTokenClient:({callback})=>({requestAccessToken:()=>callback({access_token:'essai',expires_in:3600})}),
-          hasGrantedAllScopes:()=>true},id:{initialize:({callback})=>window.test=callback,
-          renderButton:el=>{el.textContent='Valider';el.onclick=()=>window.test({credential:'identite'})}}}}""")
+    if url=='https://accounts.google.com/o/oauth2/v2/auth':
+        q=parse_qs(urlsplit(route.request.url).query)
+        assert q['redirect_uri']==[base+'retour-google']
+        assert q['response_type']==['id_token token']
+        demandes.append(q['nonce'][0])
+        rep=urlencode(dict(state=q['state'][0],scope=q['scope'][0],access_token='essai',id_token='identite',expires_in=3600))
+        return route.fulfill(content_type='text/html',body='<script>location.replace("'+base+'retour-google#'+rep+'")</script>')
+    if url==base+'retour-google':
+        return route.fulfill(content_type='text/html',body='<script src="/retour-google.js"></script>')
     if url=='https://www.googleapis.com/drive/v3/about':
+        assert route.request.headers['authorization']=='Bearer essai'
         return route.fulfill(json={'user':{'permissionId':'12345678901234567','emailAddress':'a@example.org'}})
     if url=='https://www.googleapis.com/drive/v3/files':
         assert 'cuisine-test-v1' in route.request.url
@@ -25,6 +32,10 @@ def repondre(route):
         return route.fulfill(json={'client':'dev'})
     if path.startswith('api/'):
         assert route.request.headers['authorization']=='Bearer identite'
+        if path=='api/connexion':
+            assert route.request.post_data_json=={'nonce':demandes[-1]}
+            empreinte=base64.urlsafe_b64encode(hashlib.sha256(b'essai').digest()[:16]).decode().rstrip('=')
+            return route.fulfill(json={'email':'a@example.org','exp':time.time()+3600,'at_hash':empreinte})
         if path=='api/partages':
             data=route.request.post_data_json
             if data['action']=='liste':
@@ -54,7 +65,8 @@ with sync_playwright() as pw:
         errs=[]
         p.on('pageerror',lambda e:errs.append(str(e)))
         p.on('dialog',lambda d:d.accept())
-        p.route('**/*',repondre)
+        demandes=[]
+        p.context.route('**/*',repondre)
         p.goto(base+'cuisine/'+('?session=onglet' if width==320 else ''))
         p.click('#accountButton')
         p.click('#connectDrive')
@@ -65,7 +77,6 @@ with sync_playwright() as pw:
             p.click('#monCarnet')
         else:
             p.click('#carnetConnexion')
-        p.get_by_text('Valider',exact=True).click()
         expect(p.locator('#editerCarnet [name=recettes]')).to_have_value('poires')
         p.fill('#editerCarnet [name=recettes]','crumble')
         p.click('#editerCarnet button')
@@ -88,6 +99,7 @@ with sync_playwright() as pw:
         p.click('#carnet [data-close]')
         p.click('#accountButton')
         p.click('#monCarnet')
+        assert len(demandes)==1
         p.click('#carnet [data-close]')
         p.click('#accountButton')
         p.click('#menuLogout')

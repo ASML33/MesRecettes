@@ -14,7 +14,8 @@ export async function identiteGoogle(token, audience, jwks=keys, nonce) {
     verifier(typeof p.sub === 'string' && p.sub.length && p.sub.length <= 255)
     if(nonce)verifier(p.nonce===nonce)
     verifier(p.aud === audience && (!p.azp || p.azp === audience))
-    return {sub:p.sub,email:p.email_verified===true?p.email:null}
+    return {sub:p.sub,email:p.email_verified===true?p.email:null,
+      ...(nonce?{exp:p.exp,at_hash:p.at_hash}:{})}
   } catch { throw new Refus(401,'Connexion Google à renouveler.') }
 }
 export async function turnstile(token, secret, hostname, action, send=fetch) {

@@ -17,9 +17,11 @@ export function verifierClient(fichier){
   const c=fichier.web
   exiger(c && clientDev(c.client_id) && c.project_id==='mesrecettes-dev'
     && c.client_secret,'Choisis le JSON du client Web du projet mesrecettes-dev. Tout autre projet est refusé.')
-  exiger(c.redirect_uris?.length===1 && c.redirect_uris[0]===retour,'URI de redirection unique attendue : '+retour)
-  exiger(c.javascript_origins?.length===1 && origineDev(c.javascript_origins[0]) && c.javascript_origins[0]===origineAttendue,
-    'Origine JavaScript unique attendue : '+origineAttendue)
+  exiger(c.redirect_uris?.includes(retour)&&c.redirect_uris.every(u=>[retour,origineAttendue+'/retour-google'].includes(u)),
+    'Vérifie les adresses de retour DEV.')
+  exiger(origineDev(origineAttendue)&&c.javascript_origins?.includes(origineAttendue)&&
+    c.javascript_origins.every(u=>[origineAttendue,'http://localhost','http://localhost:43822'].includes(u)),
+    'Vérifie les origines DEV.')
   return c
 }
 function wrangler(args){
@@ -85,7 +87,7 @@ async function installer(){
   try{
     const chemin=(await question('Glisse le fichier JSON du client Web DEV ici puis appuie sur Entrée.')).replace(/^["']|["']$/g,'')
     const c=verifierClient(JSON.parse(await readFile(chemin,'utf8')))
-    const origin=c.javascript_origins[0]
+    const origin=c.javascript_origins.find(u=>origineDev(u))
     console.log('Projet Google : '+c.project_id+'\nWorker de test : '+origin)
     const test=(await question('Adresse Google du deuxième testeur (Entrée pour le propriétaire seul)')).toLowerCase()
     exiger(!test||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(test),'Adresse de test non valide.')

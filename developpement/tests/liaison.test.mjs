@@ -63,7 +63,7 @@ test('Moteur Cloudflare local, jetons signés de test, deux comptes et modificat
   const ids=await preparerDrive('test',send)
   const {privateKey,publicKey}=await generateKeyPair('RS256')
   const jwk={...await exportJWK(publicKey),kid:'k',alg:'RS256'}
-  const token=async sub=>new SignJWT({sub,email:sub+'@example.invalid',email_verified:true})
+  const token=async (sub,claims={})=>new SignJWT({sub,email:sub+'@example.invalid',email_verified:true,...claims})
     .setProtectedHeader({alg:'RS256',kid:'k'}).setAudience(client).setIssuer('https://accounts.google.com')
     .setIssuedAt().setExpirationTime('5m').sign(privateKey)
   const {outputFiles}=await build({entryPoints:['liaison/cloudflare.mjs'],bundle:true,format:'esm',write:false,external:['cloudflare:workers']})
@@ -93,6 +93,13 @@ test('Moteur Cloudflare local, jetons signés de test, deux comptes et modificat
     return {code:r.status,...JSON.parse(resultat)}
   }
   const a=await token('chef'),b=await token('test')
+  const nonce=crypto.randomUUID()
+  const preuve=await token('chef',{nonce,at_hash:'simulation'})
+  assert.equal((await appel(preuve,'connexion',{nonce})).email,'chef@example.invalid')
+  assert.equal((await appel(preuve,'connexion',{nonce:crypto.randomUUID()})).code,401)
+  assert.equal((await appel(preuve,'connexion',{})).code,400)
+  assert.equal((await appel(await token('tiers',{nonce,at_hash:'simulation'}),'connexion',{nonce})).code,403)
+  assert.equal((await mf.dispatchFetch(origine+'/retour-google')).headers.get('Cache-Control'),'no-store')
   assert.equal((await mf.dispatchFetch('https://mesrecettes.rondolat.com/configuration')).status,503)
   const config=await (await mf.dispatchFetch(origine+'/configuration')).json()
   assert.deepEqual(Object.keys(config).sort(),['client','turnstile'])

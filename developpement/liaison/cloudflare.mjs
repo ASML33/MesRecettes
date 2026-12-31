@@ -20,10 +20,16 @@ export class CoordinationDev extends DurableObject {
     const jeton=req.headers.get('authorization')?.match(/^Bearer ([^\s]+)$/)?.[1]
     if(!jeton)return refus(401,'Connecte-toi avec ton compte de test.')
     try{
-      const identite=await identiteGoogle(jeton,env.GOOGLE_CLIENT_ID)
+      const chemin=new URL(req.url).pathname
+      const nonce=chemin==='/api/connexion'?(await req.json().catch(()=>null))?.nonce:undefined
+      if(chemin==='/api/connexion'&&(typeof nonce!=='string'||!/^[a-f0-9-]{36}$/.test(nonce)))return refus(400)
+      const identite=await identiteGoogle(jeton,env.GOOGLE_CLIENT_ID,undefined,nonce)
       if(!identite.email || (identite.sub!==env.OWNER_SUB &&
         identite.email.toLowerCase()!==env.TEST_EMAIL?.toLowerCase()))return refus(403,'Compte hors du groupe de test.')
-      const chemin=new URL(req.url).pathname
+      if(chemin==='/api/connexion'){
+        const {email,at_hash,exp}=identite
+        return at_hash?repondre({email,at_hash,exp}):refus(401)
+      }
       if(chemin==='/api/verification'){
         if(!env.TURNSTILE_SECRET || !env.TURNSTILE_SITE)return refus(503,'Turnstile non configuré.')
         const {preuve}=await req.json()
@@ -71,6 +77,12 @@ export default {
     const u=new URL(req.url)
     if(env.STAGE!=='dev' || !origineDev(u.origin) || u.origin!==env.DEV_ORIGIN || !config(env))
       return refus(503,'MesRecettes DEV en attente de configuration.')
+    if(u.pathname==='/retour-google'&&req.method==='GET'){
+      return new Response('<!doctype html><html lang="fr"><meta charset="utf-8"><title>MesRecettes DEV</title><body>Connexion en cours…<script src="/retour-google.js"></script></body></html>',{headers:{
+        'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer',
+        'Content-Security-Policy':"default-src 'none'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+        'X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex'}})
+    }
     if(u.pathname==='/configuration' && req.method==='GET'){
       return repondre({client:env.GOOGLE_CLIENT_ID,turnstile:env.TURNSTILE_SECRET?env.TURNSTILE_SITE||null:null})
     }

@@ -7,7 +7,7 @@ export function creerCarnet(){
   const champs=Object.keys(limites), brouillons=new Map()
   const valeurs=()=>Object.fromEntries(champs.map(k=>[k,form.elements[k].value]))
   const contientSaisie=()=>base&&champs.some(k=>base[k]!==form.elements[k].value)
-  let session,identite,compte,drive,base,controle,occupe=false,conflit=false
+  let session,expirer,compte,drive,base,controle,occupe=false,conflit=false
   function etat(id,msg='',erreur=false){
     const cible=$(id)
     cible.textContent=msg
@@ -28,13 +28,13 @@ export function creerCarnet(){
       if(!signal.aborted)etat(id,texte)
     }catch(e){
       if(signal.aborted)return
-      if(e.status===401){identite=null;$('identification').hidden=false}
+      if(e.status===401){expirer();return}
       etat(id,e.name==='Error'?e.message:'Connexion interrompue. Actualise avant de réessayer.',true)
     }finally{if(!signal.aborted)verrou(false)}
   }
   async function api(route,body={}){
     const {signal}=controle
-    const r=await fetch('/api/'+route,{method:'POST',headers:{Authorization:'Bearer '+identite,'Content-Type':'application/json'},
+    const r=await fetch('/api/'+route,{method:'POST',headers:{Authorization:'Bearer '+session.identite,'Content-Type':'application/json'},
       signal:AbortSignal.any([signal,AbortSignal.timeout(35000)]),cache:'no-store',redirect:'error',body:JSON.stringify(body)})
     const data=await r.json()
     signal.throwIfAborted()
@@ -102,7 +102,6 @@ export function creerCarnet(){
   async function charger(){
     const c=await api('compte')
     if(c.email?.toLowerCase()!==session.email.toLowerCase()||!c.profil)throw Error('Choisis le même compte Google que pour la recette.')
-    $('identification').hidden=true
     if(c.role==='visiteur'){
       $('rejoindre').hidden=false
       return ''
@@ -131,20 +130,14 @@ export function creerCarnet(){
     }
     return ''
   }
-  function ouvrir(s,client_id){
-    if(session===s){if(drive&&!occupe&&!$('recu').hidden)recevoir();return}
+  function ouvrir(s,fin){
+    if(session===s&&drive){if(!occupe&&!$('recu').hidden)recevoir();return}
+    if(occupe)return
     session=s
+    expirer=fin
     controle=new AbortController()
-    const {signal}=controle
     $('identiteCarnet').textContent=s.email+' · DEV'
-    $('identification').hidden=false
-    etat('etatCarnet','Confirme ton identité avec le même compte Google pour accéder à ton espace.')
-    google.accounts.id.initialize({client_id,auto_select:false,callback:r=>{
-      if(!r.credential||signal.aborted||occupe)return
-      identite=r.credential
-      agir('etatCarnet','Ouverture de ton espace…',charger)
-    }})
-    google.accounts.id.renderButton($('identification'),{theme:'outline',size:'large',locale:'fr',width:230})
+    agir('etatCarnet','Ouverture de ton espace…',charger)
   }
   $('rejoindre').onsubmit=e=>{
     e.preventDefault()
@@ -265,11 +258,11 @@ export function creerCarnet(){
     if(!conserver)brouillons.clear()
     controle?.abort()
     dialog.close()
-    session=identite=compte=drive=base=controle=null
+    session=expirer=compte=drive=base=controle=null
     verrou(false)
     for(const f of dialog.querySelectorAll('form'))f.reset()
     for(const d of dialog.querySelectorAll('details'))d.open=false
-    for(const id of ['identification','identiteCarnet','accesCarnet','lectures','listeCarnet'])$(id).replaceChildren()
+    for(const id of ['identiteCarnet','accesCarnet','lectures','listeCarnet'])$(id).replaceChildren()
     for(const n of dialog.querySelectorAll('[role=status]'))n.textContent=''
     $('contenuCarnet').hidden=$('rejoindre').hidden=true
   }
