@@ -47,9 +47,9 @@ Les 15 parcours de l’audit sont rejoués dans chaque navigateur. Trois contrô
 | Lot | État en développement | Prochaine vérification |
 | --- | --- | --- |
 | Recette publique et synchronisation Drive | En production, reprise locale après expiration | Tester une expiration naturelle et un conflit hors ligne entre appareils sur DEV |
-| Espaces personnels Google ou stockage local sans compte | Arborescence et export testés avec des données fictives | Vérifier les permissions des espaces complets, distincts du dossier de la recette publique |
+| Espaces personnels Google ou stockage local sans compte | [Deux Drive réels qualifiés sur DEV](tests/ESPACES-DRIVE-DEV.md). Export local disponible dans l’aperçu | Tester sur deux appareils et traiter les conflits simultanés |
 | Administration des recettes | Catalogue Drive et accès par rôle implémentés | Tester les révisions sur le Worker distant |
-| Superadministration et gestion des inscriptions | Registre Drive privé et contrôles du Worker testés localement | Vérifier les deux identités Google sur DEV |
+| Superadministration et gestion des inscriptions | [Droits vérifiés sur le Worker avec deux comptes réels](tests/SESSIONS-DEV.md) | Observer une expiration naturelle |
 | Alerte de première publication | Essai facultatif dans l’aperçu | Étudier une préférence privée conservée entre visites |
 | Annuaire personnel | Reporté, périmètre à définir | Préciser les contacts attendus et les règles de partage |
 | Édition complète et partage de recettes | À développer | Qualifier ingrédients, images, étapes et minuteurs |
@@ -93,9 +93,9 @@ Ouvrir ensuite `MesRecettes-DEV.html`. Le générateur lit uniquement la photo i
 - Les tests du Worker utilisent le moteur local Cloudflare, deux identités signées pour l’essai et des réponses réseau simulées. Lancer aussi `python tests/connexion.py` pour contrôler le tableau de test sur Firefox et Chromium sans accès réel à Google.
 - `liaison/` contient le code de déploiement, le connecteur Drive et le Worker. Seul `webdev/` fournit les fichiers statiques de ce Worker. L’aperçu autonome et les fichiers de la recette restent à part.
 
-## 2 · Mon espace — organisation validée et essai local
+## 2 · Mon espace — Drive privé sur DEV et aperçu local
 
-Les droits du tableau sont validés. Chaque membre a le même espace personnel. Les deux rôles d’administration y voient aussi le dossier collectif. Le propriétaire garde la maîtrise des habilitations. Un contributeur ne voit jamais le répertoire personnel d’un autre compte.
+Sur le [tableau DEV](https://mesrecettes-dev.laurent-068.workers.dev/), choisir **Ouvrir mon Drive personnel** avec le compte connecté. Chaque membre actif dispose de sa propre racine privée et des mêmes six sous-dossiers. Le surnom privé est distinct du surnom d’inscription. Les deux espaces administratifs sont présentés séparément dans le tableau et ne font pas partie du dossier personnel. Voir le [guide et les essais réels](tests/ESPACES-DRIVE-DEV.md).
 
 | Sous-dossier de MesRecettes | Membre | Administrateur | Superadministrateur |
 | --- | --- | --- | --- |
@@ -136,7 +136,7 @@ Le module `api/membres.mjs` applique les règles dans l’aperçu et le Worker. 
 ## 3 · Identité et stockage Drive — qualification à distance
 
 1. Installer le Worker isolé et le client Google du projet DEV selon le guide. Vérifier la connexion Google du propriétaire et l’inscription facultative du second compte. Aucun utilisateur de production ne doit être importé.
-2. Contrôler les dossiers Administration et Superadministration. Pour ce test, seul le Worker intervient sur les fichiers du propriétaire, les administrateurs passent par le site. Les raccourcis et les espaces personnels restent au stade de l’aperçu.
+2. Contrôler les dossiers Administration et Superadministration. Le Worker gère le registre et le catalogue du propriétaire. Chaque membre accède directement à ses fichiers personnels dans son navigateur. Les raccourcis partagés restent à développer.
 3. Vérifier une publication, une révocation, une suspension et une désinscription. Confirmer que seul le propriétaire voit le registre. Tester la reprise après expiration de l’autorisation Drive.
 4. Si les contributions directes dans Drive sont ouvertes ultérieurement, isoler les contributions des publications et réconcilier aussi les permissions Drive lors des changements de rôle. Ne jamais donner de droit direct sur le catalogue officiel ou le registre.
 5. Contrôler les conflits de versions depuis deux onglets puis les pannes réseau et les restaurations. Les tests locaux vérifient déjà les éditions concurrentes et le refus des fichiers partagés.

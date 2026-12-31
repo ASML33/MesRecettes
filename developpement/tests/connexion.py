@@ -22,7 +22,7 @@ def tester(b):
               renderButton:el=>{el.textContent='Tester Google';el.onclick=()=>window.ok({credential:'simulation'})}
             }}}""")
         cible=req.url.removeprefix(base)
-        if cible in ['/','/app.js','/style.css']:
+        if cible in ['/','/app.js','/style.css','/personnel.js','/drive-personnel.js']:
             return route.fulfill(path=web/('index.html' if cible=='/' else cible[1:]))
         if cible=='/configuration':return route.fulfill(json={'client':'simulation'})
         if not cible.startswith('/api/'):return route.abort()

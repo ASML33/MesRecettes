@@ -1,5 +1,6 @@
-'use strict'
+import {espacePersonnel} from './personnel.js'
 const $=id=>document.getElementById(id)
+const personnel=espacePersonnel()
 let session='',config,busy=false
 const noms={superadmin:'Propriétaire',admin:'Administrateur',membre:'Membre',visiteur:'Compte de test',suspendu:'Compte suspendu'}
 function element(type,texte,classe=''){
@@ -59,6 +60,7 @@ function reprendre(){
 $('creation').oninput=sauvegarder
 $('annuler').onclick=()=>{formulaire();sauvegarder()}
 function masquer(){
+  personnel.fermer()
   compte=null
   $('app').hidden=true
   $('membres').replaceChildren()
@@ -81,6 +83,7 @@ function expirer(message){
 }
 $('renouveler').onclick=()=>expirer('Session à renouveler.')
 $('quitter').onclick=()=>{
+  if(!personnel.peutQuitter())return
   if(admin(compte)&&($('titre').value||$('resume').value||edition)&&
     !confirm('Quitter et effacer la saisie non envoyée de ce compte ?'))return
   if(compte){
@@ -219,6 +222,7 @@ async function actualiser(){
     $('membres').replaceChildren(...gestion.membres.map(afficherMembre))
   }
   $('app').hidden=false
+  personnel.afficher(c,config.client)
   $('connexion').hidden=true
   if(config.turnstile && $('protection').hidden){
     $('protection').hidden=false

@@ -2,7 +2,7 @@
 <html lang="fr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MesRecettes · Essais Drive</title><link rel="stylesheet" href="/style.css">
-<script src="/app.js" defer></script></head>
+<script src="/app.js" type="module"></script></head>
 <body>
 <header><div class="bar"><strong><span>Mes</span>Recettes</strong><small>DEV</small><button hidden id="quitter">Déconnexion</button></div></header>
 <main>
@@ -27,6 +27,24 @@
 <button class="primaire">Confirmer mon inscription</button></form>
 <button id="supprimer" hidden>Supprimer mon inscription</button>
 </section>
+<section id="personnel" hidden>
+<p class="rubrique">PRIVÉ · DEV</p>
+<h2>Mon espace personnel</h2>
+<p>Ouvre ton propre Drive pour créer ou retrouver « MesRecettes · Espace personnel DEV ». Les six dossiers restent privés. Utilise uniquement des données fictives. Chaque enregistrement conserve les versions précédentes dans ton Drive.</p>
+<div class="ligne"><button id="autoriser" class="primaire">Ouvrir mon Drive personnel</button>
+<button id="fermerDrive" hidden>Fermer mon espace</button></div>
+<p id="etatDrive" role="status"></p>
+<form id="prive" hidden autocomplete="off">
+<div class="ligne"><a id="dossierPrive" target="_blank" rel="noopener noreferrer">Voir mon dossier privé ↗</a>
+<button type="button" id="relire">Relire mon Drive</button></div>
+<label>Profil · Surnom privé<input name="profil" maxlength="32"></label>
+<label>Notes<textarea name="notes" rows="4" maxlength="1500"></textarea></label>
+<label>Mes recettes<textarea name="recettes" rows="4" maxlength="8000" placeholder="Titre, ingrédients et préparation"></textarea></label>
+<label>Recettes reçues<textarea name="recues" rows="3" maxlength="8000" placeholder="Recettes à conserver dans mon carnet"></textarea></label>
+<label>Favoris<textarea name="favoris" rows="2" maxlength="4000" placeholder="Un titre par ligne"></textarea></label>
+<p>Le dossier MesCourses est réservé à une prochaine version.</p>
+<button class="primaire">Enregistrer dans mon Drive</button>
+</form></section>
 <section id="comptes" hidden><h2>Superadministration</h2><p>Registre privé du propriétaire</p><div id="membres"></div></section>
 <section><h2>Catalogue de test</h2><p>La publication est visible uniquement dans cet espace de test.</p>
 <form id="creation" hidden autocomplete="off">

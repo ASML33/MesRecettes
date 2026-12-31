@@ -63,7 +63,8 @@ Le client OAuth et le jeton de renouvellement sont transmis à Cloudflare comme 
 
 2. Créer un brouillon fictif, le publier et recharger la page. Se reconnecter si nécessaire. La fiche doit rester visible. Cette publication reste dans le test. Le site de production ne reçoit aucune modification.
 3. Avec le deuxième compte autorisé, vérifier que les brouillons et le registre sont invisibles. Confirmer l’inscription. Depuis le compte propriétaire, actualiser la liste, nommer ce membre administrateur puis lui retirer les droits. Actualiser le second écran à chaque changement. Tester une modification sur la même version dans deux onglets. La seconde doit être refusée.
-4. Le dossier du propriétaire reste privé même avec deux comptes. Les droits passent par le Worker. Ne pas partager, déplacer ni modifier les fichiers du test manuellement. La sérialisation des modifications protège les requêtes de l’application, sans empêcher les éditions directes dans Drive. Les espaces personnels, les raccourcis partagés et la messagerie restent hors de ce premier raccordement.
+4. Le dossier administratif du propriétaire reste privé. Ne pas partager, déplacer ni modifier les fichiers du test manuellement. Le Worker sérialise les écritures du registre et du catalogue. Les raccourcis partagés et la messagerie restent hors de ce raccordement.
+5. Pour les [espaces personnels](tests/ESPACES-DRIVE-DEV.md), sélectionner **Ouvrir mon Drive personnel** sous le rôle actif. Chaque membre autorise séparément son propre Drive avec le client Web DEV existant. Ne pas fournir son autorisation personnelle à l’installateur ou au Worker. La politique de sécurité de `webdev/_headers` autorise les appels directs à `https://www.googleapis.com`. Le nouveau formulaire demande les deux modules JavaScript de `webdev/` en plus de `app.js`.
 
 ## 6. Tester Turnstile séparément
 

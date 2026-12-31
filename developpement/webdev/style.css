@@ -22,7 +22,12 @@ button,a,input{font:inherit;color:inherit}
 button,a{border-radius:24px;padding:10px 15px;cursor:pointer;background:white;font-size:.92rem;font-weight:600;border:1px solid #b5c8bd;min-height:44px}
 .primaire{background:#145340;color:white}
 button:hover,a:hover{filter:brightness(.93)}button:disabled{opacity:.5;cursor:progress}
-input{display:block;width:100%;border-radius:10px;border:1px solid #9db4a6;padding:11px;margin:6px 0 14px}
+input,textarea{display:block;width:100%;border-radius:10px;border:1px solid #9db4a6;padding:11px;margin:6px 0 14px;font:inherit;color:inherit}
+textarea{resize:vertical}
+#personnel .rubrique{margin-top:0}
+#etatDrive{font-weight:600}
+#etatDrive.erreur{color:#8f2d13}
+#prive label{display:block;margin-top:16px}
 form,article{margin-top:16px;padding:16px 0;border-top:1px solid #d9e3da}
 #supprimer{margin-top:16px;color:#942c19}
 footer{padding:10px 0 36px;font-size:.87rem}
