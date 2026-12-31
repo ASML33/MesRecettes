@@ -8,7 +8,7 @@
 
 ## Prochaines étapes proposées sur DEV
 
-1. **Qualifier les droits du catalogue sur le Worker DEV.** Vérifier la liaison existante avant toute installation. Utiliser le propriétaire, un second compte de test et un navigateur anonyme. Publier une fiche fictive, retirer les droits du contributeur et vérifier le refus de sa prochaine modification. Seul le propriétaire doit pouvoir consulter le registre. Voir le [guide de liaison](INSTALLATION-DEV.md).
+1. **Compléter la qualification des sessions.** Le [tableau DEV](https://mesrecettes-dev.laurent-068.workers.dev/) a été installé et testé avec deux comptes Google réels. La révocation, le traitement du refus et la reprise de saisie par le bon compte sont [documentés ici](tests/SESSIONS-DEV.md). Il reste à observer une expiration naturelle et la propagation des droits sur deux appareils distincts.
 2. **Tester la récupération après incident.** Sur des copies privées de test, modifier la même note hors ligne sur PC et Android, puis reconnecter les deux appareils. Vérifier la comparaison et la conservation des deux textes. Tester aussi le renouvellement après une expiration naturelle et la restauration d’une révision du catalogue.
 3. **Construire l’éditeur autour d’une deuxième recette.** Stabiliser les identifiants de recette et d’étape, puis couvrir ingrédients, unités, photos, étapes et minuteurs. Comparer les quantités, l’impression et le mode hors connexion à l’entremets de référence. Une révision doit conserver les notes privées de chaque compte.
 

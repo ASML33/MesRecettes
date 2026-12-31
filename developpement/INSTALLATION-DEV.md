@@ -73,6 +73,9 @@ Recharger l’espace de test et se connecter. Le message **Turnstile validé cô
 
 ## Dépannage et arrêt
 
+- **Droits modifiés** — vérifier l’adresse affichée sous le rôle. Le tableau relit les droits à la réception d’un signal de gestion entre onglets, au retour au premier plan et toutes les 30 secondes si la page est visible. Un refus administratif déclenche une nouvelle lecture. Si celle-ci échoue, utiliser « Revérifier mes droits ».
+- **Session du tableau expirée** — garder l’onglet ouvert et sélectionner le même compte Google. Vérifier la saisie récupérée et l’état du catalogue avant d’enregistrer. « Renouveler la session » permet de répéter ce parcours. « Déconnexion » efface la saisie locale du compte actif. Voir les [contrôles et limites](tests/SESSIONS-DEV.md).
+
 - **Fichier refusé** — vérifier le projet, le type Web et l’unique valeur de chaque adresse dans le JSON téléchargé. Ne jamais retoucher les identifiants à la main.
 - **origin_mismatch ou redirect_uri_mismatch** — comparer schéma, hôte, port et chemin avec l’étape 3. Attendre la prise en compte des réglages Google.
 - **Accès refusé** — vérifier le compte du navigateur, la liste Google des testeurs et le compte facultatif déclaré au programme.

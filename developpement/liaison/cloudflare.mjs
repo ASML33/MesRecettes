@@ -46,8 +46,13 @@ export class CoordinationDev extends DurableObject {
           // L’identité provient du jeton déjà vérifié pour cette requête.
           const resultat=await serveur(async()=>identite)(req,outils)
           if(resultat.status===503)this.token=null
-          if(chemin==='/api/compte' && resultat.ok && identite.sub===env.OWNER_SUB)
-            return repondre({...await resultat.json(),dossier:ids.root})
+          if(chemin==='/api/compte' && resultat.ok){
+            // Clé stable propre au tableau, indépendante des changements d’adresse.
+            const empreinte=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(env.DEV_ORIGIN+'|'+identite.sub))
+            const profil=Array.from(new Uint8Array(empreinte),x=>x.toString(16).padStart(2,'0')).join('')
+            return repondre({...await resultat.json(),profil,email:identite.email,
+              ...(identite.sub===env.OWNER_SUB?{dossier:ids.root}:{})})
+          }
           return resultat
         }catch(e){this.token=null;return erreur(e)}
       })

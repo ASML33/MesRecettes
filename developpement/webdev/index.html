@@ -9,6 +9,7 @@
 <p class="rubrique">ESPACE DE TEST</p><h1>Google Drive et Cloudflare</h1>
 <p>Seuls les comptes de test autorisés peuvent ouvrir cet espace. Utilise des recettes fictives.</p>
 <div id="etat" role="status">Vérification du Worker…</div>
+<button id="reessayer" hidden>Revérifier mes droits</button>
 <section id="connexion">
 <h2>Connexion au compte de test</h2>
 <p>Google confirme ton identité. L’inscription est facultative. Avant de la confirmer, tu peux consulter les informations demandées.</p>
@@ -17,6 +18,8 @@
 <div id="app" hidden>
 <section>
 <h2 id="role"></h2>
+<p id="identite"></p>
+<button id="renouveler">Renouveler la session</button>
 <div class="ligne"><button id="actualiser">Actualiser depuis Drive</button><a id="ouvrir" hidden target="_blank" rel="noopener noreferrer">Dossier de test ↗</a></div>
 <form id="inscription" hidden>
 <p>L’inscription enregistre ton identifiant Google, ton adresse vérifiée, ton surnom, la date et tes droits dans le registre privé du propriétaire. Aucune note personnelle n’est transférée. Tu peux te désinscrire depuis cet écran, sauf si tu es propriétaire.</p>
@@ -26,10 +29,12 @@
 </section>
 <section id="comptes" hidden><h2>Superadministration</h2><p>Registre privé du propriétaire</p><div id="membres"></div></section>
 <section><h2>Catalogue de test</h2><p>La publication est visible uniquement dans cet espace de test.</p>
-<form id="creation" hidden>
+<form id="creation" hidden autocomplete="off">
+<p id="reprise" hidden></p>
 <label>Titre<input id="titre" maxlength="100" required></label>
 <label>Présentation<input id="resume" maxlength="400" required></label>
-<button class="primaire">Créer un brouillon</button></form>
+<button id="enregistrer" class="primaire">Créer un brouillon</button>
+<button id="annuler" type="button" hidden>Annuler la modification</button></form>
 <div id="fiches"></div></section>
 <section id="protection" hidden><h2>Vérifier Turnstile</h2><div id="defi"></div><p id="bilan" role="status"></p></section>
 </div>

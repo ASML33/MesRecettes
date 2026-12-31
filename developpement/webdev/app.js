@@ -15,41 +15,144 @@ function bilan(texte,erreur=false){
 async function api(route,body={}){
   const res=await fetch('/api/'+route,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session},
     body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(35000)})
-  if(res.status===401){vider();throw Error('Session expirée. Reconnecte-toi.')}
-  const data=await res.json()
-  if(!res.ok)throw Error(data.erreur||'Vérification impossible.')
+  const data=await res.json().catch(()=>null)
+  if(!res.ok)throw Object.assign(Error(data?.erreur||'Vérification impossible.'),
+    {status:res.status,compteRefuse:route==='compte'&&res.status===403})
+  if(!data)throw Error('Réponse incomplète.')
+  if(['gestion','inscription','desinscription'].includes(route))canal?.postMessage('actualiser')
   return data
 }
-function vider(){
-  session=''
+// Le contenu reste dans cet onglet. Aucune identité ni session Google dans le stockage.
+const memoire=new Map()
+const canal=typeof BroadcastChannel==='function'?new BroadcastChannel('mesrecettes-droits-dev'):null
+let compte=null, edition=null, controle=false, enAttente=false
+const admin=c=>c?.role==='admin'||c?.role==='superadmin'
+const cle=()=> 'mesrecettes:dev:saisie:'+compte.profil
+function sauvegarder(){
+  if(!admin(compte))return
+  const saisie={titre:$('titre').value,resume:$('resume').value,edition}
+  const k=cle(), valeur=saisie.titre||saisie.resume||edition?JSON.stringify(saisie):null
+  memoire.set(k,valeur)
+  try{
+    if(valeur)sessionStorage.setItem(k,valeur)
+    else sessionStorage.removeItem(k)
+  }catch{ /* La mémoire de la page suffit pour une reconnexion sans rechargement. */ }
+}
+function formulaire(saisie={}){
+  edition=saisie.edition||null
+  $('titre').value=saisie.titre||''
+  $('resume').value=saisie.resume||''
+  $('annuler').hidden=!edition
+  $('enregistrer').textContent=edition?'Enregistrer les modifications':'Créer un brouillon'
+  $('reprise').hidden=true
+}
+function reprendre(){
+  const k=cle()
+  try{
+    const texte=memoire.has(k)?memoire.get(k):sessionStorage.getItem(k)
+    if(!texte)return
+    formulaire(JSON.parse(texte))
+    $('reprise').textContent='Saisie récupérée pour ce compte. Vérifie le catalogue avant de l’enregistrer.'
+    $('reprise').hidden=false
+  }catch{ /* Un stockage indisponible ne doit pas bloquer le tableau. */ }
+}
+$('creation').oninput=sauvegarder
+$('annuler').onclick=()=>{formulaire();sauvegarder()}
+function masquer(){
+  compte=null
   $('app').hidden=true
-  $('connexion').hidden=false
-  $('quitter').hidden=true
   $('membres').replaceChildren()
   $('fiches').replaceChildren()
   $('ouvrir').removeAttribute('href')
+  $('identite').textContent=''
+  $('role').textContent=''
   $('inscription').reset()
-  $('creation').reset()
+  formulaire()
 }
-$('quitter').onclick=()=>{vider();window.google?.accounts.id.disableAutoSelect();location.reload()}
+function expirer(message){
+  sauvegarder()
+  masquer()
+  session=''
+  $('connexion').hidden=false
+  $('quitter').hidden=true
+  $('reessayer').hidden=true
+  window.google?.accounts.id.disableAutoSelect()
+  bilan(message+' Choisis le même compte pour retrouver ta saisie.')
+}
+$('renouveler').onclick=()=>expirer('Session à renouveler.')
+$('quitter').onclick=()=>{
+  if(admin(compte)&&($('titre').value||$('resume').value||edition)&&
+    !confirm('Quitter et effacer la saisie non envoyée de ce compte ?'))return
+  if(compte){
+    memoire.delete(cle())
+    try{sessionStorage.removeItem(cle())}catch{}
+  }
+  masquer()
+  session=''
+  window.google?.accounts.id.disableAutoSelect()
+  location.reload()
+}
+function echec(e){
+  if(e.status===401||e.compteRefuse){
+    expirer(e.status===401?'Session expirée.':'Compte non autorisé.')
+    return
+  }
+  sauvegarder()
+  masquer()
+  $('reessayer').hidden=false
+  bilan('Vérification impossible. Vérifie tes droits et le catalogue avant de répéter une action.',true)
+}
 async function executer(fn){
-  if(busy)return
+  if(busy||!session)return
   busy=true
   $('app').inert=true
+  $('quitter').disabled=true
+  $('reessayer').hidden=true
   bilan('Échange avec Drive DEV en cours…')
   try{
-    await fn()
+    let avertissement=''
+    try{await fn()}catch(e){
+      if(![403,409].includes(e.status)||e.compteRefuse)throw e
+      avertissement=e.message
+      sauvegarder()
+      masquer()
+    }
     await actualiser()
-    bilan('Connexion vérifiée · Lecture de Drive réussie à '+new Date().toLocaleTimeString('fr-FR'))
-  }catch(e){
-    $('app').hidden=true
-    $('membres').replaceChildren()
-    $('fiches').replaceChildren()
-    $('connexion').hidden=false
-    bilan(e.name==='Error'?e.message:'Réseau indisponible. Reconnecte-toi pour vérifier la dernière opération.',true)
-    $('etat').scrollIntoView()
-  }finally{busy=false;$('app').inert=false}
+    bilan(avertissement?avertissement+' Droits et catalogue actualisés.':
+      'Connexion vérifiée · Lecture de Drive réussie à '+new Date().toLocaleTimeString('fr-FR'),!!avertissement)
+  }catch(e){echec(e)}
+  finally{
+    busy=false
+    $('app').inert=false
+    $('quitter').disabled=false
+    if(enAttente){enAttente=false;verifierDroits()}
+  }
 }
+// Le canal ne transporte aucun droit. Seul le Worker peut confirmer un changement.
+async function verifierDroits(){
+  if(!session||!compte)return
+  if(busy||controle){enAttente=true;return}
+  const ancien=compte
+  controle=true
+  try{
+    const c=await api('compte')
+    if(compte!==ancien||busy)return
+    if(c.role!==ancien.role||c.inscrit!==ancien.inscrit||c.profil!==ancien.profil){
+      sauvegarder()
+      masquer()
+      await executer(()=>{})
+    }
+  }catch(e){
+    if(compte===ancien&&!busy)echec(e)
+  }finally{
+    controle=false
+    if(enAttente&&!busy){enAttente=false;verifierDroits()}
+  }
+}
+if(canal)canal.onmessage=verifierDroits
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)verifierDroits()})
+setInterval(()=>{if(!document.hidden)verifierDroits()},30000)
+$('reessayer').onclick=()=>executer(()=>{})
 function action(zone,texte,fn){
   const b=element('button',texte)
   b.onclick=()=>executer(fn)
@@ -63,12 +166,14 @@ function afficherFiche(f,admin){
   const zone=element('div','','ligne')
   const envoyer=(action,attributs={})=>api('edition',{action,id:f.id,version:f.version,...attributs})
   if(f.etat!=='archivee'){
-    action(zone,'Modifier',async()=>{
-      const titre=prompt('Titre',f.titre)
-      if(!titre)return
-      const resume=prompt('Présentation',f.resume)
-      if(resume)await envoyer('modifier',{titre,resume})
-    })
+    const modifier=element('button','Modifier')
+    modifier.onclick=()=>{
+      if(($('titre').value||$('resume').value||edition)&&!confirm('Remplacer la saisie en cours ?'))return
+      formulaire({titre:f.titre,resume:f.resume,edition:{id:f.id,version:f.version}})
+      sauvegarder()
+      $('titre').focus()
+    }
+    zone.append(modifier)
     action(zone,'Mettre à la corbeille',()=>confirm('Retirer cette fiche du catalogue de test ?')&&envoyer('archiver'))
   }
   const choix=({brouillon:['Publier en DEV','publier'],publiee:['Retirer','retirer'],archivee:['Restaurer','restaurer']})[f.etat]
@@ -91,11 +196,17 @@ function afficherMembre(m){
 }
 async function actualiser(){
   const c=await api('compte')
+  if(!c.profil||!c.email)throw Error('Profil non vérifié.')
+  const changement=compte?.profil!==c.profil||compte?.role!==c.role
+  if(changement){sauvegarder();masquer()}
+  compte=c
+  $('identite').textContent='Compte connecté · '+c.email
   const owner=c.role==='superadmin', admin=owner||c.role==='admin'
   $('role').textContent=noms[c.role]
   $('inscription').hidden=c.inscrit
   $('supprimer').hidden=owner||!c.inscrit
   $('creation').hidden=!admin
+  if(changement&&admin)reprendre()
   $('comptes').hidden=!owner
   $('ouvrir').hidden=!owner
   if(owner)$('ouvrir').href='https://drive.google.com/drive/folders/'+encodeURIComponent(c.dossier)
@@ -115,7 +226,7 @@ async function actualiser(){
       window.turnstile.render('#defi',{sitekey:config.turnstile,action:'verification_dev',size:'flexible',
         callback:async preuve=>{
           try{await api('verification',{preuve});$('bilan').textContent='Turnstile validé côté serveur.'}
-          catch{$('bilan').textContent='Échec de la vérification Turnstile.'}
+          catch(e){if(e.status===401&&!busy)echec(e);else $('bilan').textContent='Échec de la vérification Turnstile.'}
         }})
     }).catch(()=>{$('bilan').textContent='Widget indisponible.'})
   }
@@ -123,7 +234,12 @@ async function actualiser(){
 $('actualiser').onclick=()=>executer(()=>{})
 $('creation').onsubmit=e=>{
   e.preventDefault()
-  executer(async()=>{await api('edition',{action:'ajouter',titre:$('titre').value,resume:$('resume').value});$('creation').reset()})
+  executer(async()=>{
+    const demande=edition?{action:'modifier',id:edition.id,version:edition.version}:{action:'ajouter'}
+    await api('edition',{...demande,titre:$('titre').value,resume:$('resume').value})
+    formulaire()
+    sauvegarder()
+  })
 }
 $('inscription').onsubmit=e=>{
   e.preventDefault()
@@ -144,8 +260,9 @@ async function initialiser(){
   config=await res.json()
   await charger('https://accounts.google.com/gsi/client')
   window.google.accounts.id.initialize({client_id:config.client,auto_select:false,callback:r=>{
-    if(!r.credential||busy)return
-    vider()
+    if(!r.credential||busy||session)return
+    masquer()
+    $('connexion').hidden=true
     session=r.credential
     $('quitter').hidden=false
     executer(()=>{})
@@ -154,4 +271,3 @@ async function initialiser(){
   bilan('Worker DEV accessible. Connecte-toi pour vérifier Drive.')
 }
 initialiser().catch(()=>bilan('Connexion Google indisponible. Vérifie la configuration DEV et le réseau.',true))
-
