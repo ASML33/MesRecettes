@@ -24,6 +24,28 @@ change('Nom du dossier à créer','Synchronisation facultative de la préparatio
 change('<div id="folderSetup" hidden>','<div id="folderSetup" hidden><details><summary>Synchroniser aussi ma progression</summary>')
 change('Créer le dossier</button>','Créer le dossier</button></details>')
 change('<dialog class="accountDialog" id="accountPanel"',(await readFile(new URL('./carnet.html',import.meta.url),'utf8'))+'<dialog class="accountDialog" id="accountPanel"')
+const accueil=process.argv.includes('--accueil')
+if(accueil){
+ change('</head>','<link rel="stylesheet" href="/accueil.css"></head>')
+ change('<div id="spaceNotice"',(await readFile(new URL('./accueil.html',import.meta.url),'utf8'))+'<div id="spaceNotice"')
+ for(const lien of ['logo','brandIcon']){
+  const debut='<a class="'+lien+'" href="#accueil"'
+  change(debut,debut.replace('#accueil','#publiques'))
+ }
+ html=html.replace(/(href="#publiques" aria-label=")[^"]+"/g,'$1Accueil MesRecettes"')
+ function injecter(ancre,suite){
+  if(parties[2].split(ancre).length!==2)throw Error('Ancre accueil inconnue '+ancre)
+  parties[2]=parties[2].replace(ancre,()=>ancre+'\n '+suite)
+ }
+ injecter("$('#monCarnet').onclick=ouvrir",`import('/accueil.js').then(({initialiser})=>initialiser({
+   session:()=>session?.ready?session:null,ouvrir,connecter:openAccount,
+   discussion:()=>config.discussion,expire:s=>{if(session===s)pauseDrive()},
+   saisie:()=>carnet?.saisie()||carnet?.dialog.open,
+   invalider:()=>carnet?.fermer(true)
+ })).catch(()=>console.warn('Catalogue indisponible'))`)
+ for(const ancre of ['s.ready=true;busy=false','old?.abort.abort()'])
+  injecter(ancre,"dispatchEvent(new Event('compteCuisine'))")
+}
 await writeFile(new URL('index.html',sortie),html)
 // Les notes restent interactives même sans synchronisation de la préparation.
 const verrou='main > :not(.switch,#spaceNotice),.recipeNav'
@@ -31,6 +53,6 @@ if(parties[2].split(verrou).length!==2)throw Error('Verrou de préparation non r
 const invitation='Mon compte → Mes recettes et partages. Active la synchronisation pour enregistrer ta progression.'
 if(parties[2].split(invitation).length!==2)throw Error('Invitation à synchroniser non reconnue')
 await writeFile(new URL('recette.js',sortie),parties[2].replace(invitation,'').replace(verrou,
- 'main > :not(.switch,#spaceNotice,.method),.method > :not(#steps),#steps .guideActions,.recipeNav .print'))
+ 'main > :not(.switch,#spaceNotice,.method'+(accueil?',#bibliotheque,#retourCarnet,#typesDialog':'')+'),.method > :not(#steps),#steps .guideActions,.recipeNav .print'))
 for(const f of ['favicon.ico','mesrecettes-192.png','confidentialite.html','conditions.html'])
  await copyFile(new URL(f,site),new URL(f,sortie))

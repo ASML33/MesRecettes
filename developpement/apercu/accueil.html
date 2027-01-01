@@ -1,0 +1,40 @@
+<section id="bibliotheque" aria-labelledby="titreAccueil" hidden>
+<div class="catalogueEntete">
+<h1 id="titreAccueil">Le carnet de recettes</h1>
+<div class="filtres">
+<label><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0Zm-2 6 6 6"/></svg><input type="search" id="recherchePlat" aria-label="Rechercher une recette" placeholder="Rechercher une recette"></label>
+<div class="choixType"><select id="typePlat" aria-label="Catégorie"></select>
+<button id="gererTypes" title="Gérer les catégories" aria-label="Gérer les catégories"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 18h10m4 0h4M9 4a2 2 0 1 1 0 4 2 2 0 1 1 0-4Zm6 12a2 2 0 1 1 0 4 2 2 0 1 1 0-4Z"/></svg></button></div>
+</div></div>
+<nav class="rayons" aria-label="Rubriques du carnet">
+<a href="#publiques"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg>Recettes publiques</a>
+<a href="#personnelles"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h15v18H5zM2 7h5m-5 5h5m-5 5h5m4-10h5"/></svg>Mes recettes</a>
+<a href="#partagees"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM2 21a8 7 0 0 1 16 0M17 4q6 4 0 8m1 3q4 1 4 6"/></svg>Recettes partagées avec moi</a>
+<a href="#favoris"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 7c5-7 15-3 9 5Z"/></svg>Mes favoris</a>
+</nav>
+<div class="catalogueOutils"><span role="status" id="infoAccueil"></span><button id="gererCarnet" hidden>Mes recettes et partages</button><button id="relireAccueil" hidden>Actualiser</button><button id="effacerFiltres" hidden>Effacer les filtres</button></div>
+<article id="vedette">
+<div class="photoPlat"><img alt="Entremets champagne, poire et vanille" id="photoAccueil"><button id="aimerPlat" aria-label="Ajouter aux favoris" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 7c5-7 15-3 9 5Z"/></svg></button></div>
+<div class="textePlat"><div class="famille">Dessert &nbsp; · &nbsp; Entremets</div>
+<h2><a href="#recette">Champagne,<br><em>poire &amp; vanille</em></a></h2>
+<p id="resumePlat"></p>
+<div class="infosPlat"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2"/></svg>Sur 2 jours</span><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 20v-4m6 4V10m6 10V4"/></svg>Technique</span><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19h20M3 16a9 9 0 0 1 18 0ZM12 7V4m-2 0h4"/></svg><span id="partsAccueil"></span></span></div>
+<a class="voirPlat" href="#recette">Voir la recette <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
+</div></article>
+<div id="essais"></div>
+<div id="autresPlats"></div>
+<footer><a href="./confidentialite.html">Confidentialité</a> · <a href="./conditions.html">Conditions d’utilisation</a></footer>
+</section>
+<dialog id="typesDialog" aria-labelledby="titreTypes">
+<form id="typesForm">
+<h2 id="titreTypes">Mes catégories</h2>
+<p id="porteeTypes"></p>
+<label>Catégorie ou sous-catégorie<select id="typeChoisi"></select></label>
+<label>Nom<input id="nomType" maxlength="40" required placeholder="Ex. Pizza"></label>
+<label>Classer sous<select id="parentType"></select></label>
+<div role="status" id="etatTypes"></div>
+<button class="primary" id="sauverType">Créer</button>
+<button type="button" id="supprimerType">Supprimer</button>
+<button type="button" id="finTypes">Fermer</button>
+</form></dialog>
+<a href="#publiques" id="retourCarnet">← Retour au carnet</a>

@@ -1,0 +1,77 @@
+@media screen {
+main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),.enAccueil .recipeNav{display:none!important}
+#retourCarnet{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--green)}
+}
+@media print{#bibliotheque,#retourCarnet{display:none!important}}
+#bibliotheque [hidden],#bibliotheque[hidden]{display:none!important}
+#bibliotheque svg{width:21px;height:21px;flex:none;stroke:currentColor;stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.catalogueEntete,.filtres,.filtres label,.rayons a,.infosPlat,.infosPlat span,.catalogueOutils{display:flex;align-items:center;gap:10px}
+.catalogueEntete{margin:38px 0 24px;justify-content:space-between;flex-wrap:wrap;gap:20px}
+#titreAccueil{font-size:clamp(2rem,4vw,3.2rem);margin:0;letter-spacing:-.05em;line-height:1.12}
+.filtres label,.filtres select{background:white;border:1px solid #cfcfc3;border-radius:28px;padding:0 16px;min-height:48px;font:inherit;color:var(--ink);min-width:0}
+.filtres label:focus-within{outline:2px solid var(--green)}
+#recherchePlat{min-width:0;width:210px;border:none;background:none;outline:none;font:inherit;color:inherit;padding:0}
+.rayons{display:grid;grid-template-columns:1fr .85fr 1.44fr .8fr;gap:10px}
+.rayons a,#bibliotheque button,.voirPlat{justify-content:center;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:16px;color:var(--green);font:700 1rem/1.26 DMSans,system-ui;padding:14px 10px;text-align:center;margin:0}
+.rayons a:hover,#bibliotheque button:hover{border-color:var(--green);background:#eff4ed}
+.rayons a[aria-current],.voirPlat{background:var(--green);color:white;border-color:var(--green)}
+.catalogueOutils{flex-wrap:wrap;margin:22px 0}
+#infoAccueil{margin-right:auto}
+#bibliotheque button{border-radius:25px;padding:10px 18px;font-size:.95rem}
+#vedette{display:grid;grid-template-columns:52% 1fr;border:1px solid var(--line);background:#fff;border-radius:26px;overflow:hidden;padding:0;gap:0;align-items:stretch}
+.photoPlat{position:relative;background:#efe9df;min-height:340px}
+#photoAccueil{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;max-height:none;border-radius:0}
+#bibliotheque #aimerPlat{position:absolute;top:16px;right:16px;width:46px;height:46px;padding:0;display:grid;place-items:center}
+#bibliotheque button[aria-pressed=true] svg{fill:currentColor;color:#ad483d}
+#essais{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:18px;margin-top:20px;align-items:start}
+#essais article{display:block;position:relative;background:white;border:1px solid var(--line);border-radius:20px;padding:26px}
+#essais article:nth-child(1){background:#fff4e6}
+#essais article:nth-child(2){background:#edf4ed}
+#essais article:nth-child(3){background:#faeee9}
+#essais h2{font-size:1.75rem;margin:24px 0 10px;line-height:1.12}
+#essais article button{position:absolute;top:12px;right:12px;padding:0;width:44px;display:grid;place-items:center}
+#essais summary{cursor:pointer;font-weight:700;color:var(--green);padding:11px 0}
+#essais li{margin-bottom:10px}
+#essais ol{padding-left:22px}
+.textePlat{padding:clamp(24px,3.4vw,54px);align-self:center}
+.famille{text-transform:uppercase;letter-spacing:.14em;color:var(--gold);font-size:.8rem;font-weight:700}
+.textePlat h2{font-size:clamp(2rem,3.7vw,3.3rem);line-height:1.04;margin:16px 0;letter-spacing:-.045em}
+.textePlat h2 a{color:inherit;text-decoration:none}
+.textePlat em{color:#336350}
+.textePlat p{font-size:1.05rem;line-height:1.5;margin:0}
+.infosPlat{flex-wrap:wrap;gap:10px 18px;font-size:.93rem;margin:20px 0 26px}
+.infosPlat span{gap:6px}
+.voirPlat{display:inline-flex;gap:18px;border-radius:26px;padding:14px 24px;align-items:center}
+.voirPlat:hover{background:#0b352c}
+#autresPlats{overflow-wrap:anywhere}
+#autresPlats ul{list-style:none;padding:0}
+#autresPlats li{border:1px solid var(--line);border-radius:15px;background:white;padding:18px;margin:10px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#bibliotheque footer{margin:36px 0;text-align:center;font-size:.88rem}
+#bibliotheque footer a{color:inherit}
+.choixType{display:flex;gap:6px;align-items:center;min-width:0}
+#bibliotheque #gererTypes{padding:0;display:grid;place-items:center;min-width:44px}
+#typePlat{width:218px;margin:0}
+#typesDialog{width:min(440px,94%);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:24px}
+#typesDialog::backdrop{background:#102e2bcc}
+#typesForm label{display:block;font-weight:700;margin:14px 0}
+#typesForm select,#typesForm input,.classer{display:block;box-sizing:border-box;width:100%;font:inherit;font-weight:400;border-radius:14px;min-height:44px;padding:8px 12px;color:var(--ink);background:white;border:1px solid #ccc}
+#typesForm button{padding:10px 14px;margin:8px 3px 0;border-radius:25px}
+.classer{width:auto;max-width:100%;font-size:.92rem;margin:14px 0 0}
+#essais .famille{padding-right:36px;overflow-wrap:anywhere}
+.famille{overflow-wrap:anywhere}
+@media(max-width:1080px){
+ .rayons{grid-template-columns:1fr 1fr}
+ .filtres{width:100%}.filtres label,#recherchePlat{flex:1}
+ #vedette{grid-template-columns:44% 1fr}
+}
+@media(max-width:680px){
+ .choixType{width:100%}#typePlat{flex:1}
+ .catalogueEntete{margin:20px 0 14px;gap:14px}
+ .filtres{flex-wrap:wrap;gap:8px}.filtres label,.filtres select{width:100%;min-height:44px}
+ .rayons{gap:7px}.rayons a{font-size:.88rem;padding:10px 5px;gap:6px;border-radius:13px;text-wrap:balance}
+ .catalogueOutils{margin:14px 0}
+ #vedette{display:block;border-radius:19px}
+ .photoPlat{min-height:0;aspect-ratio:1.62}
+ .textePlat{padding:21px}.textePlat h2{margin:12px 0}.textePlat p{font-size:1rem}
+ .voirPlat{display:flex}
+}

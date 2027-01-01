@@ -1,4 +1,4 @@
-"""Interface principale DEV. Construire avec node apercu/cuisine.mjs avant ce test hors ligne."""
+"""Interface principale DEV. Construire avec node apercu/cuisine.mjs --accueil avant ce test hors ligne."""
 from pathlib import Path
 import os
 import base64, hashlib, time
@@ -57,8 +57,9 @@ def repondre(route):
             {'email':'a@example.org','profil':'A','role':'superadmin'})
     if path=='drive-personnel.js':
         return js("""export const limites={profil:32,notes:1500,recettes:8000,recues:8000,favoris:4000}
-          export const ouvrirDrive=async()=>({lecteurs:[],lire:async()=>({profil:'A',notes:'privé',recettes:'poires',recues:'',favoris:''}),
-          enregistrer:async d=>d,partage:async()=>({lecteurs:['b@example.org'],versions:[]}),actualiserAcces:async()=>{},async inviter(email){this.lecteurs=[{id:'b',email}]},
+          let data={profil:'A',notes:'privé',recettes:'poires',recues:'',favoris:'Ancien favori'}
+          export const ouvrirDrive=async()=>({lecteurs:[],lire:async()=>data,
+          enregistrer:async d=>data=d,partage:async()=>({lecteurs:['b@example.org'],versions:[]}),actualiserAcces:async()=>{},async inviter(email){this.lecteurs=[{id:'b',email}]},
           async retirer(){this.lecteurs=[]},recus:async()=>[{email:'b@example.org',revision:2,lire:async()=>'<b>Pommes</b>'},
           {email:'C@example.org',revision:2,lire:async()=>'Ancienne recette supprimée'}]})""")
     f=web/(path+'index.html' if path.endswith('/') else path)
@@ -69,7 +70,7 @@ def repondre(route):
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
     for width in [320,390,1366]:
-        p=b.new_page(viewport={'width':width,'height':750})
+        p=b.new_page(viewport={'width':width,'height':800},is_mobile=width==390,has_touch=width==390)
         p.set_default_timeout(4000)
         errs=[]
         p.on('pageerror',lambda e:errs.append(str(e)))
@@ -78,6 +79,55 @@ with sync_playwright() as pw:
         messages={'autre':dict(id='autre',moi=False,proprietaire=True,nom='B',texte='<b>Test B</b>',etape=12,version=1,seq=1,modification=1)}
         p.context.route('**/*',repondre)
         p.goto(base+'cuisine/'+('?session=onglet' if width==320 else ''))
+        expect(p.locator('#bibliotheque')).to_be_visible()
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        if os.getenv('CAPTURE'):
+            p.screenshot(path=Path(os.environ['CAPTURE'])/('catalogue-'+str(width)+'.png'))
+        cartes=p.locator('#bibliotheque article:visible')
+        expect(cartes).to_have_count(4)
+        p.click('#gererTypes')
+        p.fill('#nomType','Brunch')
+        p.click('#sauverType')
+        expect(p.locator('#etatTypes')).to_have_text('Classement enregistré.')
+        p.select_option('#parentType',label='Brunch')
+        p.fill('#nomType','Salé')
+        p.click('#sauverType')
+        p.select_option('#typeChoisi',label='↳ Salé')
+        p.fill('#nomType','Tartines')
+        p.click('#sauverType')
+        p.click('#finTypes')
+        p.select_option('#vedette .classer',label='↳ Tartines')
+        p.reload()
+        p.select_option('#typePlat',label='Brunch')
+        expect(cartes).to_have_count(1)
+        p.click('#gererTypes')
+        p.select_option('#typeChoisi',label='Brunch')
+        p.click('#supprimerType')
+        p.click('#finTypes')
+        p.select_option('#typePlat','libre')
+        expect(cartes).to_have_count(1)
+        p.select_option('#vedette .classer','entremets')
+        expect(cartes).to_have_count(0)
+        for cat,n in [('entree',1),('plat',1),('dessert',2)]:
+            p.select_option('#typePlat',cat)
+            expect(cartes).to_have_count(n)
+        p.fill('#recherchePlat','cannelle')
+        expect(cartes).to_have_count(1)
+        p.click('#essais article:visible summary')
+        expect(p.locator('#essais ol:visible')).to_have_count(1)
+        p.fill('#recherchePlat','introuvable')
+        expect(cartes).to_have_count(0)
+        p.click('#effacerFiltres')
+        p.fill('#recherchePlat','veloute')
+        expect(cartes).to_have_count(1)
+        p.click('#essais article:visible button')
+        p.click('.rayons a[href="#favoris"]')
+        expect(cartes).to_have_count(1)
+        p.click('.rayons a[href="#personnelles"]')
+        expect(p.locator('#gererCarnet')).to_have_text('Se connecter')
+        p.click('.rayons a[href="#publiques"]')
+        p.click('.voirPlat')
+        expect(p.locator('.cover')).to_be_visible()
         p.click('#accountButton')
         p.click('#connectDrive')
         if width==1366:
@@ -111,6 +161,27 @@ with sync_playwright() as pw:
         p.click('#monCarnet')
         assert len(demandes)==1
         p.click('#carnet [data-close]')
+        p.click('#retourCarnet')
+        p.click('.rayons a[href="#personnelles"]')
+        expect(p.locator('#autresPlats li')).to_contain_text('crumble')
+        p.select_option('#autresPlats .classer','glace')
+        p.wait_for_selector('#autresPlats .classer:enabled')
+        p.click('#relireAccueil')
+        expect(p.locator('#autresPlats .classer')).to_have_value('glace')
+        p.click('.rayons a[href="#partagees"]')
+        expect(p.locator('#autresPlats li')).to_have_count(3)
+        assert p.locator('#autresPlats li').evaluate_all('els=>els.map(e=>e.firstChild.textContent)')==['<b>Pommes</b>','Tarte aux poires','Crumble']
+        p.click('.rayons a[href="#publiques"]')
+        p.click('#aimerPlat')
+        expect(p.locator('#aimerPlat')).to_have_attribute('aria-pressed','true')
+        p.click('.rayons a[href="#favoris"]')
+        expect(cartes).to_have_count(1)
+        expect(p.locator('#autresPlats li')).to_contain_text('Ancien favori')
+        p.click('#aimerPlat')
+        expect(cartes).to_have_count(0)
+        p.click('.rayons a[href="#publiques"]')
+        p.click('.voirPlat')
+        assert len(demandes)==1
         inline=p.locator('#step12 .notesEtape')
         expect(inline.locator('p')).to_have_text('<b>Test B</b>')
         expect(inline.locator('strong')).to_have_text('Note du propriétaire')

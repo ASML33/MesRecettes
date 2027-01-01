@@ -1,5 +1,48 @@
 import {ouvrirDrive,limites} from './drive-personnel.js'
 
+export async function groupesRecus(drive,relais,signal,discussion){
+  const catalogue=await relais('liste')
+  const versions=catalogue.versions.map(({id,email,revision})=>({email,revision,
+    lire:()=>relais('lire',{id,revision})}))
+  let incomplet=false
+  const directs=await drive.recus().catch(()=>{incomplet=true;return []})
+  signal.throwIfAborted()
+  // Ne pas réintroduire les recettes supprimées dans une ancienne révision.
+  const auteurs=new Map()
+  for(const v of [...versions,...directs]){
+    const cle=v.email.trim().toLowerCase()
+    if(!auteurs.has(cle)||v.revision>auteurs.get(cle).revision)auteurs.set(cle,v)
+  }
+  const vue=document.createDocumentFragment()
+  for(const v of [...auteurs.values()].sort((a,b)=>a.email.localeCompare(b.email,'fr'))){
+    signal.throwIfAborted()
+    const groupe=document.createElement('section'),titre=document.createElement('h3')
+    titre.textContent=v.email
+    groupe.append(titre)
+    try{
+      const doc=await v.lire()
+      const lignes=(doc.valeur??doc).split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
+      const liste=document.createElement('ul')
+      for(const [i,ligne] of lignes.entries()){
+        const recette=document.createElement('li')
+        recette.textContent=ligne
+        const r=doc.recettes?.[i]
+        if(r?.titre===ligne)recette.append(discussion.bouton(r,true))
+        liste.append(recette)
+      }
+      groupe.append(lignes.length?liste:'Aucune recette pour le moment.')
+    }catch{
+      signal.throwIfAborted()
+      incomplet=true
+      groupe.append('Lecture indisponible. Actualise les recettes reçues.')
+    }
+    vue.append(groupe)
+  }
+  signal.throwIfAborted()
+  return {vue,message:incomplet?'Lecture incomplète. Réessaie dans un instant.':
+    auteurs.size?'':'Aucune recette partagée visible.'}
+}
+
 export function creerCarnet(discussion){
   const $=id=>document.getElementById(id)
   const dialog=$('carnet'), form=$('editerCarnet'), invitation=$('inviterCarnet')
@@ -224,47 +267,9 @@ export function creerCarnet(discussion){
     agir('etatRecu','Recherche des recettes…',async()=>{
       const {signal}=controle
       await verifier()
-      const catalogue=await relais('liste')
-      const versions=catalogue.versions.map(({id,email,revision})=>({email,revision,
-        lire:()=>relais('lire',{id,revision})}))
-      let incomplet=false
-      const directs=await drive.recus().catch(()=>{incomplet=true;return []})
-      signal.throwIfAborted()
-      // Chaque révision remplace tout le carnet. Fusionner les anciennes réintroduirait les suppressions.
-      const auteurs=new Map()
-      for(const v of [...versions,...directs]){
-        const cle=v.email.trim().toLowerCase()
-        if(!auteurs.has(cle)||v.revision>auteurs.get(cle).revision)auteurs.set(cle,v)
-      }
-      const vue=document.createDocumentFragment()
-      for(const v of [...auteurs.values()].sort((a,b)=>a.email.localeCompare(b.email,'fr'))){
-        signal.throwIfAborted()
-        const groupe=document.createElement('section'),titre=document.createElement('h3')
-        titre.textContent=v.email
-        groupe.append(titre)
-        try{
-          const doc=await v.lire()
-          const lignes=(doc.valeur??doc).split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
-          const liste=document.createElement('ul')
-          for(const [i,ligne] of lignes.entries()){
-            const recette=document.createElement('li')
-            recette.textContent=ligne
-            const r=doc.recettes?.[i]
-            if(r?.titre===ligne)recette.append(discussion.bouton(r,true))
-            liste.append(recette)
-          }
-          groupe.append(lignes.length?liste:'Aucune recette pour le moment.')
-        }catch{
-          signal.throwIfAborted()
-          incomplet=true
-          groupe.append('Lecture indisponible. Actualise les recettes reçues.')
-        }
-        vue.append(groupe)
-      }
-      signal.throwIfAborted()
+      const {vue,message}=await groupesRecus(drive,relais,signal,discussion)
       if(dialog.open)$('lectures').replaceChildren(vue)
-      if(incomplet)return 'Lecture incomplète. Réessaie dans un instant.'
-      return auteurs.size?'':'Aucune recette partagée visible.'
+      return message
     })
   }
   $('lirePartages').onclick=recevoir

@@ -81,8 +81,29 @@ function simulation(retard=false){
     return Response.json(fichiers.find(f=>u.pathname.endsWith('/'+f.id)).data)
   }
   const ouvrir=(k,choix=k,signal=new AbortController().signal)=>ouvrirDrive({profil:id(k),jeton:choix,origine,envoyer,signal})
-  return {disques,appels,ouvrir,permissions}
+  return {disques,appels,ouvrir,permissions,envoyer}
 }
+test('Classement privé par compte, compatible avec le carnet et absent du partage',async()=>{
+  const {ouvrir,envoyer,disques}=simulation()
+  const catalogue=(k,creer=true)=>ouvrirDrive({profil:id(k),jeton:k,origine,envoyer,
+    signal:new AbortController().signal,avecClassement:true,creer})
+  assert.equal(await catalogue('A',false),null)
+  assert.equal(disques.A.length,0)
+  const a=await catalogue('A'),b=await catalogue('B')
+  await a.lire()
+  const donnees={...exemple('A'),classement:'{"types":["Pizza"]}'}
+  assert.deepEqual(await a.enregistrer(donnees),donnees)
+  const ancien=await ouvrir('A')
+  assert.deepEqual(await ancien.lire(),exemple('A'))
+  await ancien.inviter('b@example.invalid')
+  assert.equal(disques.A.find(f=>f.name==='classement-1.json').shared,false)
+  assert.equal((await b.lire()).classement,'')
+  assert.deepEqual((await b.recus()).map(v=>v.revision),[1])
+  const frais=await catalogue('A',false)
+  assert.deepEqual(await frais.lire(),donnees)
+  await frais.enregistrer({...donnees,classement:'{}'})
+  await assert.rejects(a.enregistrer({...donnees,classement:'concurrent'}),/Drive a changé/)
+})
 test('Les versions reçues sont relues à la demande et une révocation bloque une ancienne sélection',async()=>{
   const {ouvrir}=simulation()
   const a=await ouvrir('A'),b=await ouvrir('B')
