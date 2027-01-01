@@ -175,10 +175,14 @@ export function categories({session,enregistrer,rafraichir}){
   prochain.choix.push([cible,id])
   sauver(prochain)
  }
+ function categorie(cle,defaut='libre'){
+  const c=trouver(modele.choix.find(([k])=>k===cle)?.[1]||defaut)
+  return {id:c?.id||'libre',parent:c?.parent,nom:c?[trouver(c.parent)?.nom,c.nom].filter(Boolean).join(' · '):'Sans catégorie'}
+ }
  function classer(conteneur,cle,titre,defaut='libre'){
   if(cle&&defaut!=='libre')defauts.set(cle,defaut)
-  const id=modele.choix.find(([k])=>k===cle)?.[1]||defaut
-  const c=trouver(id)
+  const categorieActuelle=categorie(cle,defaut)
+  const c=trouver(categorieActuelle.id)
   let liste=conteneur.querySelector('.classer')
   if(!liste){
    liste=document.createElement('select')
@@ -203,9 +207,9 @@ export function categories({session,enregistrer,rafraichir}){
   if(modele.types.length)liste.add(new Option('Supprimer une catégorie…','supprimer'))
   liste.value=c?.id||''
   liste.disabled=occupe||!pret||!cle
-  return {id:c?.id||'libre',parent:c?.parent,nom:c?[trouver(c.parent)?.nom,c.nom].filter(Boolean).join(' · '):'Sans catégorie'}
+  return categorieActuelle
  }
- return {charger,classer,filtrer,fermer(){
+ return {charger,categorie,classer,filtrer,fermer(){
   dialog.close()
   form.reset()
   parent.replaceChildren()

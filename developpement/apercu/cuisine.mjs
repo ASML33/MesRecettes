@@ -44,11 +44,12 @@ if(accueil){
   parties[2]=parties[2].replace(ancre,()=>ancre+'\n '+suite)
  }
  injecter("$('#monCarnet').onclick=ouvrir",`import('/accueil.js').then(({initialiser})=>initialiser({
-   session:()=>session?.ready?session:null,ouvrir,connecter:openAccount,suivi,
+   session:()=>session?.ready?session:null,reprise:()=>restoring,connecter:openAccount,suivi,
    discussion:()=>config.discussion,expire:s=>{if(session===s)pauseDrive()},
    saisie:()=>carnet?.saisie()||carnet?.dialog.open,
    invalider:()=>carnet?.fermer(true)
- })).catch(()=>console.warn('Catalogue indisponible'))`)
+ })).catch(()=>{$('#chargementAccueil').hidden=true;console.warn('Catalogue indisponible')})`)
+ injecter("  restoring=false","dispatchEvent(new Event('finRepriseCuisine'))")
  for(const ancre of ['s.ready=true;busy=false','old?.abort.abort()'])
   injecter(ancre,"dispatchEvent(new Event('compteCuisine'))")
 }

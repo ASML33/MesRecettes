@@ -15,7 +15,11 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
 #rubriques{position:absolute;z-index:6;top:calc(100% + 8px);right:0;display:grid;grid-template-columns:1fr;gap:3px;background:#fff;padding:7px;border-radius:20px;border:1px solid var(--line);box-shadow:0 12px 32px #143f3326;width:min(310px,88vw)}
 #rubriques a{justify-content:flex-start;text-align:left;border:none;padding:12px 13px;border-radius:13px;font-size:1rem;text-wrap:wrap;gap:13px}
 #rubriques a[aria-current]{background:#edf4ee;color:var(--ink)}
-#bibliotheque #vueCarnet{padding:0;display:grid;place-items:center;min-width:46px;height:46px}
+#bibliotheque :is(#vueCarnet,#relireAccueil){padding:0;display:grid;place-items:center;min-width:46px;height:46px}
+#bibliotheque #plusAccueil{display:block;width:min(100%,520px);margin:26px auto;padding:15px;background:var(--green);color:white}
+#bibliotheque #plusAccueil:hover{background:#123d32}
+#accueil #chargementAccueil:not([hidden]){display:block!important;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:90;width:max-content;max-width:90vw;padding:20px 30px;border-radius:20px;background:white;color:var(--green);font-weight:700;box-shadow:0 10px 40px #143f3333,0 0 0 100vmax #143f331a;pointer-events:none}
+#chargementAccueil[hidden]{display:none!important}
 #vueCarnet[aria-expanded=true]{outline:2px solid var(--green)}
 #bibliotheque #vueCarnet svg{width:24px;height:24px}
 #vueCarnet[data-vue=personnelles] svg,.rayons a[href="#personnelles"] svg{color:#985207;fill:#ffdf9a}

@@ -1,6 +1,7 @@
 import {ouvrirDrive,limites,cleRecette} from './drive-personnel.js'
 
-export async function groupesRecus(drive,relais,signal,discussion){
+export async function groupesRecus(drive,relais,signal,discussion,indexer=false){
+  const index=[]
   const catalogue=await relais('liste')
   const versions=catalogue.versions.map(({id,email,revision})=>({email,revision,
     lire:()=>relais('lire',{id,revision})}))
@@ -24,9 +25,15 @@ export async function groupesRecus(drive,relais,signal,discussion){
       const lignes=(doc.valeur??doc).split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
       const liste=document.createElement('ul')
       for(const [i,ligne] of lignes.entries()){
+        const r=doc.recettes?.[i]
+        if(indexer){
+          const cle=await cleRecette('#partagees',v.email,ligne)
+          index.push({titre:ligne,auteur:v.email,liste,cle,id:cle,discussion:r?.titre===ligne?r:null})
+          if(r?.titre===ligne&&r.chemin)entrees.push({cle,chemin:r.chemin})
+          continue
+        }
         const recette=document.createElement('li')
         recette.textContent=ligne
-        const r=doc.recettes?.[i]
         if(r?.titre===ligne){
           recette.append(discussion.bouton(r,true))
           if(r.chemin)entrees.push({cle:await cleRecette('#partagees',v.email,ligne),chemin:r.chemin})
@@ -42,7 +49,7 @@ export async function groupesRecus(drive,relais,signal,discussion){
     vue.append(groupe)
   }
   signal.throwIfAborted()
-  return {vue,entrees,message:incomplet?'Lecture incomplète. Réessaie dans un instant.':
+  return {vue,entrees,index,message:incomplet?'Lecture incomplète. Réessaie dans un instant.':
     auteurs.size?'':'Aucune recette partagée visible.'}
 }
 

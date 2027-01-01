@@ -89,7 +89,10 @@ def repondre(route):
         source=(web/'drive-personnel.js').read_text(encoding='utf8')
         return js(source[:source.index('export async function ouvrirDrive')]+"""
           let data=JSON.parse(localStorage.getItem('mock-drive'))||{profil:'A',notes:'privé',recettes:'poires',recues:'',favoris:'Ancien favori'}
-          export const ouvrirDrive=async()=>({lecteurs:[],lire:async()=>data,
+          export const ouvrirDrive=async()=>({lecteurs:[],lire:async()=>{
+            await window.pauseLecture
+            return window.lotTest?{...data,recettes:window.lotTest}:data
+          },
           enregistrer:async d=>{localStorage.setItem('mock-drive',JSON.stringify(d));return data=d},partage:async()=>({lecteurs:['b@example.org'],versions:[],
             chemins:await cheminsPartages(data.classement,data.recettes)}),actualiserAcces:async()=>{},async inviter(email){this.lecteurs=[{id:'b',email}]},
           async retirer(){this.lecteurs=[]},recus:async()=>[{email:'b@example.org',revision:2,lire:async()=>'<b>Pommes</b>'},
@@ -226,7 +229,11 @@ with sync_playwright() as pw:
         p.wait_for_selector('#autresPlats .classer:enabled')
         p.click('#relireAccueil')
         expect(p.locator('#autresPlats .classer')).to_have_value('glace')
-        p.click('#gererCarnet')
+        expect(p.locator('#gererCarnet')).to_be_hidden()
+        expect(p.locator('#relireAccueil')).to_have_attribute('title','Actualiser')
+        assert p.evaluate("Math.abs(vueCarnet.getBoundingClientRect().top-relireAccueil.getBoundingClientRect().top)<2 && relireAccueil.getBoundingClientRect().left>vueCarnet.getBoundingClientRect().left")
+        p.click('#accountButton')
+        p.click('#monCarnet')
         p.click('[data-page=partager]')
         p.fill('[name=dest]','b@example.org')
         p.click('#inviterCarnet button')
@@ -251,7 +258,7 @@ with sync_playwright() as pw:
         expect(p.locator('#autresPlats .classer').last).to_have_value('glace')
         p.select_option('#typePlat',label='Douceurs')
         expect(p.locator('#autresPlats li:visible')).to_have_count(1)
-        recu.select_option('viande')
+        p.select_option('#autresPlats .classer','viande')
         expect(p.locator('#typePlat option',has_text='Douceurs')).to_have_count(0)
         p.click('#relireAccueil')
         expect(recu).to_have_value('viande')
@@ -264,6 +271,29 @@ with sync_playwright() as pw:
         expect(p.locator('#autresPlats .personnelles li')).to_have_count(1)
         expect(p.locator('#autresPlats .recues li')).to_have_count(3)
         expect(p.locator('#autresPlats .recues .classer').nth(1)).to_have_value('viande')
+        p.evaluate("window.lotTest=Array.from({length:16},(_,i)=>'Essai '+(i+1)).join('\\n')")
+        p.evaluate("()=>{window.pauseLecture=new Promise(ok=>window.continuerLecture=ok)}")
+        p.click('#relireAccueil')
+        expect(p.locator('#chargementAccueil')).to_be_visible()
+        expect(p.locator('#chargementAccueil')).to_have_text('Chargement en cours...')
+        p.evaluate("window.continuerLecture()")
+        expect(p.locator('#chargementAccueil')).to_be_hidden()
+        if os.getenv('CAPTURE'):
+            p.screenshot(path=Path(os.environ['CAPTURE'])/('lot-'+str(width)+'.png'))
+        lot=p.locator('#bibliotheque article:visible,#autresPlats li')
+        expect(lot).to_have_count(10)
+        p.click('#plusAccueil')
+        expect(lot).to_have_count(20)
+        p.click('#plusAccueil')
+        expect(lot).to_have_count(23)
+        expect(p.locator('#plusAccueil')).to_be_hidden()
+        p.fill('#recherchePlat','Tarte aux poires')
+        expect(lot).to_have_count(1)
+        p.fill('#recherchePlat','')
+        expect(lot).to_have_count(10)
+        p.evaluate("delete window.lotTest")
+        p.click('#relireAccueil')
+        expect(lot).to_have_count(8)
         if width==1366:
             expect(p.locator('#driveState')).to_contain_text('Synchronisé à',timeout=9000)
             doc=next(d for d in contenus.values() if d['format']=='mesrecettes/poire/1')

@@ -23,11 +23,13 @@ Le changement de rubrique réutilise les recettes chargées pour le compte coura
 - **Toutes les recettes** réunit les fiches publiques, les recettes personnelles et les partages accessibles. Le classement d’une fiche reste le même dans chaque vue.
 
 - **Recettes publiques** présente la recette complète Champagne, poire & vanille et trois fiches fictives avec ingrédients et préparation. Le velouté est une entrée, le risotto un plat et le crumble un dessert. Les fiches d’essai se déplient sur place. Seule la recette originale dispose du guide complet.
-- **Mes recettes** reprend les lignes enregistrées dans le carnet personnel. Utiliser « Mes recettes et partages » pour les modifier ou inviter un lecteur.
+- **Mes recettes** reprend les lignes enregistrées dans le carnet personnel. Pour les modifier ou inviter un lecteur, ouvrir « Mes recettes et partages » depuis le menu du compte.
 - **Recettes partagées avec moi** regroupe les lignes en lecture seule par auteur. Une seule révision par auteur est retenue. Le bouton Actualiser relit les droits et les données.
 - Une silhouette sur fond doré distingue une recette personnelle. Deux silhouettes sur fond vert identifient une recette reçue. Le pictogramme se trouve à gauche du titre.
 - **Mes favoris** conserve les favoris libres du carnet. Le cœur ajoute ou retire une fiche publique par son titre exact.
 - La recherche ignore les accents et combine les mots avec le filtre. Les catégories principales incluent leurs sous-catégories.
+- À l’ouverture et pendant la relecture du carnet, « Chargement en cours... » disparaît dès la fin de la lecture, y compris en cas d’erreur. L’icône à deux flèches à droite du filtre affiche « Actualiser » au survol pour le compte connecté.
+- Le carnet Drive fournit les titres par fichier entier. La recherche et les catégories portent sur cet index complet. L’accueil construit les fiches par lots de dix, toutes origines confondues. « Afficher plus » ajoute le lot suivant et disparaît au dernier lot. Le scénario automatisé combine 4 fiches publiques, 16 personnelles et 3 reçues, puis recherche une recette du dernier lot.
 - Le logo et « Retour au carnet » ramènent à l’accueil sans rechargement. Les liens directs de la recette restent utilisables. Le site d’administration reste à la racine du Worker.
 
 ## Classer une recette

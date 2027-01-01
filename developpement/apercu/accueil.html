@@ -1,3 +1,4 @@
+<div id="chargementAccueil" role="status">Chargement en cours...</div>
 <section id="bibliotheque" aria-labelledby="titreAccueil" hidden>
 <div class="catalogueEntete">
 <h1 id="titreAccueil">Le carnet de recettes</h1>
@@ -12,8 +13,9 @@
 <a href="#publiques"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg>Recettes publiques</a>
 <a href="#partagees"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM2 21a8 7 0 0 1 16 0M17 4q6 4 0 8m1 3q4 1 4 6"/></svg>Recettes partagées avec moi</a>
 </nav>
+<button id="relireAccueil" aria-label="Actualiser" title="Actualiser" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6M21 10A9 9 0 0 0 5 6M3 14a9 9 0 0 0 16 4"/></svg></button>
 </div></div></div>
-<div class="catalogueOutils"><span role="status" id="infoAccueil"></span><button id="gererCarnet" hidden>Mes recettes et partages</button><button id="relireAccueil" hidden>Actualiser</button><button id="effacerFiltres" hidden>Effacer les filtres</button></div>
+<div class="catalogueOutils"><span role="status" id="infoAccueil"></span><button id="gererCarnet" hidden>Se connecter</button><button id="effacerFiltres" hidden>Effacer les filtres</button></div>
 <article id="vedette">
 <div class="photoPlat"><img alt="Entremets champagne, poire et vanille" id="photoAccueil"><button id="aimerPlat" aria-label="Ajouter aux favoris" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 7c5-7 15-3 9 5Z"/></svg></button></div>
 <div class="textePlat"><div class="famille">Dessert &nbsp; · &nbsp; Entremets</div>
@@ -24,6 +26,7 @@
 </div></article>
 <div id="essais"></div>
 <div id="autresPlats"></div>
+<button id="plusAccueil" hidden>Afficher plus</button>
 <footer><a href="./confidentialite.html">Confidentialité</a> · <a href="./conditions.html">Conditions d’utilisation</a></footer>
 </section>
 <dialog id="typesDialog" aria-labelledby="titreTypes">
