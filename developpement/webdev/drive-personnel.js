@@ -52,7 +52,7 @@ export async function selection(data,nom,etat){
   if(nom&&titre!==nom)continue
   if(etat&&!etat.acces.some(a=>!a.titre)&&!etat.items.some(r=>r.titre===titre))continue
   const f=prive.find(r=>r.titre===titre)
-  if(!f?.secrete)resultat.push({titre,ingredients:f?.ingredients||'',etapes:f?.etapes||[],chemin:chemins[i]||[]})
+  if(!f?.secrete)resultat.push({titre,ingredients:f?.ingredients||'',etapes:f?.etapes||[],...(f?.infos?{infos:f.infos}:{}),chemin:chemins[i]||[]})
  }
  if(nom&&!resultat.length)throw Error('Fiche absente ou secrète.')
  return resultat

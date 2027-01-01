@@ -6,7 +6,15 @@ const actif=(id,membres,owner)=>['membre','admin','superadmin'].includes(rolePou
 const auteur=(id,membres)=>membres.find(m=>m.sub===id)?.surnom||'Membre'
 const valide=s=>typeof s==='string'&&s.trim()&&s.length<=8000
 function fiche(r){
-  champs(r,['titre','ingredients','etapes','chemin'])
+  const cles=['titre','ingredients','etapes','chemin']
+  if(r?.infos){
+    cles.push('infos')
+    champs(r.infos,['personnes','minutes','difficulte'])
+    const {personnes,minutes,difficulte}=r.infos
+    const entier=(n,max)=>n===null||Number.isInteger(n)&&n>=1&&n<=max
+    verifier(entier(personnes,999)&&entier(minutes,99999)&&['','Facile','Moyenne','Technique'].includes(difficulte))
+  }
+  champs(r,cles)
   verifier(valide(r.titre)&&typeof r.ingredients==='string'&&r.ingredients.length<=6000&&
     Array.isArray(r.etapes)&&r.etapes.length<=100&&r.etapes.every(valide)&&
     Array.isArray(r.chemin)&&r.chemin.length<=2&&r.chemin.every(x=>valide(x)&&x.length<=40))

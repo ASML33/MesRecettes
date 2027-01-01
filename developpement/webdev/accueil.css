@@ -5,7 +5,7 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
 @media print{#bibliotheque,#retourCarnet{display:none!important}}
 #bibliotheque [hidden],#bibliotheque[hidden]{display:none!important}
 #bibliotheque svg{width:21px;height:21px;flex:none;stroke:currentColor;stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.catalogueEntete,.filtres,.filtres label,.rayons a,.infosPlat,.infosPlat span,.catalogueOutils{display:flex;align-items:center;gap:10px}
+.catalogueEntete,.filtres,.filtres label,.rayons a,.catalogueOutils{display:flex;align-items:center;gap:10px}
 .catalogueEntete{margin:38px 0 24px;justify-content:space-between;flex-wrap:wrap;gap:20px}
 #titreAccueil{font-size:clamp(2rem,4vw,3.2rem);margin:0;letter-spacing:-.05em;line-height:1.12}
 .filtres label,.filtres select{background:white;border:1px solid #cfcfc3;border-radius:28px;padding:0 16px;min-height:48px;font:inherit;color:var(--ink);min-width:0}
@@ -26,46 +26,21 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
 #vueCarnet[data-vue=favoris] svg,.rayons a[href="#favoris"] svg{color:#c52d3f;fill:currentColor}
 #vueCarnet[data-vue=publiques] svg,.rayons a[href="#publiques"] svg{color:#2662a3;fill:#e2efff}
 #vueCarnet[data-vue=partagees] svg,.rayons a[href="#partagees"] svg{color:#087659;fill:#a5e5ce}
-.rayons a,#bibliotheque button,.voirPlat{justify-content:center;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:16px;color:var(--green);font:700 1rem/1.26 DMSans,system-ui;padding:14px 10px;text-align:center;margin:0}
+.rayons a,#bibliotheque button{justify-content:center;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:16px;color:var(--green);font:700 1rem/1.26 DMSans,system-ui;padding:14px 10px;text-align:center;margin:0}
 .rayons a:hover,#bibliotheque button:hover{border-color:var(--green);background:#eff4ed}
-.rayons a[aria-current],.voirPlat{background:var(--green);color:white;border-color:var(--green)}
+.rayons a[aria-current]{background:var(--green);color:white;border-color:var(--green)}
 .catalogueOutils{flex-wrap:wrap;margin:22px 0}
 #infoAccueil{margin-right:auto}
 #bibliotheque button{border-radius:25px;padding:10px 18px;font-size:.95rem}
-#vedette{display:grid;grid-template-columns:52% 1fr;border:1px solid var(--line);background:#fff;border-radius:26px;overflow:hidden;padding:0;gap:0;align-items:stretch}
-.photoPlat{position:relative;background:#efe9df;min-height:340px}
-#photoAccueil{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;max-height:none;border-radius:0}
-#bibliotheque #aimerPlat{position:absolute;top:16px;right:16px;width:46px;height:46px;padding:0;display:grid;place-items:center}
 #bibliotheque button[aria-pressed=true] svg{fill:currentColor;color:#ad483d}
-#essais{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:18px;margin-top:20px;align-items:start}
-#essais article{display:block;position:relative;background:white;border:1px solid var(--line);border-radius:20px;padding:26px}
-#essais article:nth-child(1){background:#fff4e6}
-#essais article:nth-child(2){background:#edf4ed}
-#essais article:nth-child(3){background:#faeee9}
-#essais h2{font-size:1.75rem;margin:24px 0 10px;line-height:1.12}
-#essais article>button{position:absolute;top:12px;right:12px;padding:0;width:44px;display:grid;place-items:center}
 #accountPanel.connexionAuto :is(#folderSetup,#folderReady,#discussionCompte,#loginDetails,#loginIntro,#importGuest){display:none!important}
 #accountPanel.connexionAuto .driveBox{padding-bottom:18px}
 .suiviPlat{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:.94rem;flex-basis:100%}
 .suiviPlat span{font-weight:700;color:var(--ink);width:100%}
 #bibliotheque .suiviPlat button{padding:9px 13px;font-size:.9rem}
-#essais li[aria-current=step]{background:#fff;border-left:3px solid var(--green);padding:8px;font-weight:700}
-#essais summary{cursor:pointer;font-weight:700;color:var(--green);padding:11px 0}
-#essais li{margin-bottom:10px}
-#essais ol{padding-left:22px}
-.textePlat{padding:clamp(24px,3.4vw,54px);align-self:center}
-.famille{text-transform:uppercase;letter-spacing:.14em;color:var(--gold);font-size:.8rem;font-weight:700}
-.textePlat h2{font-size:clamp(2rem,3.7vw,3.3rem);line-height:1.04;margin:16px 0;letter-spacing:-.045em}
-.textePlat h2 a{color:inherit;text-decoration:none}
-.textePlat em{color:#336350}
-.textePlat p{font-size:1.05rem;line-height:1.5;margin:0}
-.infosPlat{flex-wrap:wrap;gap:10px 18px;font-size:.93rem;margin:20px 0 26px}
-.infosPlat span{gap:6px}
-.voirPlat{display:inline-flex;gap:18px;border-radius:26px;padding:14px 24px;align-items:center}
-.voirPlat:hover{background:#0b352c}
 #autresPlats{overflow-wrap:anywhere}
 #autresPlats ul{list-style:none;padding:0}
-#autresPlats :is(.personnelles,.recues) li,#lectures li{position:relative;padding-left:66px;min-height:64px}
+#lectures li{position:relative;padding-left:66px;min-height:64px}
 #autresPlats :is(.personnelles,.recues) li::before,#lectures li::before{
  content:"";position:absolute;left:13px;top:11px;width:40px;height:40px;border-radius:50%;
  background:#fff0d6 center/24px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23824b08' stroke-width='1.8' fill='none'%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3Cpath d='M4 21a8 7 0 0 1 16 0Z'/%3E%3C/svg%3E")
@@ -75,7 +50,6 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23164b3c' stroke-width='1.8' stroke-linecap='round' fill='none'%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M2 21a7 7 0 0 1 14 0ZM16 3a4 4 0 0 1 0 8m1 3q5 1 5 7h-3'/%3E%3C/svg%3E")
 }
 #autresPlats .classer{margin:0}
-#autresPlats li{border:1px solid var(--line);border-radius:15px;background:white;padding:18px;margin:10px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 #bibliotheque footer{margin:36px 0;text-align:center;font-size:.88rem}
 #bibliotheque footer a{color:inherit}
 .choixType{display:flex;gap:6px;align-items:center;min-width:0}
@@ -91,21 +65,16 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
 #typesForm #supprimerType{background:#973327;color:white;border:1px solid #973327}
 #typesForm #supprimerType:disabled{opacity:.55}
 .classer{width:auto;max-width:100%;font-size:.92rem;margin:14px 0 0}
-#essais .famille{padding-right:36px;overflow-wrap:anywhere}
-.famille{overflow-wrap:anywhere}
 @media(max-width:1080px){
  .filtres{width:100%}.filtres label,#recherchePlat{flex:1}
- #vedette{grid-template-columns:44% 1fr}
+
 }
 @media(max-width:680px){
  .choixType{width:100%}#typePlat{flex:1}
  .catalogueEntete{margin:20px 0 14px;gap:14px}
  .filtres{flex-wrap:wrap;gap:8px}.filtres label,.filtres select{width:100%;min-height:44px}
  .catalogueOutils{margin:14px 0}
- #vedette{display:block;border-radius:19px}
- .photoPlat{min-height:0;aspect-ratio:1.62}
- .textePlat{padding:21px}.textePlat h2{margin:12px 0}.textePlat p{font-size:1rem}
- .voirPlat{display:flex}
+
 }
 .aideGoogle{color:#aa1d2c;font-weight:650;line-height:1.45}
 .aideGoogle:has(+ #connectDrive[hidden]){display:none}
@@ -132,3 +101,51 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
 #depart button{padding:.75rem 1rem;border-radius:1.5rem}
 #depart button[hidden]{display:none}
 #etatDepart{white-space:pre-line;overflow-wrap:anywhere;line-height:1.5}
+
+#contenuLecture li[aria-current=step]{background:#edf4ee;border-left:3px solid var(--green);padding:8px;font-weight:700}
+#bibliotheque :is(#vedette,#essais article,#autresPlats li){
+ position:relative;display:grid;grid-template-columns:minmax(0,1fr) 46px;align-items:center;
+ padding:0;margin:6px 0;background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden
+}
+#bibliotheque .ouvrirLigne{
+ display:flex;align-items:center;justify-content:start;gap:16px;min-width:0;width:100%;margin:0;
+ padding:9px;text-align:left;background:transparent;color:var(--ink);border:0;border-radius:14px;
+ font:400 1rem/1.2 DMSans,system-ui;text-decoration:none;cursor:pointer
+}
+#bibliotheque .ouvrirLigne:hover,#bibliotheque .ouvrirLigne:focus-visible{background:#f0f5ef;outline-offset:-3px}
+#bibliotheque .optionsLigne{border:none;background:none;width:44px;height:44px;font-size:1.55rem;padding:0}
+#bibliotheque .optionsLigne:is(:hover,[aria-expanded=true]){background:#e5efe8}
+.vignette{display:grid;place-items:center;flex:none;width:74px;height:74px;background:#f6eddb;color:#965721;border-radius:11px;overflow:hidden}
+#photoAccueil{width:100%;height:100%;object-fit:cover;min-height:0}
+#bibliotheque .vignette svg{width:48%;height:48%;stroke-width:1.35}
+#essais article:nth-child(2) .vignette,.recues .vignette{background:#e4efe5;color:#32604c}
+#essais article:nth-child(3) .vignette{background:#fae8e2;color:#994e34}
+#autresPlats :is(.personnelles,.recues) li::before{pointer-events:none;left:9px;top:9px;width:74px;height:74px;background-size:32px;border-radius:11px}
+.libelleLigne{display:grid;gap:4px;min-width:0}
+.libelleLigne :is(.famille,.titreLigne){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.famille{text-transform:uppercase;letter-spacing:.09em;color:var(--gold);font-size:.72rem;font-weight:700}
+.titreLigne{font:600 1.32rem/1.18 Georgia,serif;color:#153f35}
+.metaLigne,.metaLigne>span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.metaLigne{gap:16px;font-size:.86rem;color:#436357}
+#bibliotheque .metaLigne svg{width:16px;height:16px}
+.actionsLigne{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:12px}
+.actionsLigne :is(.classer,.signatureFiche){margin:0}
+@media(max-width:550px){
+ #bibliotheque .ouvrirLigne{gap:9px;padding:7px 0 7px 7px}
+ #bibliotheque :is(#vedette,#essais article,#autresPlats li){grid-template-columns:minmax(0,1fr) 44px}
+ .vignette,#autresPlats :is(.personnelles,.recues) li::before{width:56px;height:60px;left:7px;top:7px}
+ .famille{font-size:.63rem}
+ .titreLigne{font:700 .93rem/1.26 DMSans,system-ui;letter-spacing:-.025em}
+ .metaLigne{gap:8px;font-size:.74rem}
+ .metaLigne>span{gap:2px}
+ #bibliotheque .metaLigne svg{width:13px;height:13px}
+}
+@media(max-width:370px){
+ .metaLigne{gap:5px;font-size:.67rem}
+ #bibliotheque .metaLigne svg{display:none}
+ .metaLigne>span+span::before{content:'·';margin-right:3px}
+}
+
+.infosEdition{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.infosEdition label{flex:1 1 98px;font-size:.88rem}
+.infosEdition select{width:100%;margin:5px 0;padding:10px 5px;border:1px solid #becdc3;border-radius:16px;background:white;font:inherit;color:inherit}

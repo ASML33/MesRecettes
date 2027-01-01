@@ -53,6 +53,7 @@ with sync_playwright() as pw:
         assert images==0 if mode=='minimal' else images>=1
         if mode=='illustré':assert images>20
     p.goto(base+'cuisine/#toutes')
+    p.locator('#essais .optionsLigne').first.click()
     p.locator('#essais .partagerFiche').first.click()
     verifier(['Titre','Ingrédients','Préparation'])
     p.get_by_role('checkbox',name='Ingrédients',exact=True).uncheck()

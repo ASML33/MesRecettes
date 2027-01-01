@@ -1,5 +1,13 @@
 # MesRecettes · Plan de travail DEV
 
+## Carnet compact sur DEV
+
+Chaque ligne ouvre la recette avec un clic, un toucher ou la touche Entrée. La miniature est suivie du classement personnel, du titre puis du nombre de personnes ou de parts, de la durée et de la difficulté. Un pictogramme remplace la photo absente. Un tiret indique une valeur inconnue. Sur petit écran, la fiche ouverte affiche le titre complet.
+
+Le bouton « ⋯ » déplie les actions disponibles pour la recette, dont le classement et le partage. Pour compléter une recette personnelle, choisir « Ma fiche ». Les trois informations facultatives sont enregistrées avec la fiche dans Drive et accompagnent les recettes transmises au carnet des destinataires. Les anciennes fiches restent lisibles.
+
+Les tests Chromium de `tests/cuisine.py` contrôlent la hauteur des lignes, la lecture, les filtres, les changements de catégorie, la progression et les lots de dix avec Drive simulé.
+
 ## Compte, fiches et partage sur DEV
 
 **Impression** — Dans le menu de partage d’une recette, choisir « Imprimer ». Seules les rubriques présentes sont proposées. Le titre et la préparation sont obligatoires lorsqu’ils existent. Les images des étapes sont désactivées par défaut. Imprimer ne crée aucun lien et ne publie aucune fiche. Les notes ne sont pas imprimées. Le contrôle `python tests/impression.py` produit des PDF en mémoire dans Chromium sans solliciter d’imprimante physique.

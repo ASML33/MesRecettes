@@ -183,10 +183,15 @@ test('Moteur Cloudflare local, jetons signés de test, deux comptes et modificat
   assert.equal((await partager(a,{action:'fermer',code:lien})).code,200)
   assert.equal((await publicLien(lien)).status,404)
   assert.equal((await appel(b,'discussion',{...ecriture,code:lien})).code,403)
-  const acces=await partager(a,{action:'inviter',dest:'Atelier B',fiches:[fiche]})
+  const infos={personnes:6,minutes:55,difficulte:'Moyenne'}
+  const inviter=infos=>partager(a,{action:'inviter',dest:'Atelier B',fiches:[{...fiche,infos}]})
+  assert.equal((await inviter({...infos,notes:'privé'})).code,400)
+  const acces=await inviter(infos)
   assert.equal(acces.code,200)
   assert.ok(!JSON.stringify(acces).includes(second.email))
-  assert.equal((await partager(b,{action:'recues'})).groupes[0].recettes[0].titre,'Crème')
+  const recue=(await partager(b,{action:'recues'})).groupes[0].recettes[0]
+  assert.equal(recue.titre,'Crème')
+  assert.deepEqual(recue.infos,infos)
   await partager(a,{action:'priver',titre:fiche.titre})
   assert.deepEqual((await partager(b,{action:'recues'})).groupes,[])
   await partager(a,{action:'retirer',id:acces.acces[0].id})

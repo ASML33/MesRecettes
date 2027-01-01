@@ -35,7 +35,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
  observateur.observe($('cover'),{attributes:true,attributeFilter:['src']})
  observateur.observe(parts,{childList:true,subtree:true,characterData:true})
  maj()
- $('resumePlat').textContent=document.querySelector('.intro small').textContent
+ const resume=document.querySelector('.intro small').textContent
  const bouton=$('vueCarnet'),menu=$('rubriques'),defaut='#toutes'
  let cache=null,attente=null,restauration=false
  function memoriser(){
@@ -120,27 +120,70 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    }
   }
  }})
- for(const [i,r] of publicDev.entries()){
-  if(!i){r.carte=$('vedette');r.coeur=$('aimerPlat')}
-  else{
-   const carte=document.createElement('article')
-   // Seuls les textes statiques des trois fiches de démonstration alimentent ce gabarit.
-   carte.innerHTML=`<div class="famille">${r.categorie} · Essai</div><h2>${r.titre}</h2>
-   <p>${r.temps} · Facile · 4 parts</p><details><summary>Voir la recette</summary>
-   <h3>Ingrédients</h3><p>${r.ingredients}</p><h3>Préparation</h3>
-   <ol>${r.etapes.map(e=>'<li>'+e+'</li>').join('')}</ol></details>`
-   const coeur=$('aimerPlat').cloneNode(true)
-   coeur.removeAttribute('id')
-   carte.append(coeur)
-   $('essais').append(carte)
-   r.carte=carte;r.coeur=coeur
-   installerSuivi(carte,r.id,r.titre,r.etapes)
+ function lire(r,nom,id){
+  voir(r,nom)
+  if(id)installerSuivi($('contenuLecture'),id,r.titre,r.etapes)
+ }
+ function ligne(carte,titre,ouvrir,infos,photo){
+  const lien=document.createElement(ouvrir?'button':'a')
+  if(ouvrir)lien.onclick=ouvrir
+  else lien.href='#recette'
+  lien.className='ouvrirLigne'
+  lien.title=titre
+  const outils=document.createElement('button'),actions=document.createElement('div')
+  outils.className='optionsLigne'
+  outils.textContent='⋯'
+  outils.title='Options de '+titre
+  outils.setAttribute('aria-label',outils.title)
+  outils.setAttribute('aria-expanded','false')
+  actions.className='actionsLigne'
+  actions.hidden=true
+  outils.onclick=()=>{
+   actions.hidden=!actions.hidden
+   outils.setAttribute('aria-expanded',String(!actions.hidden))
   }
-  r.coeur.onclick=()=>basculer(r)
+  function texte(parent,classe,valeur){
+   const el=document.createElement('span')
+   el.className=classe
+   if(valeur!=null)el.append(valeur)
+   parent.append(el)
+   return el
+  }
+  const vignette=texte(lien,'vignette',photo)
+  if(!photo)vignette.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19h20M3 16a9 9 0 0 1 18 0ZM12 7V4m-2 0h4"/></svg>'
+  const libelle=texte(lien,'libelleLigne')
+  texte(libelle,'famille')
+  texte(libelle,'titreLigne',titre)
+  const meta=texte(libelle,'metaLigne')
+  function detail(nom,d,valeur){
+   const champ=texte(meta,'')
+   champ.title=nom
+   champ.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>'
+   champ.setAttribute('aria-label',nom+' '+(valeur?.textContent||valeur||'non renseigné'))
+   champ.append(valeur||'—')
+  }
+  detail('Nombre de personnes','M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 21a8 7 0 0 1 16 0Z',infos?.personnes)
+  detail('Durée','M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2',infos?.temps)
+  detail('Difficulté','M5 20v-4m6 4V10m6 10V4',infos?.difficulte)
+  carte.replaceChildren(lien,outils,actions)
+  return actions
+ }
+ for(const [i,r] of publicDev.entries()){
   const url=new URL(r.etapes?'#demo='+r.id:'#recette',location.href).href
-  const cible=r.carte.querySelector('.textePlat')||r.carte
+  r.carte=i?document.createElement('article'):$('vedette')
+  r.coeur=i?$('aimerPlat').cloneNode(true):$('aimerPlat')
+  if(i){
+   r.coeur.removeAttribute('id')
+   $('essais').append(r.carte)
+  }
+  const cible=ligne(r.carte,r.titre,i?()=>lire({...r,url},'MesRecettes',r.id):null,
+   i?{personnes:'4 pers.',temps:r.temps,difficulte:'Facile'}:
+    {personnes:$('partsAccueil'),temps:'2 jours',difficulte:'Technique'},i?null:$('photoAccueil'))
+  cible.append(r.coeur)
+  if(i)installerSuivi(cible,r.id,r.titre,r.etapes)
+  r.coeur.onclick=()=>basculer(r)
   cible.append(boutonPartage(r.titre,()=>partageSimple(r.etapes?r:{titre:r.titre,entiere:true},url)))
-  signature(r.carte.querySelector('.textePlat')||r.carte,'MesRecettes')
+  signature(r.carte.querySelector('.actionsLigne'),'MesRecettes')
  }
  const plus=$('plusAccueil'),popup=$('chargementAccueil')
  let fiches=[],limite=10,lectureActive=false,pagePrete=document.readyState==='complete'
@@ -161,11 +204,11 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    r.coeur.setAttribute('aria-pressed',String(aime))
    r.coeur.setAttribute('aria-label',(aime?'Retirer des favoris · ':'Ajouter aux favoris · ')+r.titre)
    r.coeur.disabled=enCours
-   const c=classement.classer(r.carte.querySelector('.textePlat')||r.carte,'public:'+r.type+':'+r.titre,r.titre,r.type)
-   r.carte.querySelector('.famille').textContent=c.nom+(r.etapes?' · Essai':'')
+   const c=classement.classer(r.carte.querySelector('.actionsLigne'),'public:'+r.type+':'+r.titre,r.titre,r.type)
+   r.carte.querySelector('.famille').textContent=c.nom.replace(' · ',' / ')
    const incluse=rayon==='#publiques'||rayon==='#toutes'||rayon==='#favoris'&&aime
    if(incluse)compter(c)
-   r.carte.hidden=!incluse||!visible(r.titre+' '+(r.ingredients||$('resumePlat').textContent),c)
+   r.carte.hidden=!incluse||!visible(r.titre+' '+(r.ingredients||resume),c)
    if(!r.carte.hidden)r.carte.hidden=++nombre>limite
   }
   let precedent
@@ -176,22 +219,23 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    if(!incluse){f.li?.remove();f.li=null;continue}
    if(!f.li){
     f.li=document.createElement('li')
-    f.li.textContent=f.titre
-    if(f.perso)commandes(f.li,session(),f)
-    if(f.discussion?.etapes){
-     f.li.append(boutonPartage(f.titre,()=>partageSimple(f.discussion)))
-     const voirFiche=document.createElement('button')
-     voirFiche.textContent='Voir la fiche'
-     voirFiche.onclick=()=>voir(f.discussion,f.auteur)
-     f.li.append(voirFiche)
-    }
-    if(f.discussion)f.li.append(discussion().bouton(f.discussion,true))
-    if(f.id)installerSuivi(f.li,f.id,f.titre)
+    const recette=f.discussion||f.contenu||{titre:f.titre}
+    const actions=ligne(f.li,f.titre,()=>lire(recette,f.auteur||session()?.surnom,f.id),{
+     personnes:recette.infos?.personnes?recette.infos.personnes+' pers.':null,
+     temps:recette.infos?.minutes?recette.infos.minutes+' min':null,
+     difficulte:recette.infos?.difficulte
+    })
+    if(f.perso)commandes(actions,session(),f)
+    if(f.discussion?.etapes)actions.append(boutonPartage(f.titre,()=>partageSimple(f.discussion)))
+    if(f.discussion)actions.append(discussion().bouton(f.discussion,true))
+    if(f.id)installerSuivi(actions,f.id,f.titre,recette.etapes)
    }
    if(!f.li.parentNode)f.liste.insertBefore(f.li,precedent?.parentNode===f.liste?precedent.nextSibling:f.liste.firstChild)
    precedent=f.li
-   classement.classer(f.li,f.cle,f.titre)
-   if((f.perso||f.auteur)&&!f.li.querySelector('.signatureFiche'))signature(f.li,f.auteur||session()?.surnom||'Moi')
+   const actions=f.li.querySelector('.actionsLigne')
+   classement.classer(actions,f.cle,f.titre)
+   f.li.querySelector('.famille').textContent=c.nom.replace(' · ',' / ')
+   if((f.perso||f.auteur)&&!f.li.querySelector('.signatureFiche'))signature(actions,f.auteur||session()?.surnom||'Moi')
   }
   for(const g of autres.children)g.hidden=!!(g.matches('ul')||g.querySelector('ul'))&&!g.querySelector('li')
   plus.hidden=nombre<=limite
@@ -381,7 +425,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   bascule(false)
   const demo=publicDev.find(r=>r.etapes&&hash==='#demo='+r.id)
   rayon=demo||hash.startsWith('#fiche=')?defaut:liens.find(a=>a.hash===hash)?.hash
-  if(demo)voir({...demo,url:location.href},'MesRecettes')
+  if(demo)lire({...demo,url:location.href},'MesRecettes',demo.id)
   if(hash.startsWith('#fiche=')&&!reprise())lienPublic(hash.slice(7),session(),connecter)
   if(rayon&& !$('reader').hidden)$('exit').click()
   main.classList.toggle('enAccueil',!!rayon)

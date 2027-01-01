@@ -18,7 +18,6 @@ export function suiviRecettes(suivi){
   function avancer(valeur){
    try{
     suivi.ecrire(id,valeur)
-    if(etapes)conteneur.querySelector('details').open=valeur>0
     rendre()
    }
    catch{message.textContent='Enregistrement impossible sur cet appareil.'}

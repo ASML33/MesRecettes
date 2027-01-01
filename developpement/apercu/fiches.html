@@ -45,6 +45,11 @@
  <div class="dlgHead"><h2 id="titreLecture">Recette</h2><button data-fermer aria-label="Fermer">×</button></div>
  <section id="contenuLecture"></section>
  <form id="editionFiche" hidden>
+  <div class="infosEdition">
+   <label>Personnes<input type="number" name="personnes" min="1" max="999"></label>
+   <label>Durée (min)<input type="number" name="minutes" min="1" max="99999"></label>
+   <label>Difficulté<select name="difficulte"><option value="">—</option><option>Facile</option><option>Moyenne</option><option>Technique</option></select></label>
+  </div>
   <label>Ingrédients<textarea name="ingredients" maxlength="6000" rows="4"></textarea></label>
   <label>Préparation · une étape par ligne<textarea name="etapes" maxlength="12000" rows="6"></textarea></label>
   <label><input type="checkbox" name="secrete"> Recette secrète</label>

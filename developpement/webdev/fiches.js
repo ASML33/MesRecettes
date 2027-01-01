@@ -80,6 +80,7 @@ async function editer(s,titre){
   form.hidden=false
   const f=form.elements
   $('contenuLecture').append(boutonPartage(titre,()=>partageSimple({titre,ingredients:f.ingredients.value,etapes:lignes(f.etapes.value)})))
+  for(const k of ['personnes','minutes','difficulte'])f[k].value=r?.infos?.[k]??''
   f.ingredients.value=r?.ingredients||''
   f.etapes.value=(r?.etapes||[]).join('\n')
   f.secrete.checked=!!r?.secrete
@@ -94,6 +95,8 @@ async function editer(s,titre){
     if(!lignes(data.recettes).includes(titre))throw Error('Actualise ton carnet.')
     if(secrete&&drive.lecteurs.length)throw Error('Retire les anciens accès Drive dans Partage avant de rendre cette fiche secrète.')
     const fiche={titre,ingredients:f.ingredients.value.trim(),etapes:lignes(f.etapes.value),secrete}
+    if(f.personnes.value||f.minutes.value||f.difficulte.value)
+     fiche.infos={personnes:Number(f.personnes.value)||null,minutes:Number(f.minutes.value)||null,difficulte:f.difficulte.value}
     if(fiche.etapes.length>100)throw Error('100 étapes maximum.')
     if(secrete&&item&&!confirm('Retirer les accès et les liens de cette fiche ? Les copies déjà effectuées restent chez leurs destinataires.'))return
     message('etatFiche','Enregistrement…')
