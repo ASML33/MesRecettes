@@ -1,9 +1,9 @@
-import {ouvrirDrive,limites,cleRecette} from './drive-personnel.js'
+import {ouvrirDrive,limites,cleRecette} from './drive-personnel.js?v=carnet3'
 
 export async function groupesRecus(drive,relais,signal,discussion,indexer=false){
   const index=[]
   let incomplet=false
-  const [catalogue,directs]=await Promise.all([relais('liste'),drive.recus().catch(()=>{incomplet=true;return []})])
+  const [catalogue,directs,nouveaux]=await Promise.all([relais('liste'),drive.recus().catch(()=>{incomplet=true;return []}),relais('recues')])
   const versions=catalogue.versions.map(({id,email,revision})=>({email,revision,
     lire:()=>relais('lire',{id,revision})}))
   signal.throwIfAborted()
@@ -12,6 +12,9 @@ export async function groupesRecus(drive,relais,signal,discussion,indexer=false)
   for(const v of [...versions,...directs]){
     const cle=v.email.trim().toLowerCase()
     if(!auteurs.has(cle)||v.revision>auteurs.get(cle).revision)auteurs.set(cle,v)
+  }
+  for(const g of nouveaux?.groupes||[]){
+    auteurs.set('membre:'+g.id,{email:g.nom,cle:g.id,lire:async()=>({valeur:g.recettes.map(r=>r.titre).join('\n'),recettes:g.recettes})})
   }
   const vue=document.createDocumentFragment(),entrees=[]
   for(const v of [...auteurs.values()].sort((a,b)=>a.email.localeCompare(b.email,'fr'))){
@@ -26,7 +29,7 @@ export async function groupesRecus(drive,relais,signal,discussion,indexer=false)
       for(const [i,ligne] of lignes.entries()){
         const r=doc.recettes?.[i]
         if(indexer){
-          const cle=await cleRecette('#partagees',v.email,ligne)
+          const cle=await cleRecette('#partagees',v.cle||v.email,ligne)
           index.push({titre:ligne,auteur:v.email,liste,cle,id:cle,discussion:r?.titre===ligne?r:null})
           if(r?.titre===ligne&&r.chemin)entrees.push({cle,chemin:r.chemin})
           continue
@@ -34,8 +37,14 @@ export async function groupesRecus(drive,relais,signal,discussion,indexer=false)
         const recette=document.createElement('li')
         recette.textContent=ligne
         if(r?.titre===ligne){
+          if(r.etapes){
+            const lire=document.createElement('button')
+            lire.textContent='Voir la fiche'
+            lire.onclick=async()=>{const {voir}=await import('./fiches.js?v=carnet3');voir(r,v.email)}
+            recette.append(lire)
+          }
           recette.append(discussion.bouton(r,true))
-          if(r.chemin)entrees.push({cle:await cleRecette('#partagees',v.email,ligne),chemin:r.chemin})
+          if(r.chemin)entrees.push({cle:await cleRecette('#partagees',v.cle||v.email,ligne),chemin:r.chemin})
         }
         liste.append(recette)
       }
@@ -54,7 +63,7 @@ export async function groupesRecus(drive,relais,signal,discussion,indexer=false)
 
 export function creerCarnet(discussion){
   const $=id=>document.getElementById(id)
-  const dialog=$('carnet'), form=$('editerCarnet'), invitation=$('inviterCarnet')
+  const dialog=$('carnet'), form=$('editerCarnet')
   const pages=[...dialog.querySelectorAll('[data-page]')]
   const champs=Object.keys(limites), brouillons=new Map()
   const valeurs=()=>Object.fromEntries(champs.map(k=>[k,form.elements[k].value]))
@@ -102,10 +111,10 @@ export function creerCarnet(discussion){
     $('lectures').replaceChildren()
     dialog.scrollTop=0
     if(nom==='recu')recevoir()
-    if(nom==='partager')actualiser()
+
   }
   for(const b of pages)b.onclick=()=>page(b.dataset.page)
-  const relais=(action,data={})=>api('partages',{action,...data})
+  const relais=(action,data={})=>api(action==='recues'?'diffusion':'partages',{action,...data})
   function liens(recettes=[]){
     $('mesFils').replaceChildren()
     for(const r of recettes)$('mesFils').append(discussion.bouton(r))
@@ -125,29 +134,7 @@ export function creerCarnet(discussion){
   }
   function lecteurs(){
     if(!drive.lecteurs.length)liens()
-    const liste=$('listeCarnet')
-    liste.replaceChildren()
-    $('accesCarnet').textContent=drive.lecteurs.length?'En lecture seule pour '+drive.lecteurs.map(p=>p.email).join(', '):'Toi uniquement'
-    if(!drive.lecteurs.length)liste.textContent='Aucun lecteur.'
-    for(const p of drive.lecteurs){
-      const ligne=document.createElement('div'),bouton=document.createElement('button')
-      ligne.className='lecteur'
-      bouton.textContent='Retirer'
-      bouton.setAttribute('aria-label','Retirer l’accès de '+p.email)
-      bouton.onclick=()=>{
-        if(confirm('Retirer à '+p.email+' la lecture de toutes tes recettes ?'))
-          agir('etatPartageCarnet','Retrait en cours…',async()=>{
-            await verifier()
-            await relais('effacer')
-            await drive.retirer(p.id)
-            lecteurs()
-            if(drive.lecteurs.length)await diffuser()
-            return 'Accès retiré.'
-          })
-      }
-      ligne.append(p.email,bouton)
-      liste.append(ligne)
-    }
+    $('accesCarnet').textContent=drive.lecteurs.length?'Anciens lecteurs Drive · '+drive.lecteurs.map(p=>p.email).join(', '):'Gère les accès dans le menu Partage.'
   }
   function remplir(data){
     dialog.dispatchEvent(new CustomEvent('lectureCarnet',{detail:{recettes:data.recettes,favoris:data.favoris}}))
@@ -180,7 +167,7 @@ export function creerCarnet(discussion){
     remplir(data)
     if(drive.lecteurs.length)liens((await relais('etat')).recettes)
     $('contenuCarnet').hidden=false
-    $('optionsCarnet').hidden=c.role==='superadmin'
+    $('optionsCarnet').hidden=false
     page('perso')
     const copie=brouillons.get(c.profil)
     if(copie){
@@ -208,19 +195,29 @@ export function creerCarnet(discussion){
     agir('etatPreferences','Enregistrement…',async()=>{
       const {version}=await api('inscription',{action:'preferences',surnom:f.surnom.value,visible:f.visible.checked,version:compte.version})
       compte.version=version
+      session.surnom=f.surnom.value.trim()
+      dialog.dispatchEvent(new Event('lectureCarnet'))
       return 'Préférences enregistrées.'
     })
   }
-  $('quitterCarnet').onclick=()=>{
-    if(contientSaisie()){page('perso');etat('etatEdition','Enregistre tes changements avant de quitter.',true);return}
-    if(confirm('Supprimer ton inscription ? Tes fichiers et tes partages seront conservés. Une prochaine connexion Google recréera ton compte sans tes anciens droits.'))
-      agir('etatCarnet','Désinscription…',async()=>{
-        await relais('effacer')
-        await api('desinscription',{confirmer:true})
-        dialog.dispatchEvent(new Event('lectureCarnet'))
-        discussion.suspendre()
-        fermer()
-      })
+  $('creerSecrete').onclick=()=>{
+    if(contientSaisie()){etat('etatEdition','Enregistre tes modifications avant de créer une autre fiche.',true);return}
+    const titre=prompt('Titre de la nouvelle fiche secrète')?.trim()
+    if(!titre)return
+    agir('etatEdition','Création privée…',async()=>{
+      const c=await verifier()
+      const d=await ouvrirDrive({jeton:session.token,profil:c.profil,origine:location.origin,signal:controle.signal,avecFiches:true})
+      const donnees=await d.lire()
+      if(d.lecteurs.length)throw Error('Retire les anciens accès Drive dans Partage avant de créer une fiche secrète.')
+      const fiches=JSON.parse(donnees.fiches||'[]')
+      if(donnees.recettes.split(/\r?\n/).some(t=>t.trim()===titre)||fiches.some(r=>r.titre===titre))throw Error('Choisis un autre titre.')
+      const recettes=[donnees.recettes,titre].filter(Boolean).join('\n')
+      if(recettes.length>8000||/[\r\n]/.test(titre))throw Error('Titre invalide ou trop long.')
+      const prive=await d.enregistrer({...donnees,fiches:JSON.stringify([...fiches,{titre,etapes:[],ingredients:'',secrete:true}])})
+      await d.enregistrer({...prive,recettes})
+      remplir(await drive.lire())
+      return 'Fiche secrète créée. Complète-la depuis l’accueil.'
+    })
   }
   form.oninput=()=>etat('etatEdition')
   form.onsubmit=e=>{
@@ -228,8 +225,14 @@ export function creerCarnet(discussion){
     if(conflit){etat('etatEdition','Copie tes changements puis actualise avant d’enregistrer.',true);return}
     agir('etatEdition','Enregistrement…',async()=>{
       await verifier()
+      const titres=form.elements.recettes.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
+      if(new Set(titres).size!==titres.length)throw Error('Choisis un titre distinct pour chaque recette.')
       const modifie=form.elements.recettes.value!==base.recettes
       remplir(await drive.enregistrer(valeurs()))
+      if(modifie&&$('menuPartage')){
+        try{await (await import('./fiches.js?v=carnet3')).actualiser(session)}
+        catch{throw Error('Drive enregistré. Vérifie les accès dans Partage puis actualise les partages.')}
+      }
       if(modifie&&drive.lecteurs.length){
         try{await diffuser()}catch{throw Error('Enregistrement vérifié. Dans Partager, actualise les accès pour transmettre la nouvelle version.')}
       }
@@ -245,33 +248,6 @@ export function creerCarnet(discussion){
       return 'Espace actualisé.'
     })
   }
-  const actualiser=(publier=false)=>agir('etatPartageCarnet','Vérification des accès…',async()=>{
-    await drive.actualiserAcces()
-    lecteurs()
-    if(publier){
-      await diffuser()
-      return drive.lecteurs.length?'Partage actualisé.':'Aucun accès actif. Copie du relais supprimée.'
-    }
-    return ''
-  })
-  $('majCarnet').onclick=()=>actualiser(true)
-  invitation.onsubmit=e=>{
-    e.preventDefault()
-    const valeur=invitation.elements.dest.value.trim()
-    if(contientSaisie()){etat('etatPartageCarnet','Enregistre tes changements dans Mes recettes avant de partager.',true);return}
-    agir('etatPartageCarnet','Vérification du destinataire…',async()=>{
-      await verifier()
-      const email=valeur.includes('@')?valeur:(await api('lecteur',{surnom:valeur})).email
-      if(!email||!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email))throw Error('Vérifie cette adresse Google.')
-      if(!confirm('Autoriser '+email+' à lire et copier tout le dossier « Mes recettes », anciennes et futures versions comprises, sans e-mail ?'))return 'Partage annulé.'
-      etat('etatPartageCarnet','Partage en cours…')
-      await drive.inviter(email)
-      lecteurs()
-      invitation.reset()
-      try{await diffuser()}catch{throw Error('Droit Drive accordé. Diffusion dans Reçues non confirmée. Actualise les accès ou retire le lecteur.')}
-      return 'Lecture seule confirmée pour '+email+'.'
-    })
-  }
   function recevoir(){
     $('lectures').replaceChildren()
     agir('etatRecu','Recherche des recettes…',async()=>{
@@ -280,7 +256,7 @@ export function creerCarnet(discussion){
       const {vue,message,entrees}=await groupesRecus(drive,relais,signal,discussion)
       if(entrees.length&&$('bibliotheque')){
         // Une session Drive distincte préserve la base de comparaison des saisies du carnet.
-        const {recevoirClassement}=await import('./categories.js')
+        const {recevoirClassement}=await import('./categories.js?v=carnet3')
         signal.throwIfAborted()
         const espace=await ouvrirDrive({jeton:session.token,profil:compte.profil,origine:location.origin,signal,avecClassement:true})
         const data=await espace.lire()
@@ -307,7 +283,7 @@ export function creerCarnet(discussion){
     verrou(false)
     for(const f of dialog.querySelectorAll('form'))f.reset()
     for(const d of dialog.querySelectorAll('details'))d.open=false
-    for(const id of ['identiteCarnet','accesCarnet','lectures','listeCarnet'])$(id).replaceChildren()
+    for(const id of ['identiteCarnet','accesCarnet','lectures'])$(id).replaceChildren()
     for(const n of dialog.querySelectorAll('[role=status]'))n.textContent=''
     $('contenuCarnet').hidden=true
   }

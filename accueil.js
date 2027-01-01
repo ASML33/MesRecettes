@@ -1,18 +1,22 @@
-import {ouvrirDrive,cleRecette,clePersonnelle,cheminsPartages} from './drive-personnel.js'
-import {groupesRecus} from './carnet.js'
-import {categories,recevoirClassement} from './categories.js'
-import {suiviRecettes} from './progression.js'
+import {ouvrirDrive,cleRecette,clePersonnelle,cheminsPartages} from './drive-personnel.js?v=carnet3'
+import {initialiserFiches,commandes,details,signature,voir,lienPublic,actualiser} from './fiches.js?v=carnet3'
+import {groupesRecus} from './carnet.js?v=carnet3'
+import {categories,recevoirClassement} from './categories.js?v=carnet3'
+import {suiviRecettes} from './progression.js?v=carnet3'
+import {boutonPartage,partageSimple} from './impression.js?v=carnet3'
 
 const $=id=>document.getElementById(id)
 const normaliser=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim()
 const lignes=s=>s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
 const local='mr-accueil:favoris-invite'
 export function initialiser({session,reprise,connecter,discussion,expire,saisie,invalider,suivi}){
+ initialiserFiches(discussion)
  const installerSuivi=suiviRecettes(suivi)
  const main=$('accueil'),bloc=$('bibliotheque'),info=$('infoAccueil'),autres=$('autresPlats')
  const recherche=$('recherchePlat'),type=$('typePlat'),gerer=$('gererCarnet'),relire=$('relireAccueil')
  const liens=[...bloc.querySelectorAll('.rayons a')],titre=document.title
  const fichesPrivees=$('vedette')?[{titre:$('vedette').dataset.titre,type:'entremets'}]:[]
+ let resume=''
  if(fichesPrivees.length){
  const parts=document.querySelector('.stats [data-k="2"]')
  const maj=()=>{
@@ -23,7 +27,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
  observateur.observe($('cover'),{attributes:true,attributeFilter:['src']})
  observateur.observe(parts,{childList:true,subtree:true,characterData:true})
  maj()
- $('resumePlat').textContent=document.querySelector('.intro small').textContent
+ resume=document.querySelector('.intro small').textContent
  }
  const bouton=$('vueCarnet'),menu=$('rubriques'),defaut='#toutes'
  let cache=null,attente=null,restauration=false
@@ -94,6 +98,8 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   if((data.classement||'')!==avant)throw Error()
   const relu=await drive.enregistrer({...data,classement:json})
   if(session()===s)retenir(s,relu)
+  try{await actualiser(s,relu)}
+  catch{if(session()===s)alert('Classement enregistré. Dans Partage, actualise les accès pour transmettre le classement.')}
   if(drive.lecteurs.length&&JSON.stringify(await cheminsPartages(avant,data.recettes))!==
      JSON.stringify(await cheminsPartages(json,data.recettes))){
    try{
@@ -107,8 +113,67 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    }
   }
  }})
+ function lire(r,nom,id){
+  voir(r,nom)
+  if(id)installerSuivi($('contenuLecture'),id,r.titre,r.etapes)
+ }
+ // Mesurer le contenu naturel, indépendamment de la hauteur imposée au bouton.
+ const hauteurs=new ResizeObserver(()=>{
+  let hauteur=0
+  for(const corps of bloc.querySelectorAll('.corpsLigne'))
+   hauteur=Math.max(hauteur,corps.getBoundingClientRect().height)
+  bloc.style.setProperty('--hauteurLigne',hauteur+'px')
+ })
+ function ligne(carte,titre,ouvrir,infos,photo){
+  const lien=document.createElement(ouvrir?'button':'a')
+  if(ouvrir)lien.onclick=ouvrir
+  else lien.href='#recette'
+  lien.className='ouvrirLigne'
+  lien.title=titre
+  const outils=document.createElement('button'),actions=document.createElement('div')
+  outils.className='optionsLigne'
+  outils.textContent='⋯'
+  outils.title='Options de '+titre
+  outils.setAttribute('aria-label',outils.title)
+  outils.setAttribute('aria-expanded','false')
+  actions.className='actionsLigne'
+  actions.hidden=true
+  outils.onclick=()=>{
+   actions.hidden=!actions.hidden
+   outils.setAttribute('aria-expanded',String(!actions.hidden))
+  }
+  function texte(parent,classe,valeur){
+   const el=document.createElement('span')
+   el.className=classe
+   if(valeur!=null)el.append(valeur)
+   parent.append(el)
+   return el
+  }
+  const corps=texte(lien,'corpsLigne')
+  const vignette=texte(corps,'vignette',photo)
+  if(!photo)vignette.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19h20M3 16a9 9 0 0 1 18 0ZM12 7V4m-2 0h4"/></svg>'
+  const libelle=texte(corps,'libelleLigne')
+  texte(libelle,'famille')
+  texte(libelle,'titreLigne',titre)
+  const meta=texte(libelle,'metaLigne')
+  function detail(nom,d,valeur){
+   const champ=texte(meta,'')
+   champ.title=nom
+   champ.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>'
+   champ.setAttribute('aria-label',nom+' '+(valeur?.textContent||valeur||'non renseigné'))
+   champ.append(valeur||'—')
+  }
+  detail('Durée','M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2',infos?.temps)
+  detail('Difficulté','M5 20v-4m6 4V10m6 10V4',infos?.difficulte)
+  detail('Nombre de personnes','M2 19h20M3 16a9 9 0 0 1 18 0ZM12 7V4m-2 0h4',infos?.personnes)
+  carte.replaceChildren(lien,outils,actions)
+  return actions
+ }
  for(const r of fichesPrivees){
   r.carte=$('vedette');r.coeur=$('aimerPlat');r.coeur.onclick=()=>basculer(r)
+  const cible=ligne(r.carte,r.titre,null,{personnes:$('partsAccueil'),temps:'Sur 2 jours',difficulte:'Technique'},$('photoAccueil'))
+  cible.append(r.coeur,boutonPartage(r.titre,()=>partageSimple({titre:r.titre,entiere:true})))
+  signature(cible,'MesRecettes')
  }
  const plus=$('plusAccueil'),popup=$('chargementAccueil')
  let fiches=[],limite=10,lectureActive=false,pagePrete=document.readyState==='complete'
@@ -116,7 +181,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   popup.hidden=!rayon||pagePrete&&!lectureActive&&!reprise()
  }
  addEventListener('load',()=>{pagePrete=true;chargement()},{once:true})
- addEventListener('finRepriseCuisine',chargement)
+ addEventListener('finRepriseCuisine',()=>{chargement();if(location.hash.startsWith('#fiche=')&&!$('ficheLecture').open)navigation()})
  plus.onclick=()=>{limite+=10;afficher()}
  function afficher(){
   const utilises=new Set()
@@ -129,11 +194,11 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    r.coeur.setAttribute('aria-pressed',String(aime))
    r.coeur.setAttribute('aria-label',(aime?'Retirer des favoris · ':'Ajouter aux favoris · ')+r.titre)
    r.coeur.disabled=enCours
-   const c=classement.classer(r.carte.querySelector('.textePlat')||r.carte,'fiche:1',r.titre,r.type)
-   r.carte.querySelector('.famille').textContent=c.nom+(r.etapes?' · Essai':'')
+   const c=classement.classer(r.carte.querySelector('.actionsLigne'),'fiche:1',r.titre,r.type)
+   r.carte.querySelector('.famille').textContent=c.nom.replace(' · ',' / ')
    const incluse=!!session()&&(rayon==='#personnelles'||rayon==='#toutes'||rayon==='#favoris'&&aime)
    if(incluse)compter(c)
-   r.carte.hidden=!incluse||!visible(r.titre+' '+(r.ingredients||$('resumePlat').textContent),c)
+   r.carte.hidden=!incluse||!visible(r.titre+' '+(r.ingredients||resume),c)
    if(!r.carte.hidden)r.carte.hidden=++nombre>limite
   }
   let precedent
@@ -144,17 +209,29 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    if(!incluse){f.li?.remove();f.li=null;continue}
    if(!f.li){
     f.li=document.createElement('li')
-    f.li.textContent=f.titre
-    if(f.discussion)f.li.append(discussion().bouton(f.discussion,true))
-    if(f.id)installerSuivi(f.li,f.id,f.titre)
+    const recette=f.discussion||f.contenu||{titre:f.titre}
+    const actions=ligne(f.li,f.titre,()=>lire(recette,f.auteur||session()?.surnom,f.id),{
+     personnes:recette.infos?.personnes?recette.infos.personnes+' pers.':null,
+     temps:recette.infos?.minutes?recette.infos.minutes+' min':null,
+     difficulte:recette.infos?.difficulte
+    })
+    if(f.perso)commandes(actions,session(),f)
+    if(f.discussion?.etapes)actions.append(boutonPartage(f.titre,()=>partageSimple(f.discussion)))
+    if(f.discussion)actions.append(discussion().bouton(f.discussion,true))
+    if(f.id)installerSuivi(actions,f.id,f.titre,recette.etapes)
    }
    if(!f.li.parentNode)f.liste.insertBefore(f.li,precedent?.parentNode===f.liste?precedent.nextSibling:f.liste.firstChild)
    precedent=f.li
-   classement.classer(f.li,f.cle,f.titre)
+   const actions=f.li.querySelector('.actionsLigne')
+   classement.classer(actions,f.cle,f.titre)
+   f.li.querySelector('.famille').textContent=c.nom.replace(' · ',' / ')
+   if((f.perso||f.auteur)&&!f.li.querySelector('.signatureFiche'))signature(actions,f.auteur||session()?.surnom||'Moi')
   }
   for(const g of autres.children)g.hidden=!!(g.matches('ul')||g.querySelector('ul'))&&!g.querySelector('li')
   plus.hidden=nombre<=limite
   if(classement.filtrer(utilises))return afficher()
+  hauteurs.disconnect()
+  for(const corps of bloc.querySelectorAll('.corpsLigne'))hauteurs.observe(corps)
   const filtre=!!(recherche.value||type.value)
   $('effacerFiltres').hidden=!filtre
   info.textContent=lecture||(nombre?(filtre?nombre+' résultat'+(nombre>1?'s':''):''):
@@ -171,8 +248,9 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   signal.throwIfAborted()
   if(!c.profil||c.email?.toLowerCase()!==s.email.toLowerCase()||!['membre','admin','superadmin'].includes(c.role))
    throw Error('inscription')
-  const drive=await ouvrirDrive({jeton:s.token,profil:c.profil,origine:location.origin,signal,creer,avecClassement:true,lectureImmediate})
-  return {drive,proprietaire:c.role==='superadmin',relais:(action,data={})=>api('partages',{action,...data})}
+  s.surnom=c.surnom
+  const drive=await ouvrirDrive({avecFiches:true,jeton:s.token,profil:c.profil,origine:location.origin,signal,creer,avecClassement:true,lectureImmediate})
+  return {drive,proprietaire:c.role==='superadmin',relais:(action,data={})=>action==='recues'?api('diffusion',{action}):api('partages',{action,...data})}
  }
 
  function erreur(e,s){
@@ -182,8 +260,8 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   relire.hidden=false
  }
  // Cache limité aux fiches privées de la session. Les partages sont toujours relus.
- function retenir(s,{classement,recettes,favoris}){
-  cache={s,classement,recettes,favoris}
+ function retenir(s,{classement,recettes,favoris,fiches}){
+  cache={s,classement,recettes,favoris,fiches}
  }
  function remplir(data){
   classement.charger(data.classement)
@@ -196,8 +274,9 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   const liste=document.createElement('ul')
   if(!favorisSeuls)liste.className='personnelles'
   const index=new Map(data.classement?JSON.parse(data.classement).choix:[])
+  const privees=details(data)
   const lignesPrivees=await Promise.all(titres.map(async titre=>({
-   titre,liste,cle:favorisSeuls?await cleRecette('#favoris','Ingrédients',titre):await clePersonnelle(titre,index),
+   titre,liste,perso:!favorisSeuls,contenu:privees.find(r=>r.titre===titre),secrete:privees.some(r=>r.titre===titre&&r.secrete),cle:favorisSeuls?await cleRecette('#favoris','Ingrédients',titre):await clePersonnelle(titre,index),
    id:favorisSeuls?null:await cleRecette('#personnelles',null,titre)
   })))
   signal.throwIfAborted()
@@ -247,7 +326,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    let drive,relais,data,partages
    if(rapide)data=cache
    else{
-    const espaceLu=await espace(s,signal,!!fichesPrivees.length||!restaurer&&rayon!=='#publiques',true)
+    const espaceLu=await espace(s,signal,!!fichesPrivees.length||['#personnelles','#toutes','#partagees'].includes(rayon)||!restaurer&&rayon!=='#publiques',true)
     drive=espaceLu.drive
     relais=espaceLu.relais
     if(!drive){lecture='';classement.charger();afficher();return}
@@ -342,9 +421,10 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
  }
  function reset(){limite=10;recherche.value=type.value=''}
  function navigation(){
-  const hash=(!fichesPrivees.length&&!connue(location.hash))?defaut:location.hash||defaut,avant=rayon
+  const hash=(!fichesPrivees.length&&!location.hash.startsWith("#fiche=")&&!connue(location.hash))?defaut:location.hash||defaut,avant=rayon
   bascule(false)
-  rayon=liens.find(a=>a.hash===hash)?.hash
+  rayon=hash.startsWith('#fiche=')?defaut:liens.find(a=>a.hash===hash)?.hash
+  if(hash.startsWith('#fiche=')&&!reprise())lienPublic(hash.slice(7),session(),connecter)
   if(rayon&& !$('reader').hidden)$('exit').click()
   main.classList.toggle('enAccueil',!!rayon)
   bloc.hidden=!rayon
@@ -367,6 +447,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
  addEventListener('hashchange',navigation)
  addEventListener('compteCuisine',()=>{
   cache=null;attente=null;restauration=false
+  if(location.hash.startsWith('#fiche='))lienPublic(location.hash.slice(7),session(),connecter)
   classement.fermer();reset()
   if(rayon)montrer(connue(location.hash)?location.hash:defaut)
   charger(null,!location.hash)

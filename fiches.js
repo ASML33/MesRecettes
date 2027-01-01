@@ -1,0 +1,270 @@
+import {ouvrirDrive,selection,details} from './drive-personnel.js?v=carnet3'
+let discussion
+import {initialiserImpression,imprimer,partageSimple,boutonPartage} from './impression.js?v=carnet3'
+const $=id=>document.getElementById(id)
+const lignes=t=>(t||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
+const element=(tag,texte)=>{const e=document.createElement(tag);e.textContent=texte;return e}
+const bouton=(texte,action)=>{const b=element('button',texte);b.type='button';b.onclick=action;return b}
+let partage,lecture,form
+const message=(id,t)=>{$(id).textContent=t}
+export function initialiserFiches(moduleDiscussion){
+ discussion=moduleDiscussion
+ partage=$('diffusion')
+ lecture=$('ficheLecture')
+ form=$('editionFiche')
+ for(const b of document.querySelectorAll('[data-fermer]'))b.onclick=()=>b.closest('dialog').close()
+ initialiserImpression()
+}
+async function api(s,route,body={}){
+ const r=await fetch('https://mesrecettes-prod.laurent-068.workers.dev/api/'+route,{method:'POST',headers:{'Content-Type':'application/json',...(s?{Authorization:'Bearer '+s.identite}:{})},
+  signal:s?AbortSignal.any([s.abort.signal,AbortSignal.timeout(25000)]):AbortSignal.timeout(25000),
+  redirect:'error',cache:'no-store',body:JSON.stringify(body)})
+ const reponse=await r.json()
+ s?.abort.signal.throwIfAborted()
+ if(!r.ok)throw Error(reponse.erreur||'Lecture impossible.')
+ return reponse
+}
+export const diffuser=(s,action,options={})=>api(s,'diffusion',{action,...options})
+export {details}
+async function ouvrir(s){
+ const compte=await api(s,'compte')
+ if(!compte.surnom||compte.email?.toLowerCase()!==s.email.toLowerCase())throw Error('Reconnecte-toi pour choisir ton surnom.')
+ const drive=await ouvrirDrive({jeton:s.token,profil:compte.profil,origine:location.origin,signal:s.abort.signal,avecClassement:true,avecFiches:true})
+ const data=await drive.lire()
+ return {compte,drive,data}
+}
+export async function actualiser(s,data){
+ const etat=await diffuser(s,'etat')
+ if(!etat.items?.length&&!etat.acces?.length)return
+ data??=(await ouvrir(s)).data
+ await diffuser(s,'publier',{fiches:await selection(data,null,etat)})
+}
+export function signature(carte,nom){
+ const e=element('small','Fiche créée par '+(nom||'MesRecettes'))
+ e.className='signatureFiche'
+ carte.append(e)
+}
+function rendre(r,nom){
+ const bloc=$('contenuLecture')
+ bloc.replaceChildren()
+ message('titreLecture',r.titre)
+ bloc.append(boutonPartage(r.titre,()=>partageSimple(r,r.code?location.href:r.url)))
+ if(r.ingredients)bloc.append(element('h3','Ingrédients'),element('p',r.ingredients))
+ if(r.etapes?.length){
+  const liste=document.createElement('ol')
+  for(const t of r.etapes)liste.append(element('li',t))
+  bloc.append(element('h3','Préparation'),liste)
+ }
+ if(!r.ingredients&&!r.etapes?.length)bloc.append(element('p','Seul le titre est renseigné pour le moment.'))
+ if(r.fil)bloc.append(discussion().bouton(r,true))
+ signature(bloc,nom)
+}
+function ouvrirLecture(titre){
+ lecture.tour=Symbol()
+ message('titreLecture',titre)
+ message('etatFiche','Chargement…')
+ form.hidden=true
+ form.onsubmit=null
+ $('contenuLecture').replaceChildren()
+ lecture.showModal()
+}
+export function voir(r,nom){
+ ouvrirLecture(r.titre)
+ rendre(r,nom)
+ message('etatFiche','Lecture seule')
+}
+async function editer(s,titre){
+ ouvrirLecture(titre)
+ const tour=lecture.tour
+ try{
+  const {drive,data,compte}=await ouvrir(s)
+  const infos=details(data)
+  const r=infos.find(x=>x.titre===titre)
+  const etat=await diffuser(s,'etat')
+  const item=etat.items?.find(i=>i.titre===titre)
+  if(!lecture.open||tour!==lecture.tour)return
+  if(item)$('contenuLecture').append(discussion().bouton({...item,etapes:r?.etapes},true))
+  form.hidden=false
+  const f=form.elements
+  $('contenuLecture').append(boutonPartage(titre,()=>partageSimple({titre,ingredients:f.ingredients.value,etapes:lignes(f.etapes.value)})))
+  for(const k of ['personnes','minutes','difficulte'])f[k].value=r?.infos?.[k]??''
+  f.ingredients.value=r?.ingredients||''
+  f.etapes.value=(r?.etapes||[]).join('\n')
+  f.secrete.checked=!!r?.secrete
+  message('etatFiche','')
+  signature($('contenuLecture'),compte.surnom)
+  form.onsubmit=async e=>{
+   e.preventDefault()
+   const b=form.querySelector('button')
+   b.disabled=true
+   try{
+    const secrete=f.secrete.checked
+    if(!lignes(data.recettes).includes(titre))throw Error('Actualise ton carnet.')
+    if(secrete&&drive.lecteurs.length)throw Error('Retire les anciens accès Drive dans Partage avant de rendre cette fiche secrète.')
+    const fiche={titre,ingredients:f.ingredients.value.trim(),etapes:lignes(f.etapes.value),secrete}
+    if(f.personnes.value||f.minutes.value||f.difficulte.value)
+     fiche.infos={personnes:Number(f.personnes.value)||null,minutes:Number(f.minutes.value)||null,difficulte:f.difficulte.value}
+    if(fiche.etapes.length>100)throw Error('100 étapes maximum.')
+    if(secrete&&item&&!confirm('Retirer les accès et les liens de cette fiche ? Les copies déjà effectuées restent chez leurs destinataires.'))return
+    message('etatFiche','Enregistrement…')
+    if(secrete&&item)await diffuser(s,'priver',{titre})
+    const fiches=JSON.stringify([...infos.filter(x=>x.titre!==titre),fiche])
+    const relu=await drive.enregistrer({...data,fiches})
+    try{await actualiser(s,relu)}
+    catch{throw Error('Fiche enregistrée dans Drive. Actualise les partages pour mettre les copies à jour.')}
+    $('carnet').dispatchEvent(new Event('lectureCarnet'))
+    $('relireAccueil').click()
+    lecture.close()
+   }catch(err){message('etatFiche',err.message)}
+   finally{b.disabled=false}
+  }
+ }catch(e){if(tour===lecture.tour)message('etatFiche',e.message)}
+}
+export function commandes(carte,s,f){
+ const modifier=bouton(f.secrete?'Fiche secrète':'Ma fiche',()=>editer(s,f.titre))
+ const b=boutonPartage(f.titre,()=>f.secrete?partageSimple(f.contenu):partagerCarnet(s,f.titre,f.contenu||{titre:f.titre}))
+ carte.append(modifier,b)
+}
+function lien(code,titre){
+ const url=new URL('/',location.origin)
+ url.hash='fiche='+code
+ $('urlFiche').value=url.href
+ $('partageNatif').hidden=!navigator.share
+ $('partageNatif').onclick=async()=>{
+  try{await navigator.share({title:titre,text:titre,url:url.href})}
+  catch(e){if(e.name!=='AbortError')message('etatDiffusion','Copie le lien pour le partager.')}
+ }
+ $('copierLien').onclick=async()=>{
+  try{await navigator.clipboard.writeText(url.href);message('etatDiffusion','Lien copié.')}
+  catch{$('urlFiche').select();message('etatDiffusion','Copie le lien sélectionné.')}
+ }
+ const codeURL=encodeURIComponent(url.href)
+ $('courriel').href='mailto:?subject='+encodeURIComponent(titre)+'&body='+codeURL
+ $('whatsapp').href='https://wa.me/?text='+encodeURIComponent(titre+' '+url.href)
+ $('facebook').href='https://www.facebook.com/sharer/sharer.php?u='+codeURL
+}
+export async function partagerCarnet(s,titre=null,locale=null){
+ const liste=$('droitsActifs'),demande=$('destinataire')
+ const tour=Symbol()
+ partage.tour=tour
+ $('imprimerPerso').hidden=!locale
+ $('imprimerPerso').onclick=locale?()=>imprimer(locale):null
+ partage.querySelectorAll('button').forEach(b=>b.disabled=false)
+ liste.replaceChildren()
+ demande.reset()
+ $('actionsLien').hidden=true
+ $('lienFiche').hidden=true
+ $('nouvelAcces').hidden=true
+ $('donnerAcces').disabled=true
+ message('titreDiffusion',titre||'Partage')
+ message('porteeAcces',titre?'Cette fiche uniquement, en lecture seule.':'Toutes tes recettes actuelles et futures, sauf les secrètes. Les lecteurs voient également leur classement. Tes notes privées et ta progression restent privées.')
+ const etat=t=>message('etatDiffusion',t)
+ function onglet(ajouter){
+  $('nouvelAcces').hidden=!ajouter
+  liste.hidden=ajouter
+  $('voirAcces').setAttribute('aria-pressed',String(!ajouter))
+  $('donnerAcces').setAttribute('aria-pressed',String(ajouter))
+ }
+ $('voirAcces').onclick=()=>onglet(false)
+ $('donnerAcces').onclick=()=>onglet(true)
+ onglet(false)
+ etat('Lecture des accès…')
+ partage.showModal()
+ try{
+  const [{drive,data},droits]=await Promise.all([ouvrir(s),diffuser(s,'etat')])
+  if(!partage.open||partage.tour!==tour)return
+  let courant=droits
+  function afficher(){
+   liste.replaceChildren()
+   function ligne(label,action){
+    const row=element('div','')
+    row.className='ligneAcces'
+    const retirer=bouton('×',()=>{if(confirm('Révoquer cet accès ? '+label))agir(action,'Accès retiré.')})
+    retirer.setAttribute('aria-label','Révoquer '+label)
+    row.append(element('span',label),retirer)
+    liste.append(row)
+   }
+   for(const a of courant.acces||[])if(!titre||!a.titre||a.titre===titre)
+    ligne(a.nom+' · '+(a.titre||'Tout le carnet'),()=>diffuser(s,'retirer',{id:a.id}))
+   for(const i of courant.items||[])if(i.code&&(!titre||titre===i.titre))
+    ligne('Lien · '+i.titre,()=>diffuser(s,'fermer',{code:i.code}))
+   for(const p of drive.lecteurs)ligne(p.email+' · Ancien partage Drive',async()=>{
+    await api(s,'partages',{action:'effacer'})
+    await drive.retirer(p.id)
+    if(drive.lecteurs.length)await api(s,'partages',{action:'publier',precedent:null,...await drive.partage(true)})
+    return courant
+   })
+   if(!liste.childElementCount)liste.textContent='Aucun accès accordé.'
+   if(!titre)liste.append(bouton('Actualiser les partages',()=>agir(async()=>{
+    await actualiser(s)
+    return diffuser(s,'etat')
+   },'Partages actualisés.')))
+   $('lienFiche').hidden=!titre
+   const code=courant.items?.find(i=>i.titre===titre)?.code
+   $('creerLien').hidden=!!code
+   $('actionsLien').hidden=!code
+   if(code)lien(code,titre)
+  }
+  async function agir(action,texte){
+   if(partage.tour!==tour)return
+   partage.querySelectorAll('button:not([data-fermer])').forEach(b=>b.disabled=true)
+   etat('Vérification…')
+   try{
+    const resultat=await action()
+    if(partage.tour!==tour)return
+    courant=resultat
+    afficher()
+    etat(texte)
+    demande.reset()
+    $('relireAccueil').click()
+   }catch(e){if(partage.tour===tour)etat(e.message)}
+   finally{if(partage.tour===tour)partage.querySelectorAll('button').forEach(b=>b.disabled=false)}
+  }
+  const relire=async()=>{
+   const contenu=await drive.lire()
+   const fiches=await selection(contenu,titre)
+   if(titre&&contenu.fiches!==data.fiches)throw Error('La fiche a changé. Rouvre le partage.')
+   return fiches
+  }
+  demande.onsubmit=e=>{
+   e.preventDefault()
+   const dest=demande.elements.dest.value.trim()
+   if(!dest||!confirm('Donner à '+dest+' un accès en lecture seule à '+(titre||'tout ton carnet hors recettes secrètes')+' ?'))return
+   agir(async()=>diffuser(s,'inviter',{unique:!!titre,dest,fiches:await relire()}),'Lecture seule confirmée pour '+dest+'.')
+  }
+  $('creerLien').onclick=()=>agir(async()=>diffuser(s,'lien',{fiches:await relire()}),'Lien créé. Tu peux le retirer dans Accès accordés.')
+  if(titre){
+   const [fiche]=await selection(data,titre)
+   if(partage.tour!==tour)return
+   $('imprimerPerso').onclick=()=>imprimer(fiche)
+   $('imprimerPerso').hidden=false
+  }
+  if(!partage.open||partage.tour!==tour)return
+  afficher()
+  $('donnerAcces').disabled=false
+  onglet(!!titre)
+  etat('')
+ }catch(e){if(partage.tour===tour)etat(e.message)}
+}
+
+export async function lienPublic(code,s,connecter){
+ if(lecture.open)lecture.close()
+ ouvrirLecture('Recette partagée')
+ lecture.onclose=()=>{
+  if(!lecture.open&&location.hash==='#fiche='+code)history.replaceState(null,'',location.pathname)
+  lecture.onclose=null
+ }
+ try{
+  const r=await api(null,'lien',{code})
+  r.url=location.href
+  if(s)Object.assign(r,await diffuser(s,'ouvrir',{code}),{code})
+  if(!lecture.open||location.hash!=='#fiche='+code)return
+  rendre(r,r.auteur)
+  message('etatFiche','Lecture seule')
+  if(!s)$('contenuLecture').append(bouton('Se connecter pour les notes',()=>{
+   lecture.onclose=null
+   lecture.close()
+   connecter()
+  }))
+ }catch(e){message('etatFiche',e.message)}
+}

@@ -1,9 +1,11 @@
 const $=id=>document.getElementById(id)
 const fenetre=$('discussion'),alerte=$('nouvelleNote'),liste=$('messagesFil'),form=$('ecrireFil')
 const texte=$('texteFil'),etape=$('etapeFil'),etat=$('etatFil')
-const principal='poire-vanille-1', titre=document.querySelector('#vedette h2')?.innerText||'Recette'
+const principal='poire-vanille-1', titre=document.querySelector('#vedette')?.dataset.titre||'Recette'
 const brouillons=new Map()
 let session,expiration,libelle,etapes,fil=principal,controle,minuterie,lecture,envoi,notes=[],seq=0,vue=0,lu=0,edition,requete,echecs=0
+let ficheActive=null
+const libelleNote=i=>fil===principal?libelle(String(i)):Number(i)?'Étape '+i:'Toute la recette'
 const cle=()=>session.owner+'|'+fil
 const elem=(tag,t)=>{const n=document.createElement(tag);n.textContent=t;return n}
 function sauver(){
@@ -72,7 +74,7 @@ async function api(action,params={}){
   const r=await fetch('https://mesrecettes-prod.laurent-068.workers.dev/api/discussion',{method:'POST',redirect:'error',cache:'no-store',
     signal:AbortSignal.any([signal,AbortSignal.timeout(20000)]),
     headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.identite},
-    body:JSON.stringify({action,fil,...params})})
+    body:JSON.stringify({action,fil,...params,...(fil!==principal&&ficheActive?.code?{code:ficheActive.code}:{})})})
   const data=await r.json()
   signal.throwIfAborted()
   if(r.status===401){expiration();signal.throwIfAborted()}
@@ -107,6 +109,37 @@ function oeil(n,zone){
   }
   return b
 }
+function suppression(ligne,n){
+  if(!n.peutSupprimer)return
+  const b=elem('button','Supprimer')
+  b.type='button'
+  b.className='supprimerNote'
+  b.onclick=async()=>{
+    if(envoi||!session)return
+    const cible=n.moi?'ta note':'la note de '+n.nom
+    if(!confirm('Supprimer '+cible+' pour tous les lecteurs ?\n\n'+n.texte))return
+    const {signal}=controle
+    b.disabled=true
+    try{
+      await api('supprimer',{id:n.id,version:n.version})
+      signal.throwIfAborted()
+      notes=notes.filter(x=>x.id!==n.id)
+      if(edition?.id===n.id){vider();sauver()}
+      if(brouillons.get(cle())?.edition?.id===n.id)brouillons.delete(cle())
+      dessiner()
+      if(lecture)await lecture
+      if(!signal.aborted)await actualiser()
+    }catch(e){
+      if(signal.aborted)return
+      b.disabled=false
+      const message=e.status?e.message:'Suppression non confirmée. Actualise la recette.'
+      if(fenetre.open)etat.textContent=message
+      else alert(message)
+      if(e.status===409||e.status===403)actualiser()
+    }
+  }
+  ligne.append(b)
+}
 function retirerDansRecette(){
   document.querySelectorAll('.notesEtape').forEach(el=>el.remove())
 }
@@ -139,6 +172,7 @@ function dansRecette(){
       if(n.moi){bouton.type='button';bouton.onclick=()=>modifierNote(n)}
       const auteur=n.moi?'Moi · Note partagée':n.proprietaire?'Note du propriétaire':n.nom+' · Note partagée'
       ligne.append(elem('strong',auteur),bouton)
+      suppression(ligne,n)
       bloc.append(ligne,elem('small',dateNote(n)))
       if(!n.reduite)bloc.append(elem('p',n.texte))
       boite.append(bloc)
@@ -169,7 +203,8 @@ function dessiner(){
       modifier.onclick=()=>modifierNote(n)
       ligne.append(modifier)
     }else ligne.append(oeil(n))
-    bloc.append(ligne,elem('small',dateNote(n)+(n.etape?' · '+libelle(String(n.etape)):'')))
+    suppression(ligne,n)
+    bloc.append(ligne,elem('small',dateNote(n)+(n.etape?' · '+libelleNote(n.etape):'')))
     if(!n.reduite)bloc.append(elem('p',n.texte))
     liste.append(bloc)
   }
@@ -205,7 +240,7 @@ export async function actualiser(){if(fil===principal&&!document.querySelector('
       }else if(autres.length){
         const n=autres.at(-1)
         const message=(autres.length===1?'Nouvelle note de '+n.nom:autres.length+' nouvelles notes')+
-          (n.etape?' · '+libelle(String(n.etape)).split(' · ')[0]:'')+' · Voir'
+          (n.etape?' · '+libelleNote(n.etape).split(' · ')[0]:'')+' · Voir'
         if(alerte.textContent!==message)alerte.textContent=message
         alerte.hidden=false
       }else alerte.hidden=true
@@ -218,10 +253,10 @@ export async function actualiser(){if(fil===principal&&!document.querySelector('
   return lecture
 }
 function options(id){
-  const ids=fil===principal?[...new Set([0,...etapes().map(Number),Number(id)])]:[0]
-  etape.replaceChildren(...ids.map(i=>new Option(libelle(String(i)),String(i))))
+  const ids=fil===principal?[...new Set([0,...etapes().map(Number),Number(id)])]:[0,...(ficheActive?.etapes||[]).map((_,i)=>i+1)]
+  etape.replaceChildren(...ids.map(i=>new Option(libelleNote(i),String(i))))
   etape.value=String(id)
-  etape.hidden=etape.labels[0].hidden=fil!==principal
+  etape.hidden=etape.labels[0].hidden=ids.length===1
 }
 function ouvrir(id=principal,nom=titre,cible=0,copie=''){
   if(!session||fenetre.open)return
@@ -229,7 +264,7 @@ function ouvrir(id=principal,nom=titre,cible=0,copie=''){
   fil=id
   const b=brouillons.get(cle())
   $('recetteFil').textContent=nom
-  $('publicFil').textContent=fil===principal?'Visible par tous les membres autorisés, y compris les futurs membres.':'Visible par le propriétaire et tous les lecteurs autorisés de cette recette, y compris les nouveaux lecteurs.'
+  $('publicFil').textContent=fil===principal?'Visible par tous les membres autorisés, y compris les futurs membres.':'Visible par le créateur et tous les membres ayant accès à cette recette, y compris via son lien. Les visiteurs sans compte ne voient pas les notes.'
   options(b?.etape??cible)
   mode(b?.edition)
   requete=b?.requete
@@ -250,7 +285,7 @@ function ouvrir(id=principal,nom=titre,cible=0,copie=''){
 export function bouton(r,court=false){
   const b=elem('button',court?'Discussion':'Discussion · '+r.titre)
   b.type='button'
-  b.onclick=()=>ouvrir(r.fil,r.titre)
+  b.onclick=()=>{ficheActive=r;ouvrir(r.fil,r.titre)}
   return b
 }
 fenetre.onclose=()=>{

@@ -770,6 +770,47 @@ body.reading #nouvelleNote{bottom:calc(84px + env(safe-area-inset-bottom))}
   .recipeNav a{font-size:clamp(10px,3.2vw,12px)}
 }
 
+#messagesFil article>div,.notesEtape [data-message]>div{flex-wrap:wrap}
+#messagesFil article .supprimerNote,#steps .notesEtape .supprimerNote,#instructions .notesEtape .supprimerNote{color:#a51628;min-height:44px;font-weight:600}
+</style><style>#papierFiche{display:none}
+#partageSimple>button,#lancerImpression,#imprimerPerso{width:100%;font-weight:650}
+#partageRecette{display:inline-flex;align-items:center;gap:6px}
+#bibliotheque .partagerFiche,#contenuLecture .partagerFiche{display:inline-grid;place-items:center;vertical-align:middle;border-radius:50%;width:44px;height:44px;padding:0}
+#vedette .partagerFiche{margin-left:8px}
+#essais article>.partagerFiche{position:static;margin-top:12px}
+#elementsImpression{border:0;min-width:0;margin:12px 0;padding:0}
+#elementsImpression label{display:flex;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid #dfe5dc;cursor:pointer}
+#elementsImpression input{width:20px;height:20px;flex-shrink:0;accent-color:#164f40}
+#elementsImpression label:has(:disabled){color:#68736e;cursor:default}
+@media print{
+ dialog::backdrop{background:transparent!important;backdrop-filter:none!important}
+ body[data-impression~="simple"] main#accueil,
+ body[data-impression~="simple"] main#accueil[hidden]{display:none!important}
+ body[data-impression~="simple"] #papierFiche{display:block;overflow-wrap:anywhere;white-space:pre-line}
+ #papierFiche h1{font-size:23pt;line-height:1.13;margin:0 0 6mm}
+ #papierFiche h2{font-size:16pt;margin:6mm 0 2mm;break-after:avoid}
+ #papierFiche li{margin:0 0 3mm;break-inside:avoid}
+ #papierFiche :is(p,li){font-size:11pt;line-height:1.45}
+ body[data-impression]:not([data-impression~="image"]) #cover,
+ body[data-impression]:not([data-impression~="ingredients"]) .shopping,
+ body[data-impression]:not([data-impression~="ustensiles"]) .equipment,
+ body[data-impression]:not([data-impression~="mesures"]) .ingredients,
+ body[data-impression]:not([data-impression~="mesures"]):not([data-impression~="ustensiles"]) .prep{display:none!important}
+ body[data-impression]:not([data-impression~="image"]) .cover{display:block}
+ body[data-impression] .prep{break-before:auto}
+ body[data-impression] #recipe{font-size:0}
+ body[data-impression] #recipe::after{content:"Préparation";font-size:19pt}
+ body[data-impression] .equipment{padding-top:4mm}
+ body[data-impression] .method h2,.block>h2{break-after:avoid}
+ body #steps article:nth-child(n){break-before:auto}
+ body:not([data-impression~="photos"]) #steps article:nth-child(n){
+   display:grid;grid-template-columns:9mm minmax(0,1fr);align-items:start;gap:3mm;
+   min-height:0;padding:3mm 0
+ }
+ body:not([data-impression~="photos"]) #steps .photobox{background:none;min-height:0;height:auto;aspect-ratio:auto}
+ body:not([data-impression~="photos"]) #steps .photobox img{display:none!important}
+ body:not([data-impression~="photos"]) #steps .photobox b{display:block;position:static;font-size:12pt;width:auto;height:auto}
+}
 </style><style>@media screen {
 main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),.enAccueil .recipeNav{display:none!important}
 #retourCarnet{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--green)}
@@ -777,7 +818,7 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
 @media print{#bibliotheque,#retourCarnet{display:none!important}}
 #bibliotheque [hidden],#bibliotheque[hidden]{display:none!important}
 #bibliotheque svg{width:21px;height:21px;flex:none;stroke:currentColor;stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.catalogueEntete,.filtres,.filtres label,.rayons a,.infosPlat,.infosPlat span,.catalogueOutils{display:flex;align-items:center;gap:10px}
+.catalogueEntete,.filtres,.filtres label,.rayons a,.catalogueOutils{display:flex;align-items:center;gap:10px}
 .catalogueEntete{margin:38px 0 24px;justify-content:space-between;flex-wrap:wrap;gap:20px}
 #titreAccueil{font-size:clamp(2rem,4vw,3.2rem);margin:0;letter-spacing:-.05em;line-height:1.12}
 .filtres label,.filtres select{background:white;border:1px solid #cfcfc3;border-radius:28px;padding:0 16px;min-height:48px;font:inherit;color:var(--ink);min-width:0}
@@ -798,46 +839,21 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
 #vueCarnet[data-vue=favoris] svg,.rayons a[href="#favoris"] svg{color:#c52d3f;fill:currentColor}
 #vueCarnet[data-vue=publiques] svg,.rayons a[href="#publiques"] svg{color:#2662a3;fill:#e2efff}
 #vueCarnet[data-vue=partagees] svg,.rayons a[href="#partagees"] svg{color:#087659;fill:#a5e5ce}
-.rayons a,#bibliotheque button,.voirPlat{justify-content:center;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:16px;color:var(--green);font:700 1rem/1.26 DMSans,system-ui;padding:14px 10px;text-align:center;margin:0}
+.rayons a,#bibliotheque button{justify-content:center;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:16px;color:var(--green);font:700 1rem/1.26 DMSans,system-ui;padding:14px 10px;text-align:center;margin:0}
 .rayons a:hover,#bibliotheque button:hover{border-color:var(--green);background:#eff4ed}
-.rayons a[aria-current],.voirPlat{background:var(--green);color:white;border-color:var(--green)}
+.rayons a[aria-current]{background:var(--green);color:white;border-color:var(--green)}
 .catalogueOutils{flex-wrap:wrap;margin:22px 0}
 #infoAccueil{margin-right:auto}
 #bibliotheque button{border-radius:25px;padding:10px 18px;font-size:.95rem}
-#vedette{display:grid;grid-template-columns:52% 1fr;border:1px solid var(--line);background:#fff;border-radius:26px;overflow:hidden;padding:0;gap:0;align-items:stretch}
-.photoPlat{position:relative;background:#efe9df;min-height:340px}
-#photoAccueil{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;max-height:none;border-radius:0}
-#bibliotheque #aimerPlat{position:absolute;top:16px;right:16px;width:46px;height:46px;padding:0;display:grid;place-items:center}
 #bibliotheque button[aria-pressed=true] svg{fill:currentColor;color:#ad483d}
-#essais{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:18px;margin-top:20px;align-items:start}
-#essais article{display:block;position:relative;background:white;border:1px solid var(--line);border-radius:20px;padding:26px}
-#essais article:nth-child(1){background:#fff4e6}
-#essais article:nth-child(2){background:#edf4ed}
-#essais article:nth-child(3){background:#faeee9}
-#essais h2{font-size:1.75rem;margin:24px 0 10px;line-height:1.12}
-#essais article>button{position:absolute;top:12px;right:12px;padding:0;width:44px;display:grid;place-items:center}
 #accountPanel.connexionAuto :is(#folderSetup,#folderReady,#discussionCompte,#loginDetails,#loginIntro,#importGuest){display:none!important}
 #accountPanel.connexionAuto .driveBox{padding-bottom:18px}
 .suiviPlat{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:.94rem;flex-basis:100%}
 .suiviPlat span{font-weight:700;color:var(--ink);width:100%}
 #bibliotheque .suiviPlat button{padding:9px 13px;font-size:.9rem}
-#essais li[aria-current=step]{background:#fff;border-left:3px solid var(--green);padding:8px;font-weight:700}
-#essais summary{cursor:pointer;font-weight:700;color:var(--green);padding:11px 0}
-#essais li{margin-bottom:10px}
-#essais ol{padding-left:22px}
-.textePlat{padding:clamp(24px,3.4vw,54px);align-self:center}
-.famille{text-transform:uppercase;letter-spacing:.14em;color:var(--gold);font-size:.8rem;font-weight:700}
-.textePlat h2{font-size:clamp(2rem,3.7vw,3.3rem);line-height:1.04;margin:16px 0;letter-spacing:-.045em}
-.textePlat h2 a{color:inherit;text-decoration:none}
-.textePlat em{color:#336350}
-.textePlat p{font-size:1.05rem;line-height:1.5;margin:0}
-.infosPlat{flex-wrap:wrap;gap:10px 18px;font-size:.93rem;margin:20px 0 26px}
-.infosPlat span{gap:6px}
-.voirPlat{display:inline-flex;gap:18px;border-radius:26px;padding:14px 24px;align-items:center}
-.voirPlat:hover{background:#0b352c}
 #autresPlats{overflow-wrap:anywhere}
 #autresPlats ul{list-style:none;padding:0}
-#autresPlats :is(.personnelles,.recues) li,#lectures li{position:relative;padding-left:66px;min-height:64px}
+#lectures li{position:relative;padding-left:66px;min-height:64px}
 #autresPlats :is(.personnelles,.recues) li::before,#lectures li::before{
  content:"";position:absolute;left:13px;top:11px;width:40px;height:40px;border-radius:50%;
  background:#fff0d6 center/24px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23824b08' stroke-width='1.8' fill='none'%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3Cpath d='M4 21a8 7 0 0 1 16 0Z'/%3E%3C/svg%3E")
@@ -847,7 +863,6 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23164b3c' stroke-width='1.8' stroke-linecap='round' fill='none'%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M2 21a7 7 0 0 1 14 0ZM16 3a4 4 0 0 1 0 8m1 3q5 1 5 7h-3'/%3E%3C/svg%3E")
 }
 #autresPlats .classer{margin:0}
-#autresPlats li{border:1px solid var(--line);border-radius:15px;background:white;padding:18px;margin:10px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 #bibliotheque footer{margin:36px 0;text-align:center;font-size:.88rem}
 #bibliotheque footer a{color:inherit}
 .choixType{display:flex;gap:6px;align-items:center;min-width:0}
@@ -863,22 +878,94 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
 #typesForm #supprimerType{background:#973327;color:white;border:1px solid #973327}
 #typesForm #supprimerType:disabled{opacity:.55}
 .classer{width:auto;max-width:100%;font-size:.92rem;margin:14px 0 0}
-#essais .famille{padding-right:36px;overflow-wrap:anywhere}
-.famille{overflow-wrap:anywhere}
 @media(max-width:1080px){
  .filtres{width:100%}.filtres label,#recherchePlat{flex:1}
- #vedette{grid-template-columns:44% 1fr}
+
 }
 @media(max-width:680px){
  .choixType{width:100%}#typePlat{flex:1}
  .catalogueEntete{margin:20px 0 14px;gap:14px}
  .filtres{flex-wrap:wrap;gap:8px}.filtres label,.filtres select{width:100%;min-height:44px}
  .catalogueOutils{margin:14px 0}
- #vedette{display:block;border-radius:19px}
- .photoPlat{min-height:0;aspect-ratio:1.62}
- .textePlat{padding:21px}.textePlat h2{margin:12px 0}.textePlat p{font-size:1rem}
- .voirPlat{display:flex}
+
 }
+.aideGoogle{color:#aa1d2c;font-weight:650;line-height:1.45}
+.aideGoogle:has(+ #connectDrive[hidden]){display:none}
+#accountActions #showSync{color:#126040;background:#e6f4e9;font-weight:700}
+.partageUI{padding:1.3rem;overflow-wrap:anywhere;max-height:88dvh}
+.partageUI h2{font-size:1.65rem;line-height:1.15}
+.partageUI :is(button,input:not([type=checkbox]),textarea){border:1px solid #becdc3;border-radius:16px;padding:11px 14px;max-width:100%;margin:5px 0}
+.partageUI :is(input:not([type=checkbox]),textarea,form button){width:100%;display:block}
+.partageUI textarea{resize:vertical;font:inherit}
+.partageUI nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+.partageUI [aria-pressed=true],.partageUI .primary{background:#164f40;color:white}
+.partageUI [hidden]{display:none!important}
+.partageUI [role=status]:not(:empty){padding:12px;background:#edf4ee;border-radius:14px}
+.ligneAcces{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #dfe5dc;padding:6px 0}
+.ligneAcces button{color:#ab1a32;font-size:1.5rem;line-height:1;min-width:44px;background:white}
+.signatureFiche{display:block;flex-basis:100%;width:100%;text-align:right;font-size:.81rem;color:#48675d;margin-top:12px;order:12}
+#contenuLecture p{white-space:pre-line}
+#autresPlats .partagerFiche{padding:10px;border-radius:50%;display:inline-grid;place-items:center}
+#accountActions #menuQuitter,#depart #confirmerDepart{color:#a51628;border:1px solid #ca7781;background:#fff6f5;justify-content:center;margin-top:8px}
+#ficheLecture:has(#editionFiche:not([hidden])){flex-direction:column}
+#ficheLecture[open]:has(#editionFiche:not([hidden])){display:flex}
+#ficheLecture:has(#editionFiche:not([hidden])) #contenuLecture{display:contents}
+#depart{padding:1.2rem;max-width:min(92vw,29rem)}
+#depart button{padding:.75rem 1rem;border-radius:1.5rem}
+#depart button[hidden]{display:none}
+#etatDepart{white-space:pre-line;overflow-wrap:anywhere;line-height:1.5}
+
+#contenuLecture li[aria-current=step]{background:#edf4ee;border-left:3px solid var(--green);padding:8px;font-weight:700}
+#bibliotheque :is(#vedette,#essais article,#autresPlats li){
+ position:relative;display:grid;grid-template-columns:minmax(0,1fr) 46px;align-items:center;
+ padding:0;margin:6px 0;background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden
+}
+#bibliotheque .ouvrirLigne{
+ display:grid;grid-template-columns:minmax(0,1fr);align-content:center;min-height:var(--hauteurLigne,0px);
+ min-width:0;width:100%;margin:0;padding:0;text-align:left;background:transparent;color:var(--ink);border:0;border-radius:14px;
+ font:400 1rem/1.2 DMSans,system-ui;text-decoration:none;cursor:pointer
+}
+.corpsLigne{display:flex;align-items:center;gap:16px;padding:9px}
+#bibliotheque .ouvrirLigne:hover,#bibliotheque .ouvrirLigne:focus-visible{background:#f0f5ef;outline-offset:-3px}
+#bibliotheque .optionsLigne{border:none;background:none;width:44px;height:44px;font-size:1.55rem;padding:0}
+#bibliotheque .optionsLigne:is(:hover,[aria-expanded=true]){background:#e5efe8}
+.vignette{display:grid;place-items:center;flex:none;width:74px;height:74px;background:#f6eddb;color:#965721;border-radius:11px;overflow:hidden}
+#photoAccueil{width:100%;height:100%;object-fit:cover;min-height:0}
+#bibliotheque .vignette svg{width:48%;height:48%;stroke-width:1.35}
+#essais article:nth-child(2) .vignette,.recues .vignette{background:#e4efe5;color:#32604c}
+#essais article:nth-child(3) .vignette{background:#fae8e2;color:#994e34}
+#autresPlats :is(.personnelles,.recues) li::before{pointer-events:none;left:9px;top:9px;width:74px;height:74px;background-size:32px;border-radius:11px}
+.libelleLigne{display:grid;grid-template-columns:minmax(0,1fr);flex:1;gap:4px;min-width:0}
+.libelleLigne .famille{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.famille{text-transform:uppercase;letter-spacing:.09em;color:var(--gold);font-size:.72rem;font-weight:700}
+.titreLigne{white-space:normal;overflow-wrap:anywhere;font:600 1.32rem/1.18 Georgia,serif;color:#153f35}
+.metaLigne,.metaLigne>span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.metaLigne{flex-wrap:wrap;gap:4px 16px;font-size:.86rem;color:#436357}
+#bibliotheque .metaLigne svg{width:16px;height:16px}
+.actionsLigne{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:12px}
+.actionsLigne :is(.classer,.signatureFiche){margin:0}
+@media(max-width:550px){
+ .corpsLigne{gap:9px;padding:7px 0 7px 7px}
+ #bibliotheque :is(#vedette,#essais article,#autresPlats li){grid-template-columns:minmax(0,1fr) 44px}
+ .vignette,#autresPlats :is(.personnelles,.recues) li::before{width:56px;height:60px;left:7px;top:7px}
+ .famille{font-size:.63rem}
+ .titreLigne{min-height:2lh;display:grid;align-content:center;font:700 .93rem/1.26 DMSans,system-ui;letter-spacing:-.025em}
+ .metaLigne{gap:3px 5px;font-size:.72rem}
+ .metaLigne>span{gap:2px}
+ #bibliotheque .metaLigne svg{width:13px;height:13px}
+}
+@media(max-width:410px){
+ .corpsLigne{display:grid;grid-template-columns:48px minmax(0,1fr);gap:5px 8px}
+ .libelleLigne{display:contents}
+ .vignette,#autresPlats :is(.personnelles,.recues) li::before{width:48px;height:48px;grid-row:1/3}
+ .famille{align-self:end}
+ .titreLigne{align-self:start}
+ .metaLigne{grid-column:1/-1;justify-content:space-between;font-size:clamp(.7rem,3.35vw,.8rem);column-gap:3px}
+}
+
+.infosEdition{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.infosEdition label{flex:1 1 98px;font-size:.88rem}
+.infosEdition select{width:100%;margin:5px 0;padding:10px 5px;border:1px solid #becdc3;border-radius:16px;background:white;font:inherit;color:inherit}
 </style></head>
 <body><main id="accueil">
 <header class="switch">
@@ -891,18 +978,18 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
  <span>Connexion</span>
 </button>
 <div id="accountActions" role="group" aria-label="Menu du compte" hidden>
- <div id="mainMenu"><button id="monCarnet" type="button" aria-haspopup="dialog">Mes recettes et partages</button>
-  <button type="button" id="menuProfile" aria-controls="profileMenu" aria-expanded="false"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg><span>Profil et synchronisation</span><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-  <button type="button" id="menuLogout">Déconnexion</button>
+ <div id="mainMenu"><button id="monCarnet" type="button" aria-haspopup="dialog">Tableau de bord</button><button id="menuPartage" type="button" aria-haspopup="dialog">Partage</button>
+  <button type="button" id="menuProfile" aria-controls="profileMenu" aria-expanded="false"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg><span>Profil</span><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+  <button type="button" id="showSync" aria-haspopup="dialog" aria-controls="accountPanel"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5v6h-6M3 19v-6h6M5 8a8.3 8.3 0 0 1 15.5 2M19 16a8.3 8.3 0 0 1-15.5-2"/></svg><span>Synchronisation</span></button><button type="button" id="menuLogout">Déconnexion</button>
  </div>
  <div id="profileMenu" hidden>
-  <button type="button" class="backMenu" data-back="mainMenu" aria-label="Profil et synchronisation, retour au menu du compte"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Profil et synchronisation</button>
+  <button type="button" class="backMenu" data-back="mainMenu" aria-label="Profil, retour au menu du compte"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Profil</button>
   <button type="button" id="showProfile" aria-haspopup="dialog" aria-controls="profilePanel"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg><span>Affichage du compte</span></button>
-  <button type="button" id="showSync" aria-haspopup="dialog" aria-controls="accountPanel"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5v6h-6M3 19v-6h6M5 8a8.3 8.3 0 0 1 15.5 2M19 16a8.3 8.3 0 0 1-15.5-2"/></svg><span>Synchroniser</span></button>
+  <button type="button" id="menuQuitter" aria-haspopup="dialog">Désinscription de MesRecettes</button>
   <button type="button" id="showLegal" aria-controls="legalMenu" aria-expanded="false"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H5V2h1m8 0v6h5M9 12h6m-6 5h6"/></svg><span>Informations légales</span><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
  </div>
  <div id="legalMenu" hidden>
-  <button type="button" class="backMenu" data-back="profileMenu" aria-label="Informations légales, retour à Profil et synchronisation"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Informations légales</button>
+  <button type="button" class="backMenu" data-back="profileMenu" aria-label="Informations légales, retour à Profil"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Informations légales</button>
   <a id="privacyLink" href="./confidentialite.html" target="_blank" rel="noopener noreferrer">Politique de confidentialité<svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L9 15M10 5H4v15h15v-6"/></svg></a>
   <a href="./conditions.html" target="_blank" rel="noopener noreferrer">Conditions d’utilisation<svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L9 15M10 5H4v15h15v-6"/></svg></a>
   <button type="button" id="showInfo" aria-haspopup="dialog" aria-controls="infoPanel"><span>Confidentialité et fonctionnement</span></button>
@@ -963,20 +1050,20 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
  <button id="preferBoth" type="button" hidden>Garder les deux notes</button>
 </dialog>
 <dialog class="accountDialog" id="carnet" aria-labelledby="titreCarnet">
- <div class="dlgHead"><h2 id="titreCarnet">Mon espace</h2><button aria-label="Fermer" data-close>×</button></div>
+ <div class="dlgHead"><h2 id="titreCarnet">Tableau de bord</h2><button aria-label="Fermer" data-close>×</button></div>
  <small id="identiteCarnet"></small>
  <p id="etatCarnet" role="status"></p>
  <div id="contenuCarnet" hidden>
   <nav aria-label="Mon espace">
-   <button data-page="perso">Mes recettes</button><button data-page="partager">Partager</button><button data-page="recu">Reçues</button>
+   <button data-page="perso">Mes recettes</button><button data-page="recu">Reçues</button>
   </nav>
   <section id="perso">
    <form id="editerCarnet" autocomplete="off">
     <label>Mes recettes<textarea name="recettes" rows="6" maxlength="8000" placeholder="Une recette par ligne…" aria-describedby="formatCarnet"></textarea></label>
-    <small id="formatCarnet">Chaque ligne apparaît séparément dans la liste de tes lecteurs.</small>
-    <small id="accesCarnet"></small><div id="mesFils"></div>
+    <small id="formatCarnet">Une ligne par titre. Complète chaque fiche depuis l’accueil. Les nouveaux titres sont inclus dans le partage du carnet. Utilise « Nouvelle fiche secrète » pour garder une recette privée.</small>
+    <button type="button" id="creerSecrete">Nouvelle fiche secrète</button><small id="accesCarnet"></small><div id="mesFils"></div>
     <details><summary>Mon carnet privé</summary>
-     <label>Surnom privé<input name="profil" maxlength="32"></label>
+     <label>Repère privé<input name="profil" maxlength="32"></label>
      <label>Notes personnelles<textarea name="notes" rows="4" maxlength="1500"></textarea></label>
      <label>Favoris<textarea name="favoris" maxlength="4000"></textarea></label>
      <label>Recettes conservées<textarea name="recues" maxlength="8000"></textarea></label>
@@ -986,17 +1073,6 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
    <p role="status" id="etatEdition"></p>
    <button id="relireCarnet">Actualiser</button>
   </section>
-  <section id="partager" hidden>
-   <p><b>Lecture seule</b> · Toutes les recettes de « Mes recettes », anciennes et futures versions comprises. Les lecteurs reçoivent aussi les noms des catégories et sous-catégories de ces recettes. Tes notes, favoris et progrès restent privés.</p>
-   <small>MesRecettes conserve une copie privée des recettes partagées pour tes lecteurs. Retire leur accès ici pour couper aussi la lecture dans l’application. Aucun e-mail envoyé.</small>
-   <form id="inviterCarnet" autocomplete="off">
-    <label>Surnom ou adresse Google<input required name="dest" maxlength="254" autocapitalize="none" spellcheck="false" placeholder="Camille ou camille@exemple.fr"></label>
-    <button class="primary">Partager mes recettes</button>
-   </form>
-   <p role="status" id="etatPartageCarnet"></p>
-   <div id="listeCarnet"></div>
-   <button id="majCarnet">Actualiser les accès</button>
-  </section>
   <section id="recu" hidden>
    <p>Recettes partagées avec moi · Lecture seule</p>
    <button id="lirePartages">Actualiser les recettes reçues</button>
@@ -1004,18 +1080,17 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
   </section>
   <details id="optionsCarnet" hidden><summary>Mon inscription</summary>
    <form id="preferencesCarnet">
-    <label>Surnom facultatif<input name="surnom" maxlength="32" autocomplete="off"></label>
+    <label>Surnom MesRecettes<input required name="surnom" maxlength="32" autocomplete="off"></label>
     <label><input type="checkbox" name="visible"> Permettre aux membres de retrouver mon adresse avec mon surnom exact pour partager leurs recettes.</label>
     <button>Enregistrer mes préférences</button>
     <p role="status" id="etatPreferences"></p>
    </form>
-   <button id="quitterCarnet">Supprimer mon inscription</button>
   </details>
  </div>
 </dialog>
 <dialog class="accountDialog" id="accountPanel" aria-labelledby="accountPanelTitle">
  <div class="dlgHead"><h2 id="accountPanelTitle">Connexion</h2><button type="button" aria-label="Fermer" data-close><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
- <div id="loginIntro"><strong>Carnets et discussions sur invitation</strong><p>Ta première connexion Google crée automatiquement ton compte MesRecettes. Le propriétaire conserve ton identifiant Google, ton adresse vérifiée, la date et tes droits dans un registre privé.</p>
+ <div id="loginIntro"><strong>Carnets et discussions sur invitation</strong><p>À ta première connexion, choisis ton surnom MesRecettes. Il signera tes recettes et tes notes partagées et permettra de partager avec toi. Le propriétaire conserve ton identifiant Google, ton adresse vérifiée, la date et tes droits dans un registre privé.</p>
  <p>Connecte ton compte Google pour retrouver tes données sur tes appareils.</p>
  <ul class="benefits">
   <li><b>Notes personnelles</b>Retrouve tes remarques à chaque étape.</li>
@@ -1040,7 +1115,7 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
    <small>Tu peux déplacer le dossier dans ton Drive. MesRecettes le retrouvera au nouvel emplacement. Garde-le privé.</small>
    <button id="startDrive" type="button" class="primary" hidden>Synchroniser dans ce dossier</button>
   </div>
-  <button id="connectDrive" type="button" hidden>Se connecter avec Google</button>
+  <p class="aideGoogle">Première connexion ? Si Google affiche une case pour accéder aux fichiers Google Drive que tu utilises avec MesRecettes, pense à la cocher.</p><button id="connectDrive" type="button" hidden>Se connecter avec Google</button>
   <button id="forgetAccount" type="button" hidden>Oublier ce compte</button>
   <button id="retryDrive" type="button" hidden>Réessayer</button>
   <button type="button" id="importGuest" hidden>Importer mes données du mode sans compte…</button>
@@ -1095,7 +1170,12 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
  <p role="status" id="etatFil"></p>
  <button type="button" id="relireFil">Actualiser la discussion</button>
 </dialog>
-<dialog id="notebook"><button id="filEtape"></button><button id="copierAuFil"></button></dialog><script>(()=>{
+<dialog class="accountDialog" id="depart" aria-labelledby="titreDepart">
+ <div class="dlgHead"><h2 id="titreDepart">Me désinscrire</h2></div>
+ <p id="etatDepart" role="status"></p>
+ <button type="button" id="annulerDepart">Annuler</button>
+ <button type="button" id="confirmerDepart" hidden>Confirmer ma désinscription</button>
+ </dialog><dialog id="notebook"><button id="filEtape"></button><button id="copierAuFil"></button></dialog><script>(()=>{
 // Le portail sans fiche utilise le même moteur de session et de synchronisation.
 const $=s=>document.querySelector(s)
 const recipeRoot='mesrecettes:v2:poire-vanille-1:',guest=recipeRoot+'local:',stateKey=guest+'guide'
@@ -1773,7 +1853,7 @@ async function configuration(){
  if(carnetActif){
   const res=await fetch('/google.json',{cache:'no-store',signal:AbortSignal.timeout(15000)})
   if(!res.ok)throw Error()
-  return {...await res.json(),connecter:(await import('/connexion.js')).connecter,discussion:await import('/discussion.js')}
+  return {...await res.json(),connecter:(await import('/connexion.js?v=carnet3')).connecter,discussion:await import('/discussion.js?v=carnet3')}
  }
  const res=await fetch('./google.json',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)})
  if(!res.ok)throw Error()
@@ -1851,7 +1931,7 @@ const nomsRecettes=new Map()
   const s=session
   if(!s?.owner||!s.email)return
   try{
-   const {creerCarnet}=await import('/carnet.js')
+   const {creerCarnet}=await import('/carnet.js?v=carnet3')
    same(s)
    carnet??=creerCarnet(config.discussion)
    showWindow(carnet.dialog)
@@ -1859,7 +1939,14 @@ const nomsRecettes=new Map()
   }catch{if(session===s)alert('Espace indisponible. Réessaie dans un instant.')}
  }
  $('#monCarnet').onclick=ouvrir
- import('/accueil.js?v=prive1').then(({initialiser})=>initialiser({
+ $('#menuPartage').onclick=async()=>{
+   returnToBadge()
+   const s=session
+   if(!s?.ready)return
+   try{const module=await import('/fiches.js?v=carnet3');same(s);module.partagerCarnet(s)}
+   catch{alert('Partage indisponible.')}
+ }
+ import('/accueil.js?v=carnet3&v=prive1').then(({initialiser})=>initialiser({
    session:()=>session?.ready?session:null,reprise:()=>restoring,connecter:openAccount,suivi,
    discussion:()=>config.discussion,expire:s=>{if(session===s)pauseDrive()},
    saisie:()=>carnet?.saisie()||carnet?.dialog.open,
@@ -1889,6 +1976,29 @@ function openAccount(){
 }
 $('#retryDrive').onclick=()=>resumePending?resumeDrive():prepare()
 $('#menuLogout').onclick=disconnectAccount
+
+ $('#menuQuitter').onclick=async()=>{
+   toggleActions(false)
+   const s=session
+   if(!s?.ready||busy||s.pending||carnet?.saisie()||config?.discussion?.saisie()){
+     alert('Termine tes saisies et attends la fin de la synchronisation avant de te désinscrire.')
+     return
+   }
+   try{
+     const {ouvrirDepart}=await import('/depart.js?v=carnet3')
+     same(s)
+     if(busy){alert('Synchronisation en cours. Réessaie dans un instant.');return}
+     await ouvrirDepart(s,config.clientId,()=>same(s),()=>{
+       forget()
+       try{
+         localStorage.removeItem(keyOf(s.owner))
+         localStorage.removeItem(profileKey(s.owner))
+         if(!essaiOnglet)localStorage.setItem(exitKey,newID())
+       }catch{}
+       logout('Désinscription terminée.')
+     })
+   }catch{alert('Désinscription indisponible. Réessaie dans un instant.')}
+ }
 function disconnectAccount(){
  if(!session&&!paused)return
  if(carnetActif&&config?.discussion?.saisie()&&!confirm('Quitter et abandonner le brouillon de discussion ?'))return
@@ -2390,6 +2500,7 @@ async function reconcile(s){
  if(s.pending||!equal(latest.fields,merged.fields))again=true
 }
 async function sync(){
+ if($('#depart').open){plan(3000);return}
  if(!running||!session)return
  if($('#resolvePanel').open){plan(3000);return}
  if(busy){again=true;return}
@@ -2461,4 +2572,64 @@ else useGuest()
 
 })()
 
-})()</script></body></html>
+})()</script><dialog class="accountDialog partageUI" id="partageSimple" aria-labelledby="titrePartageSimple">
+ <div class="dlgHead"><h2 id="titrePartageSimple">Partage</h2><button data-fermer aria-label="Fermer">×</button></div>
+ <button id="envoyerSimple">Partager avec une application…</button>
+ <button id="copierSimple">Copier le lien</button>
+ <button id="imprimerSimple">Imprimer</button>
+ <p role="status" id="etatSimple"></p>
+</dialog>
+<dialog class="accountDialog partageUI" id="choixImpression" aria-labelledby="titreImpression">
+ <div class="dlgHead"><h2 id="titreImpression">Imprimer la recette</h2><button data-fermer aria-label="Fermer">×</button></div>
+ <strong id="nomImpression"></strong>
+ <fieldset id="elementsImpression" aria-label="Éléments à imprimer"></fieldset>
+ <button class="primary" id="lancerImpression">Imprimer</button>
+</dialog>
+<div id="papierFiche"></div>
+<dialog class="accountDialog partageUI" id="choisirNom" aria-labelledby="titreNom">
+ <h2 id="titreNom">Ton surnom MesRecettes</h2>
+ <p>Il signe tes fiches et tes notes partagées. Les autres membres pourront te partager des recettes avec ce surnom. Évite ton adresse et ton nom complet.</p>
+ <form><label>Surnom<input name="surnom" required maxlength="32" autocomplete="nickname" autocapitalize="none" autofocus></label>
+ <p role="status"></p><button class="primary" type="submit">Continuer</button>
+ <button type="button" data-fermer>Annuler</button></form>
+</dialog>
+<dialog class="accountDialog partageUI" id="diffusion" aria-labelledby="titreDiffusion">
+ <div class="dlgHead"><h2 id="titreDiffusion">Partage</h2><button data-fermer aria-label="Fermer">×</button></div>
+ <button type="button" id="imprimerPerso" hidden>Imprimer</button>
+ <nav aria-label="Partage"><button id="voirAcces" aria-pressed="true">Accès accordés</button><button id="donnerAcces" aria-pressed="false">Donner accès</button></nav>
+ <div id="droitsActifs"></div>
+ <section id="nouvelAcces" hidden>
+  <p id="porteeAcces"></p>
+  <form id="destinataire"><label>Surnom MesRecettes ou adresse e-mail<input required name="dest" maxlength="254" autocapitalize="none" spellcheck="false"></label>
+  <button class="primary">Donner accès en lecture seule</button></form>
+  <section id="lienFiche" hidden>
+   <h3>Lien de lecture seule</h3>
+   <p>Toute personne ayant le lien pourra lire cette fiche et ton surnom. Les notes partagées sont réservées aux membres qui ont accès à la recette.</p>
+   <button id="creerLien">Créer le lien</button>
+   <div id="actionsLien" hidden><input readonly aria-label="Lien de la recette" id="urlFiche">
+   <button id="partageNatif">Partager avec une application…</button>
+   <button id="copierLien">Copier le lien</button>
+   <a id="courriel">E-mail</a> · <a id="whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a> · <a id="facebook" target="_blank" rel="noopener noreferrer">Facebook</a>
+   </div>
+  </section>
+ </section>
+ <p role="status" id="etatDiffusion"></p>
+</dialog>
+<dialog class="accountDialog partageUI" id="ficheLecture" aria-labelledby="titreLecture">
+ <div class="dlgHead"><h2 id="titreLecture">Recette</h2><button data-fermer aria-label="Fermer">×</button></div>
+ <section id="contenuLecture"></section>
+ <form id="editionFiche" hidden>
+  <div class="infosEdition">
+   <label>Personnes<input type="number" name="personnes" min="1" max="999"></label>
+   <label>Durée (min)<input type="number" name="minutes" min="1" max="99999"></label>
+   <label>Difficulté<select name="difficulte"><option value="">—</option><option>Facile</option><option>Moyenne</option><option>Technique</option></select></label>
+  </div>
+  <label>Ingrédients<textarea name="ingredients" maxlength="6000" rows="4"></textarea></label>
+  <label>Préparation · une étape par ligne<textarea name="etapes" maxlength="12000" rows="6"></textarea></label>
+  <label><input type="checkbox" name="secrete"> Recette secrète</label>
+  <small>Une fiche secrète reste dans ton Drive. Ses liens et ses accès seront retirés.</small>
+  <button class="primary">Enregistrer la fiche</button>
+ </form>
+ <p role="status" id="etatFiche"></p>
+</dialog>
+</body></html>

@@ -43,9 +43,23 @@ const valider=(ok,message='Espace privé non conforme. Vérifie les propriétair
   if(!ok)throw Error(message)
 }
 const conflit='Drive a changé. Ta saisie reste disponible. Copie-la avant de relire Drive.'
-export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch,creer=true,avecClassement=false,lectureImmediate=false}){
-  const schema=avecClassement?{...limites,classement:14000}:limites
-  const dossierDe=k=>k==='classement'?'profil':k
+export const details=data=>JSON.parse(data.fiches||'[]')
+export async function selection(data,nom,etat){
+ const titres=data.recettes.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),prive=details(data)
+ const chemins=await cheminsPartages(data.classement,data.recettes)
+ const resultat=[]
+ for(const [i,titre] of titres.entries()){
+  if(nom&&titre!==nom)continue
+  if(etat&&!etat.acces.some(a=>!a.titre)&&!etat.items.some(r=>r.titre===titre))continue
+  const f=prive.find(r=>r.titre===titre)
+  if(!f?.secrete)resultat.push({titre,ingredients:f?.ingredients||'',etapes:f?.etapes||[],...(f?.infos?{infos:f.infos}:{}),chemin:chemins[i]||[]})
+ }
+ if(nom&&!resultat.length)throw Error('Fiche absente ou secrète.')
+ return resultat
+}
+export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch,creer=true,avecClassement=false,avecFiches=false,lectureImmediate=false}){
+  const schema={...limites,...(avecClassement?{classement:14000}:{}),...(avecFiches?{fiches:48000}:{})}
+  const dossierDe=k=>['classement','fiches'].includes(k)?'profil':k
   valider(/^[a-f0-9]{64}$/.test(profil)&&jeton)
   async function appel(path,options={}){
     signal.throwIfAborted()
@@ -93,7 +107,8 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch,cre
     lecteurs(m)
   }
   async function arbre(creer=false,facultatif=false){
-    const fichiers=await lister()
+    // Le parent de la racine peut changer dans Mon Drive. Les descendants restent liés par ID.
+    const fichiers=(await lister()).filter(f=>!f.trashed)
     const dossiers={},derniers={},versions=new Set()
     let acces=[]
     for(const f of fichiers){
@@ -105,17 +120,14 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch,cre
       dossiers[k]=f.id
       if(k==='recettes')acces=lecteurs(f)
     }
-    if(dossiers.racine){
-      const roots=await lister(filtre+" and 'root' in parents")
-      valider(roots.length===1&&roots[0].id===dossiers.racine)
-    }else valider(!fichiers.length)
+    if(!dossiers.racine)valider(!fichiers.length)
     for(const f of fichiers){
       const {rubrique:k,revision}=f.appProperties
       if(f.mimeType===dossier){
         valider(k==='racine'||f.parents[0]===dossiers.racine)
         continue
       }
-      valider((k==='classement'||Object.hasOwn(limites,k))&&f.parents[0]===dossiers[dossierDe(k)]&&f.mimeType==='application/json'&&
+      valider((['classement','fiches'].includes(k)||Object.hasOwn(limites,k))&&f.parents[0]===dossiers[dossierDe(k)]&&f.mimeType==='application/json'&&
         Number(f.size)<=65536&&/^[1-9]\d{0,8}$/.test(revision)&&f.name===k+'-'+revision+'.json')
       if(k==='recettes'&&lecteurs(f).some(p=>!acces.some(a=>a.id===p.id)))
         throw Object.assign(Error('Un fichier possède un accès distinct. Vérifie son partage dans Drive.'),{accesDistinct:true})
@@ -148,6 +160,7 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch,cre
   }
   function texte(k,valeur){
     valider(typeof valeur==='string'&&valeur.length<=schema[k]&&
+      (k!=='fiches'||new TextEncoder().encode(JSON.stringify(valeur)).length<65000)&&
       (k!=='profil'||!valeur.match(/[\r\n]/)),'Contenu personnel invalide ou trop long.')
     return valeur
   }
