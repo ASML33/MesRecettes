@@ -716,6 +716,60 @@ label.profileOption,.nickOption label{display:flex;align-items:center;gap:12px;c
 #resolvePanel p{white-space:pre-wrap;overflow-wrap:anywhere}
 #resolvePanel #localValue,#resolvePanel #driveValue{background:#edf3ec;padding:12px;border-radius:10px}
 @media print{#spaceNotice{display:none!important}}
+</style><style>#carnet{width:min(540px,95vw);overflow-wrap:anywhere;max-height:90dvh}
+#carnet [hidden]{display:none!important}
+#carnet nav{display:flex;flex-wrap:wrap;gap:4px;background:#e6eee6;border-radius:20px;padding:4px;margin:15px 0}
+#carnet button{margin:8px 0;min-height:44px;white-space:normal;height:auto}
+#carnet nav button{flex:1 1 auto;padding:7px 9px;margin:0;font-size:.94rem;border:none;background:none;width:auto}
+#carnet nav [aria-pressed=true],#carnet button.primary{background:#154c40;color:#fff}
+#carnet label{display:block;font-weight:600;margin:12px 0}
+#carnet :is(input:not([type=checkbox]),textarea){display:block;font:400 16px/1.5 system-ui;width:100%;margin-top:5px;border:1px solid #abbeb2;border-radius:12px;padding:10px;background:white;color:#12382d;resize:vertical}
+#carnet summary{cursor:pointer;padding:12px 0;font-weight:600}
+#carnet details{margin:12px 0;border-top:1px solid var(--line)}
+#carnet [role=status]:not(:empty){border-radius:12px;padding:12px;background:#e6efe6;scroll-margin:12px}
+#carnet [role=status].erreur{background:#f9ebe0;color:#873415}
+#carnet [role=status]:empty{margin:0}
+#carnet .lecteur{display:flex;gap:6px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);flex-wrap:wrap}
+#carnet .lecteur button{width:auto;color:#8d341c}
+#lectures section{margin:16px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#lectures h3{margin:0;padding:12px 15px;background:#e6efe6;color:#154c40;font:600 1rem/1.4 system-ui;overflow-wrap:anywhere}
+#lectures ul{list-style:none;padding:0 15px;margin:0}
+#lectures li{padding:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#lectures li+li{border-top:1px solid var(--line)}
+#carnet :disabled{opacity:.55}
+#discussion{width:min(540px,95vw);max-height:90dvh;overflow-wrap:anywhere}
+#discussion [hidden],#nouvelleNote[hidden]{display:none!important}
+#discussion .dlgHead{z-index:2}
+#discussion :is(textarea,select){width:100%;padding:10px;font:inherit;color:inherit;background:white;border:1px solid #97ada4;border-radius:12px}
+#discussion label{display:block;font-weight:600;margin:12px 0 5px}
+#discussion button{min-height:42px}
+#publicFil,#etatFil{font-size:.92rem;color:#425b53}
+#messagesFil article{padding:10px 14px;background:#e8f1eb;border-radius:14px;margin:12px 0}
+#messagesFil article>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#messagesFil article button{display:grid;place-items:center;min-width:42px;width:auto;padding:6px 12px;margin:0}
+#messagesFil article p{white-space:pre-wrap;margin:8px 0 0}
+#nouvelleNote{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));right:4vw;width:auto;max-width:92vw;background:#154c40;color:white;box-shadow:0 6px 22px #14382d33;z-index:100}
+#lectures li button,#mesFils button{display:block;width:auto;max-width:100%;overflow-wrap:anywhere}
+@media print{#nouvelleNote,#discussion{display:none!important}}
+#accountPanel #folderSetup{margin-top:18px}
+.notesEtape{margin-top:14px;overflow-wrap:anywhere;user-select:text}
+.notesEtape [data-message]{margin-top:8px;padding:6px 12px 12px;background:#e8f2ed;border-left:3px solid #347761;border-radius:0 12px 12px 0;color:#153e32}
+.notesEtape [data-message]>div{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.94rem}
+.notesEtape small{display:block;color:#426458;font-size:.83rem}
+#steps .notesEtape p,#instructions .notesEtape p{white-space:pre-wrap;margin:7px 0 0;font:inherit;line-height:1.45;color:inherit}
+#steps .notesEtape button,#instructions .notesEtape button{display:grid;place-items:center;min-height:44px;min-width:44px;margin:0;padding:6px;background:transparent;color:#154c40;font-size:.95rem}
+@media print{.notesEtape{display:none!important}}
+#steps .notesEtape>button,#instructions .notesEtape>button{width:auto;border:none;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+body.reading #nouvelleNote{bottom:calc(84px + env(safe-area-inset-bottom))}
+
+@media screen and (max-width:760px){
+  .recipeNav .print span{display:none}
+  .recipeNav .print{flex:0 0 44px;padding-inline:0}
+}
+@media screen and (max-width:389px){
+  .recipeNav a{font-size:clamp(10px,3.2vw,12px)}
+}
+
 </style></head>
 <body><main id="accueil">
 <header class="switch">
@@ -728,7 +782,7 @@ label.profileOption,.nickOption label{display:flex;align-items:center;gap:12px;c
  <span>Connexion</span>
 </button>
 <div id="accountActions" role="group" aria-label="Menu du compte" hidden>
- <div id="mainMenu">
+ <div id="mainMenu"><button id="monCarnet" type="button" aria-haspopup="dialog">Mes recettes et partages</button>
   <button type="button" id="menuProfile" aria-controls="profileMenu" aria-expanded="false"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg><span>Profil et synchronisation</span><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
   <button type="button" id="menuLogout">Déconnexion</button>
  </div>
@@ -752,7 +806,7 @@ label.profileOption,.nickOption label{display:flex;align-items:center;gap:12px;c
 <div class="sections">
 <a href="#liste"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h20l-3 11H5zM6 9l4-6m8 6-4-6M9 13l.5 3m5.5-3-.5 3"/></svg><span>Ingrédients</span></a>
 <a href="#materiel"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5V8a4 4 0 0 0 8 0V2.5M7 2.5v5M7 12v9.5M20 21.5v-19c-3.5 2-5 6-5 11h5"/></svg><span>Ustensiles</span></a>
-<a href="#recipe"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 13.5A4.5 4.5 0 0 1 7 4.65a5.6 5.6 0 0 1 10 0 4.5 4.5 0 0 1 1.5 8.85V20a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1zM5.5 17h13M10 13.5l-.75-3M14 13.5l.75-3"/></svg><span>Préparation</span></a>
+<a href="#pesees"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h14v16H6L5 7zM17 7h2a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-2M6 9h5m-5 4h3m-3 4h5"/></svg><span>Mesures</span></a><a href="#recipe"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 13.5A4.5 4.5 0 0 1 7 4.65a5.6 5.6 0 0 1 10 0 4.5 4.5 0 0 1 1.5 8.85V20a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1zM5.5 17h13M10 13.5l-.75-3M14 13.5l.75-3"/></svg><span>Préparation</span></a>
 </div>
 <button type="button" class="print" aria-label="Imprimer la recette" onclick="window.print()"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 11.6h.4"/></svg><span>Imprimer</span></button>
 </nav>
@@ -833,9 +887,60 @@ label.profileOption,.nickOption label{display:flex;align-items:center;gap:12px;c
  <button id="preferLocal" type="button">Utiliser la version locale</button>
  <button id="preferBoth" type="button" hidden>Garder les deux notes</button>
 </dialog>
+<dialog class="accountDialog" id="carnet" aria-labelledby="titreCarnet">
+ <div class="dlgHead"><h2 id="titreCarnet">Mon espace</h2><button aria-label="Fermer" data-close>×</button></div>
+ <small id="identiteCarnet"></small>
+ <p id="etatCarnet" role="status"></p>
+ <form hidden id="rejoindre">
+  <p>Pour ouvrir ton espace, confirme ton inscription. Le propriétaire conserve ton identifiant Google, ton adresse vérifiée, ton surnom, la date et tes droits dans son registre privé.</p>
+  <label>Surnom<input name="surnom" required maxlength="32" autocomplete="off"></label>
+  <label><input type="checkbox" name="visible"> Permettre aux membres de retrouver mon adresse avec mon surnom exact pour partager leurs recettes.</label>
+  <button class="primary">Confirmer mon inscription</button>
+ </form>
+ <div id="contenuCarnet" hidden>
+  <nav aria-label="Mon espace">
+   <button data-page="perso">Mes recettes</button><button data-page="partager">Partager</button><button data-page="recu">Reçues</button>
+  </nav>
+  <section id="perso">
+   <form id="editerCarnet" autocomplete="off">
+    <label>Mes recettes<textarea name="recettes" rows="6" maxlength="8000" placeholder="Une recette par ligne…" aria-describedby="formatCarnet"></textarea></label>
+    <small id="formatCarnet">Chaque ligne apparaît séparément dans la liste de tes lecteurs.</small>
+    <small id="accesCarnet"></small><div id="mesFils"></div>
+    <details><summary>Mon carnet privé</summary>
+     <label>Surnom privé<input name="profil" maxlength="32"></label>
+     <label>Notes personnelles<textarea name="notes" rows="4" maxlength="1500"></textarea></label>
+     <label>Favoris<textarea name="favoris" maxlength="4000"></textarea></label>
+     <label>Recettes conservées<textarea name="recues" maxlength="8000"></textarea></label>
+    </details>
+    <button class="primary">Enregistrer</button>
+   </form>
+   <p role="status" id="etatEdition"></p>
+   <button id="relireCarnet">Actualiser</button>
+  </section>
+  <section id="partager" hidden>
+   <p><b>Lecture seule</b> · Toutes les recettes de « Mes recettes », anciennes et futures versions comprises. Tes notes, favoris et progrès restent privés.</p>
+   <small>MesRecettes conserve une copie privée des recettes partagées pour tes lecteurs. Retire leur accès ici pour couper aussi la lecture dans l’application. Aucun e-mail envoyé.</small>
+   <form id="inviterCarnet" autocomplete="off">
+    <label>Surnom ou adresse Google<input required name="dest" maxlength="254" autocapitalize="none" spellcheck="false" placeholder="Camille ou camille@exemple.fr"></label>
+    <button class="primary">Partager mes recettes</button>
+   </form>
+   <p role="status" id="etatPartageCarnet"></p>
+   <div id="listeCarnet"></div>
+   <button id="majCarnet">Actualiser les accès</button>
+  </section>
+  <section id="recu" hidden>
+   <p>Recettes partagées avec moi · Lecture seule</p>
+   <button id="lirePartages">Actualiser les recettes reçues</button>
+   <p role="status" id="etatRecu"></p><div id="lectures"></div>
+  </section>
+  <details id="optionsCarnet" hidden><summary>Mon inscription</summary>
+   <button id="quitterCarnet">Supprimer mon inscription</button>
+  </details>
+ </div>
+</dialog>
 <dialog class="accountDialog" id="accountPanel" aria-labelledby="accountPanelTitle">
  <div class="dlgHead"><h2 id="accountPanelTitle">Connexion</h2><button type="button" aria-label="Fermer" data-close><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
- <div id="loginIntro">
+ <div id="loginIntro"><strong>Carnets et discussions sur invitation</strong>
  <p>Connecte ton compte Google pour retrouver tes données sur tes appareils.</p>
  <ul class="benefits">
   <li><b>Notes personnelles</b>Retrouve tes remarques à chaque étape.</li>
@@ -848,12 +953,12 @@ label.profileOption,.nickOption label{display:flex;align-items:center;gap:12px;c
   <div id="driveState" role="status" aria-live="polite"></div>
   <button id="reviewDrive" type="button" class="primary" aria-haspopup="dialog" aria-controls="resolvePanel" hidden>Comparer les versions</button>
   <button id="syncDrive" type="button" class="primary" hidden><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5v6h-6M3 19v-6h6M5 8a8.3 8.3 0 0 1 15.5 2M19 16a8.3 8.3 0 0 1-15.5-2"/></svg>Synchroniser maintenant</button>
-  <div id="folderSetup" hidden>
-   <label for="folderName">Nom du dossier à créer</label>
+  <button id="carnetConnexion" type="button" class="primary" hidden>Mes recettes et partages</button><div id="folderSetup" hidden><details><summary>Synchroniser aussi ma progression</summary>
+   <label for="folderName">Synchronisation facultative de la préparation · Dossier privé</label>
    <input type="text" id="folderName" value="MesRecettes" maxlength="70" autocomplete="off">
    <div id="destination">Dans Mon Drive</div>
    <button id="pickParent" type="button" hidden>Choisir le dossier parent</button>
-   <button id="createFolder" type="button" class="primary">Créer le dossier</button>
+   <button id="createFolder" type="button" class="primary">Créer le dossier</button></details>
   </div>
   <div id="folderReady" hidden>
    <a id="openFolder" rel="noopener noreferrer" target="_blank">Ouvrir MesRecettes dans Drive</a>
@@ -866,7 +971,7 @@ label.profileOption,.nickOption label{display:flex;align-items:center;gap:12px;c
   <button type="button" id="importGuest" hidden>Importer mes données du mode sans compte…</button>
   <small id="rememberHelp" role="status"></small>
  </div>
- <div id="loginDetails">
+ <button id="discussionCompte" type="button" hidden>Discussion de la recette</button><div id="loginDetails">
  <p>La connexion est facultative. Ce navigateur garde ta recette accessible jusqu’à ta déconnexion, même si Drive est en pause. Sur un appareil partagé, utilise ton propre profil et choisis « Déconnexion » après usage.</p>
  <div class="legalLinks"><a target="_blank" rel="noopener noreferrer" href="./confidentialite.html">Politique de confidentialité</a><a target="_blank" rel="noopener noreferrer" href="./conditions.html">Conditions d’utilisation</a></div>
  </div>
@@ -898,9 +1003,26 @@ label.profileOption,.nickOption label{display:flex;align-items:center;gap:12px;c
  <p>Ta recette reste ouverte même quand Google demande de renouveler l’accès. Tes changements restent sur cet appareil. Pour les synchroniser, choisis « Relancer Drive » puis « Continuer avec Google » avec le même compte. Pour effacer la session mémorisée, choisis « Déconnexion » dans le menu du compte.</p>
  <p>Tu peux aussi <a href="https://myaccount.google.com/connections" rel="noopener noreferrer" target="_blank">retirer l’accès dans Google</a>.</p>
 </dialog>
+<button id="nouvelleNote" type="button" aria-live="polite" hidden></button>
+<dialog id="discussion" class="accountDialog" aria-labelledby="titreDiscussion">
+ <div class="dlgHead"><h2 id="titreDiscussion">Discussion</h2><button aria-label="Fermer la discussion" data-close>×</button></div>
+ <strong id="recetteFil"></strong>
+ <p id="publicFil"></p>
+ <div id="messagesFil"></div>
+ <form id="ecrireFil" autocomplete="off">
+  <label for="etapeFil">À propos de</label>
+  <select id="etapeFil"></select>
+  <label for="texteFil" id="labelFil">Écrire une note</label>
+  <textarea id="texteFil" rows="3" maxlength="1500" placeholder="Une question, un conseil…" required></textarea>
+  <button type="submit" class="primary" id="envoyerFil">Envoyer</button>
+  <button type="button" id="annulerFil" hidden>Annuler la modification</button>
+ </form>
+ <p role="status" id="etatFil"></p>
+ <button type="button" id="relireFil">Actualiser la discussion</button>
+</dialog>
 <dialog id="notebook" aria-labelledby="bookTitle">
  <div class="dlgHead"><h2 id="bookTitle">Mes notes</h2><button type="button" data-close>Fermer</button></div>
- <label for="noteTarget">Note pour</label>
+ <button id="filEtape" hidden>Discussion de la recette</button><button id="copierAuFil" hidden>Partager une copie de ma note…</button><label for="noteTarget">Note pour</label>
  <select id="noteTarget"></select>
  <textarea id="noteText" spellcheck="true" rows="6" aria-label="Ma note" placeholder="Ce qui a bien marché, un ajustement à essayer…"></textarea>
  <small id="saveNoteStatus" role="status"></small>
@@ -1711,7 +1833,9 @@ function switchSpace(next,user='',guide){
  current=guide?.step||1
  change()
  drawBar();tick()
- for(const el of document.querySelectorAll('main > :not(.switch,#spaceNotice),.recipeNav'))el.inert=!space
+ for(const el of document.querySelectorAll('main > :not(.switch,#spaceNotice,.method),.method > :not(#steps),#steps .guideActions,.recipeNav .print'))el.inert=!space
+ const discussion=$('#discuter')
+ if(discussion)(space?$('#personalTools'):$('#spaceNotice')).prepend(discussion)
 }
 
 function syncClocks(){saveTimers();drawBar();if(panel.open)buildPanel();tick();soundState()}
@@ -1920,6 +2044,7 @@ function waitForRecipe(worker){
  })
 }
 async function prepareOffline(){
+
  if(offlineButton.dataset.state==='busy')return
  if(!window.isSecureContext||!('serviceWorker' in navigator)||location.protocol==='file:'){
   offlineStatus('error','Hors connexion indisponible','Ouvre le site en HTTPS dans un navigateur compatible qui autorise le stockage local.')
@@ -2005,7 +2130,10 @@ document.addEventListener('keydown',e=>{
  }
 })
 $('#forgetAccount').onclick=()=>{if(paused){disconnectAccount();return}forget();useGuest();prepare()}
+const carnetActif=location.origin==='https://mesrecettes.rondolat.com'
+const essaiOnglet=false
 const scope='https://www.googleapis.com/auth/drive.file'
+const homeTag='home'
 const root='https://www.googleapis.com/drive/v3/',upload='https://www.googleapis.com/upload/drive/v3/files'
 const folderType='application/vnd.google-apps.folder'
 const meta='id,name,mimeType,shared,ownedByMe,trashed,parents,appProperties,version'
@@ -2092,7 +2220,7 @@ function refreshNotice(){
  $('#reviewDrive').disabled=busy
  $('#localOnly').hidden=!!space&&!resumePending||connecting
  let text=''
- if(!space)text=session?.failed?'Lecture de Drive interrompue. Vérifie la synchronisation dans le menu du compte.':session?.ready&&!running?'Choisis ton dossier dans le menu du compte pour commencer.':
+ if(!space)text=session?.failed?'Lecture de Drive interrompue. Vérifie la synchronisation dans le menu du compte.':session?.ready&&!running?(carnetActif?'':'Choisis ton dossier dans le menu du compte pour commencer.'):
   'Chargement de ton espace. La progression sera disponible après la lecture de Drive.'
  else if(owner&&paused)text='Drive en pause. Tu peux continuer sur cet appareil. Pour synchroniser, choisis « Relancer Drive » avec le même compte.'
  else if(owner&&(resumePending||!navigator.onLine))text='Hors connexion. Modifications conservées pour ce compte sur cet appareil.'
@@ -2324,6 +2452,7 @@ function retryLater(){
  retryTimer=setTimeout(()=>{if(resumePending&&!document.hidden)resumeDrive()},retryDelay)
 }
 function marker(){
+ if(essaiOnglet)return ''
  try{return localStorage.getItem(rememberKey)||''}catch{return ''}
 }
 function vault(action){
@@ -2380,6 +2509,7 @@ function rememberFailure(){
  rememberHelp.textContent='Ce navigateur ne permet pas de garder la connexion. Tu peux continuer sur cette page.'
 }
 async function persist(s){
+ if(essaiOnglet)return
  const turn=++epoch
  rememberHelp.textContent='Enregistrement sur cet appareil…'
  const valid=()=>turn===epoch&&session===s&&s.until>Date.now()
@@ -2387,7 +2517,7 @@ async function persist(s){
   const id=newID()
   const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt'])
   const info=await seal(key,{id,owner:s.owner,client:config.clientId,until:s.until,localSession:true})
-  const access=await seal(key,{id,token:s.token,email:s.email})
+  const access=await seal(key,{id,token:s.token,email:s.email,...(carnetActif?{identite:s.identite}:{})})
   if(!valid())return
   const stored=await vault(store=>{
    if(!valid())return false
@@ -2464,7 +2594,8 @@ async function resumeDrive(){
   if(info.client!==cfg.clientId){forget();useGuest();display('Configuration modifiée. Reconnecte ton compte.','expired');return}
   if(info.until<=Date.now()){pauseDrive();return}
   config=cfg
-  await openDrive(access.token,info.until,{id,owner:info.owner})
+  if(carnetActif&&!access.identite){pauseDrive('Confirme une fois ton compte pour activer la connexion unique.');return}
+  await openDrive(access.token,info.until,{id,owner:info.owner},access.identite,access.email)
  }catch{
   if(!valid())return
   if(local){rememberFailure();useGuest();display('Session indisponible. Reconnecte ton compte.','expired')}
@@ -2482,6 +2613,7 @@ async function resumeDrive(){
  }
 }
 window.addEventListener('storage',e=>{
+ if(essaiOnglet&&e.key!==null)return
  if(e.key===exitKey||e.key===null){
   epoch++
   stopRetry()
@@ -2525,7 +2657,7 @@ function display(msg,mode='idle'){
  $('#showProfile').disabled=!owner||owner!==session?.owner
  $('#importGuest').hidden=!running||busy||!space||!owner||!hasGuestData()
  refreshNotice()
- $('#connectDrive').hidden=!!session||!config||loading||restoring||resumePending||!window.google?.accounts?.oauth2
+ $('#connectDrive').hidden=!!session||!config||loading||restoring||resumePending||(!carnetActif&&!window.google?.accounts?.oauth2)
  $('#connectDrive').textContent=paused||hint?'Continuer avec Google':'Se connecter avec Google'
  $('#connectDrive').disabled=connecting
  $('#forgetAccount').textContent=paused?'Déconnexion':'Oublier ce compte'
@@ -2540,6 +2672,8 @@ function display(msg,mode='idle'){
 }
 function tip(text){return Object.assign(new Error(text),{userText:text})}
 function logout(message,expired=false,keepLocal=false){
+ if(carnetActif)config?.discussion?.fermer(keepLocal||expired)
+ if(carnetActif)carnet?.fermer(keepLocal||expired)
  paused=keepLocal
  const old=session
  if(expired&&old?.savedId&&marker()===old.savedId){
@@ -2562,7 +2696,7 @@ function logout(message,expired=false,keepLocal=false){
  if(!resumePending&&!paused)useGuest()
  display(message,expired?'expired':'idle')
  if(menuFocused)badge.focus({preventScroll:true})
- if(panel.open&&!window.google?.accounts?.oauth2&&!resumePending)prepare()
+ if(panel.open&&!window.google?.accounts?.oauth2&&!resumePending&&!session)prepare()
 }
 function same(s){if(session!==s||s.abort.signal.aborted||s.savedId&&marker()!==s.savedId)throw tip('Session terminée.')}
 function mustPrivate(item){
@@ -2633,6 +2767,11 @@ function script(src,test){
  })
 }
 async function configuration(){
+ if(carnetActif){
+  const res=await fetch('/google.json',{cache:'no-store',signal:AbortSignal.timeout(15000)})
+  if(!res.ok)throw Error()
+  return {...await res.json(),connecter:(await import('/connexion.js')).connecter,discussion:await import('/discussion.js')}
+ }
  const res=await fetch('./google.json',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)})
  if(!res.ok)throw Error()
  const cfg=await res.json()
@@ -2647,7 +2786,7 @@ async function prepare(){
  display('Vérification de la connexion…')
  try{
   const cfg=await configuration()
-  await script('https://accounts.google.com/gsi/client',()=>window.google?.accounts?.oauth2)
+  if(!carnetActif)await script('https://accounts.google.com/gsi/client',()=>window.google?.accounts?.oauth2)
   config=cfg
   loading=false
   display(paused||hint?'Confirme avec Google pour reprendre la synchronisation.':readLocal()?'Reconnecte ton compte pour synchroniser les modifications.':'Choisis ton compte, puis le dossier où enregistrer tes données.')
@@ -2674,12 +2813,29 @@ function showWindow(dialog){
  dialog.showModal()
  dialog.scrollTop=0
 }
+let carnet
+if(carnetActif){
+ const ouvrir=async()=>{
+  const s=session
+  if(!s?.owner||!s.email)return
+  try{
+   const {creerCarnet}=await import('/carnet.js')
+   same(s)
+   carnet??=creerCarnet(config.discussion)
+   showWindow(carnet.dialog)
+   carnet.ouvrir(s,()=>{if(session===s)pauseDrive()})
+  }catch{if(session===s)alert('Espace indisponible. Réessaie dans un instant.')}
+ }
+ $('#monCarnet').onclick=ouvrir
+ $('#carnetConnexion').onclick=()=>{panel.close();ouvrir()}
+}
 $('#showProfile').onclick=()=>{if(session?.owner&&owner===session.owner)showWindow(profileDialog)}
 $('#showSync').onclick=()=>{returnToBadge();openAccount()}
 $('#showInfo').onclick=()=>showWindow(infoDialog)
 for(const link of $('#legalMenu').querySelectorAll('a'))link.onclick=returnToBadge
 function panelMode(){
  const signed=!!session?.owner
+ if(carnetActif)$('#carnetConnexion').hidden=!signed
  $('#accountPanelTitle').textContent=signed?'Synchroniser':paused?'Relancer Drive':'Connexion'
  $('#loginIntro').hidden=signed||paused
  $('#loginDetails').hidden=signed
@@ -2697,15 +2853,17 @@ $('#retryDrive').onclick=()=>resumePending?resumeDrive():prepare()
 $('#menuLogout').onclick=disconnectAccount
 function disconnectAccount(){
  if(!session&&!paused)return
+ if(carnetActif&&config?.discussion?.saisie()&&!confirm('Quitter et abandonner le brouillon de discussion ?'))return
+ if(carnetActif&&carnet?.saisie()&&!confirm('Quitter sans enregistrer les modifications de ton carnet ?'))return
  if(session?.pending&&!confirm('Le choix d’affichage n’est pas encore enregistré dans Drive. Quitter sans l’enregistrer ?'))return
  forget()
- try{localStorage.setItem(exitKey,newID())}catch{}
+ if(!essaiOnglet)try{localStorage.setItem(exitKey,newID())}catch{}
  logout('Déconnecté. La copie locale de la recette et les données de Drive sont conservées.')
 }
 function presentFolder(s,folder){
  same(s)
  mustPrivate(folder)
- if(folder.mimeType!==folderType||folder.appProperties?.mesrecettes!=='home')throw tip('Ce dossier ne correspond pas à MesRecettes.')
+ if(folder.mimeType!==folderType||folder.appProperties?.mesrecettes!==homeTag)throw tip('Ce dossier ne correspond pas à MesRecettes.')
  s.folder=folder.id
  $('#openFolder').href='https://drive.google.com/drive/folders/'+folder.id
  $('#openFolder').textContent='Ouvrir '+folder.name+' dans Drive ↗'
@@ -2716,18 +2874,18 @@ function metadata(s,id){
 }
 async function authorize(response){
  connecting=false
- if(response.error||!response.access_token||!google.accounts.oauth2.hasGrantedAllScopes(response,scope)){
+ if(response.error||!response.access_token||(carnetActif?!response.id_token:!google.accounts.oauth2.hasGrantedAllScopes(response,scope))){
   display('Accès à Drive non accordé. La recette reste disponible sur cet appareil.','error');return
  }
  const duration=Number(response.expires_in)*1000-15000
  if(!Number.isFinite(duration)||duration<=0){display('Autorisation trop courte. Réessaie.','error');return}
- return openDrive(response.access_token,Date.now()+duration)
+ return openDrive(response.access_token,Date.now()+duration,null,response.id_token,response.email)
 }
-async function openDrive(token,until,saved){
+async function openDrive(token,until,saved,identite,email){
  const duration=until-Date.now()
  const resuming=paused?owner:''
  if(!resuming&&(!saved||!owner||owner!==saved.owner))lockRecipe()
- const s=session={token,abort:new AbortController(),until,resuming,savedId:saved?.id,expected:saved?.owner}
+ const s=session={token,identite,abort:new AbortController(),until,resuming,savedId:saved?.id,expected:saved?.owner}
  expiry=setTimeout(()=>{if(session===s)pauseDrive()},duration)
  busy=true
  display('Recherche de ton dossier MesRecettes…')
@@ -2735,6 +2893,7 @@ async function openDrive(token,until,saved){
   const {user}=await request(s,root+'about?fields=user(permissionId,emailAddress,displayName,photoLink)')
   same(s)
   if(!validID(user?.permissionId))throw tip('Impossible d’identifier le compte Drive.')
+  if(carnetActif&&(!email||email.toLowerCase()!==user.emailAddress?.toLowerCase()))throw tip('Compte Drive différent de l’identité Google.')
   if(resuming&&(user.permissionId!==resuming||owner!==resuming||offlineId&&offlineId!==marker()))throw tip('Compte différent. Choisis le même compte ou déconnecte la recette.')
   if(saved&&saved.owner!==user.permissionId){forget();throw tip('Compte différent. Reconnecte ton compte Google.')}
   s.email=user.emailAddress||''
@@ -2747,7 +2906,7 @@ async function openDrive(token,until,saved){
   s.who=user.emailAddress||user.displayName||'Google Drive'
   avatar(user)
   display('Recherche de ton dossier MesRecettes…')
-  const homes=await list(s,"mimeType = '"+folderType+"' and appProperties has { key='mesrecettes' and value='home' }")
+  const homes=await list(s,"mimeType = '"+folderType+"' and appProperties has { key='mesrecettes' and value='"+homeTag+"' }")
   same(s)
   if(prior&&!homes.some(f=>f.id===prior.home))throw tip('Ton dossier d’origine est introuvable. Vérifie la corbeille de Drive avant de te reconnecter.')
   if(!prior&&homes.length>1)throw tip('Plusieurs dossiers MesRecettes détectés. Conserve un seul dossier actif avant de reconnecter cet appareil.')
@@ -2764,10 +2923,11 @@ async function openDrive(token,until,saved){
   stopRetry()
   paused=false
   s.ready=true;busy=false
+  if(carnetActif)config.discussion.connecter(s,()=>{if(session===s)pauseDrive()},noteHeading,()=>recipe.map(x=>x.id))
   $('#pickParent').hidden=!config.pickerKey
   $('#destination').textContent='Dans Mon Drive'
   if(folder){start();return}
-  display('Crée un dossier privé. Tu peux le déplacer dans Drive avant de lancer la première synchronisation.')
+  display(carnetActif?'Ton carnet est disponible. La synchronisation de la préparation est facultative.':'Crée un dossier privé. Tu peux le déplacer dans Drive avant de lancer la première synchronisation.')
  }catch(e){fail(s,e)}
 }
 $('#connectDrive').onclick=()=>{
@@ -2778,6 +2938,14 @@ $('#connectDrive').onclick=()=>{
   const attempt=++epoch
   rememberHelp.textContent=''
   connecting=true;display('Choisis ton compte dans la fenêtre Google.')
+  if(carnetActif){
+   config.connecter(config.clientId,scope,hint).then(r=>{if(attempt===epoch)authorize(r)},e=>{
+    if(attempt!==epoch)return
+    connecting=false
+    display(e.name==='Error'?e.message:'Connexion interrompue. Réessaie.','error')
+   })
+   return
+  }
   const client=google.accounts.oauth2.initTokenClient({
    client_id:config.clientId,scope,include_granted_scopes:false,callback:r=>{if(attempt===epoch)authorize(r)},
    error_callback:()=>{if(attempt!==epoch)return;connecting=false;display('Fenêtre fermée ou bloquée. Autorise les fenêtres Google puis réessaie.','error')}
@@ -2820,12 +2988,12 @@ $('#createFolder').onclick=async()=>{
  if(!name||name.includes('/')){display('Saisis un nom de dossier sans barre oblique.','error');return}
  busy=true;display('Création du dossier…')
  try{
-  const homes=await list(s,"mimeType = '"+folderType+"' and appProperties has { key='mesrecettes' and value='home' }")
+  const homes=await list(s,"mimeType = '"+folderType+"' and appProperties has { key='mesrecettes' and value='"+homeTag+"' }")
   if(homes.length>1)throw tip('Plusieurs dossiers MesRecettes détectés. Vérifie ton Drive.')
   if(s.parent)mustPrivate(await metadata(s,s.parent))
   const folder=homes[0]||await request(s,root+'files?fields='+encodeURIComponent(meta),{
    method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({name,mimeType:folderType,parents:[s.parent||'root'],appProperties:{mesrecettes:'home'}})
+   body:JSON.stringify({name,mimeType:folderType,parents:[s.parent||'root'],appProperties:{mesrecettes:homeTag}})
   })
   presentFolder(s,folder)
   busy=false;display('Dossier prêt. Tu peux le déplacer dans Drive dès maintenant, avant d’y envoyer tes données.')

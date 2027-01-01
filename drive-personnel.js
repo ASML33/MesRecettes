@@ -1,0 +1,246 @@
+// Connexion directe du navigateur à Google. Aucun accès au Drive administratif du Worker.
+const google='https://www.googleapis.com'
+const api='/drive/v3/files'
+const dossier='application/vnd.google-apps.folder'
+const droits='id,type,role,emailAddress,deleted,pendingOwner'
+const champs='id,name,mimeType,parents,ownedByMe,shared,trashed,appProperties,size,version,permissions('+droits+')'
+const racine='MesRecettes · Espace personnel'
+export const portee=google+'/auth/drive.file'
+export const rubriques={
+  recettes:'Mes recettes',recues:'Recettes reçues',favoris:'Favoris',
+  profil:'Profil',notes:'Notes',courses:'MesCourses'
+}
+export const limites={profil:32,notes:1500,recettes:8000,recues:8000,favoris:4000}
+const valider=(ok,message='Espace privé non conforme. Vérifie les propriétaires, dossiers et partages dans Drive.')=>{
+  if(!ok)throw Error(message)
+}
+const conflit='Drive a changé. Ta saisie reste disponible. Copie-la avant de relire Drive.'
+export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
+  valider(/^[a-f0-9]{64}$/.test(profil)&&jeton)
+  async function appel(path,options={}){
+    signal.throwIfAborted()
+    const r=await envoyer(google+path,{...options,signal:AbortSignal.any([signal,AbortSignal.timeout(20000)]),
+      redirect:'error',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',
+      headers:{...options.headers,Authorization:'Bearer '+jeton}})
+    signal.throwIfAborted()
+    if(r.status===401)throw Error('Autorisation expirée. Rouvre ton Drive avec le même compte.')
+    valider(r.ok,'Échange Drive interrompu ('+r.status+'). Relis ton espace avant de réessayer.')
+    return r.status===204?null:r.json()
+  }
+  const identite=await appel('/oauth2/v3/userinfo')
+  const empreinte=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(origine+'|'+identite.sub))
+  valider(identite.email_verified===true&&identite.sub&&
+    Array.from(new Uint8Array(empreinte),x=>x.toString(16).padStart(2,'0')).join('')===profil,
+    'Le compte Drive ne correspond pas au compte connecté. Aucun fichier ouvert.')
+  const marque={mrPersoProd1:profil}
+  const filtre="appProperties has { key='mrPersoProd1' and value='"+profil+"' }"
+  async function lister(q=filtre,projection=champs){
+    const fichiers=[]
+    let pageToken=''
+    do{
+      const p=new URLSearchParams({spaces:'drive',q,pageSize:'1000',
+        fields:'nextPageToken,incompleteSearch,files('+projection+')'})
+      if(pageToken)p.set('pageToken',pageToken)
+      const r=await appel(api+'?'+p)
+      valider(!r.incompleteSearch&&Array.isArray(r.files))
+      fichiers.push(...r.files)
+      pageToken=r.nextPageToken
+    }while(pageToken)
+    return fichiers
+  }
+  function lecteurs(m){
+    if(m.shared===false)return []
+    valider(m.shared===true&&m.appProperties.rubrique==='recettes'&&Array.isArray(m.permissions))
+    const liste=m.permissions.filter(p=>p.role!=='owner')
+    valider(liste.length&&liste.every(p=>p.type==='user'&&p.role==='reader'&&p.emailAddress&&
+      /^[\w-]+$/.test(p.id)&&!p.deleted&&!p.pendingOwner),
+      'Accès inattendu. Vérifie les autorisations du dossier Mes recettes dans Google Drive.')
+    return liste.map(p=>({id:p.id,email:p.emailAddress.toLowerCase()})).sort((a,b)=>a.id.localeCompare(b.id))
+  }
+  function prive(m){
+    valider(m?.ownedByMe===true&&m.trashed===false&&
+      /^[\w-]{5,180}$/.test(m.id)&&m.parents?.length===1&&m.appProperties?.mrPersoProd1===profil)
+    lecteurs(m)
+  }
+  async function arbre(creer=false){
+    const fichiers=await lister()
+    const dossiers={},derniers={},versions=new Set()
+    let acces=[]
+    for(const f of fichiers){
+      prive(f)
+      const k=f.appProperties.rubrique
+      if(f.mimeType!==dossier)continue
+      valider((k==='racine'||Object.hasOwn(rubriques,k))&&!dossiers[k]&&
+        f.name===(k==='racine'?racine:rubriques[k]))
+      dossiers[k]=f.id
+      if(k==='recettes')acces=lecteurs(f)
+    }
+    if(dossiers.racine){
+      const roots=await lister(filtre+" and 'root' in parents")
+      valider(roots.length===1&&roots[0].id===dossiers.racine)
+    }else valider(!fichiers.length)
+    for(const f of fichiers){
+      const {rubrique:k,revision}=f.appProperties
+      if(f.mimeType===dossier){
+        valider(k==='racine'||f.parents[0]===dossiers.racine)
+        continue
+      }
+      valider(Object.hasOwn(limites,k)&&f.parents[0]===dossiers[k]&&f.mimeType==='application/json'&&
+        Number(f.size)<=65536&&/^[1-9]\d{0,8}$/.test(revision)&&f.name===k+'-'+revision+'.json')
+      if(k==='recettes'&&lecteurs(f).some(p=>!acces.some(a=>a.id===p.id)))
+        throw Object.assign(Error('Un fichier possède un accès distinct. Vérifie son partage dans Drive.'),{accesDistinct:true})
+      valider(!versions.has(f.name),'Deux copies concurrentes sont conservées. Vérifie les versions dans Drive.')
+      versions.add(f.name)
+      if(!derniers[k]||Number(revision)>derniers[k].revision)
+        derniers[k]={revision:Number(revision),id:f.id,version:f.version}
+    }
+    async function ajouter(k,name,parent){
+      if(dossiers[k])return
+      valider(creer,'Dossier manquant. Rouvre ton espace personnel.')
+      const f=await appel(api+'?fields='+champs,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({name,parents:[parent],mimeType:dossier,appProperties:{...marque,rubrique:k}})})
+      prive(f)
+      valider(f.mimeType===dossier&&f.name===name&&(parent==='root'||f.parents[0]===parent))
+      dossiers[k]=f.id
+    }
+    await ajouter('racine',racine,'root')
+    for(const [k,nom] of Object.entries(rubriques))await ajouter(k,nom,dossiers.racine)
+    return {dossiers,derniers,acces,recettes:fichiers.filter(f=>f.appProperties.rubrique==='recettes'&&f.mimeType==='application/json')}
+  }
+  const initial=await arbre(true)
+  let base=null
+  async function verifier(){
+    const a=await arbre()
+    for(const k of Object.keys(initial.dossiers))valider(a.dossiers[k]===initial.dossiers[k],conflit)
+    return a
+  }
+  function texte(k,valeur){
+    valider(typeof valeur==='string'&&valeur.length<=limites[k]&&
+      (k!=='profil'||!valeur.match(/[\r\n]/)),'Contenu personnel invalide ou trop long.')
+    return valeur
+  }
+  async function lire(){
+    const a=await verifier()
+    const valeurs={}
+    await Promise.all(Object.keys(limites).map(async k=>{
+      const f=a.derniers[k]
+      if(!f){valeurs[k]='';return}
+      const doc=await appel(api+'/'+f.id+'?alt=media')
+      valider(doc?.format==='mr-perso-prod/1'&&doc.rubrique===k&&doc.revision===f.revision&&
+        doc.profil===profil&&Object.keys(doc).length===5)
+      valeurs[k]=texte(k,doc.valeur)
+    }))
+    base={valeurs,derniers:a.derniers,acces:a.acces}
+    return {...valeurs}
+  }
+  async function enregistrer(valeurs){
+    valider(base&&Object.keys(valeurs).length===Object.keys(limites).length)
+    const changes=Object.keys(limites).filter(k=>texte(k,valeurs[k])!==base.valeurs[k])
+    const a=await verifier()
+    if(changes.includes('recettes'))valider(JSON.stringify(a.acces)===JSON.stringify(base.acces),
+      'Les lecteurs ont changé. Vérifie les accès avant de modifier tes recettes.')
+    for(const k of changes)valider(JSON.stringify(a.derniers[k])===JSON.stringify(base.derniers[k]),conflit)
+    // Une révision est ajoutée sans écraser l'ancienne, y compris en cas de concurrence.
+    const crees={}
+    for(const k of changes){
+      const revision=(a.derniers[k]?.revision||0)+1
+      const meta={name:k+'-'+revision+'.json',parents:[a.dossiers[k]],mimeType:'application/json',
+        appProperties:{...marque,rubrique:k,revision:String(revision)}}
+      const contenu={format:'mr-perso-prod/1',profil,rubrique:k,revision,valeur:valeurs[k]}
+      const b='mr_'+crypto.randomUUID()
+      const part=o=>'--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(o)+'\r\n'
+      const f=await appel('/upload'+api+'?uploadType=multipart&fields='+champs,{method:'POST',
+        headers:{'Content-Type':'multipart/related; boundary='+b},body:part(meta)+part(contenu)+'--'+b+'--\r\n'})
+      prive(f)
+      valider(f.parents[0]===a.dossiers[k]&&f.name===meta.name)
+      crees[k]=f.id
+    }
+    const avant=base
+    const relu=await lire()
+    for(const k of changes)if(base.derniers[k]?.id!==crees[k]||relu[k]!==valeurs[k]){
+      base=avant
+      throw Error(conflit)
+    }
+    return relu
+  }
+  const cible=initial.dossiers.recettes
+  async function partage(){
+    const {acces,recettes}=await verifier()
+    const versions=[]
+    if(acces.length)for(const f of recettes){
+      const doc=await appel(api+'/'+f.id+'?alt=media')
+      valider(doc?.format==='mr-perso-prod/1'&&doc.rubrique==='recettes'&&doc.profil===profil&&
+        doc.revision===Number(f.appProperties.revision)&&Object.keys(doc).length===5,'Version de recette invalide.')
+      versions.push({revision:doc.revision,valeur:texte('recettes',doc.valeur)})
+    }
+    valider(JSON.stringify(acces)===JSON.stringify(await actualiserAcces()),conflit)
+    return {lecteurs:acces.map(p=>p.email),versions:versions.sort((a,b)=>b.revision-a.revision)}
+  }
+  // Lecture uniquement. Aucun identifiant reçu d’un autre utilisateur ne sert de chemin.
+  const projection='id,name,mimeType,parents,ownedByMe,trashed,appProperties,size,owners(emailAddress),capabilities(canEdit)'
+  const lisible=f=>f.ownedByMe===false&&f.trashed===false&&f.capabilities?.canEdit===false&&
+    /^[\w-]{5,180}$/.test(f.id)&&f.appProperties?.rubrique==='recettes'&&f.owners?.length===1
+  async function recus(){
+    const liste=await lister("sharedWithMe and trashed=false and mimeType='"+dossier+"' and name='Mes recettes'",projection)
+    const resultats=[]
+    for(const dir of liste){
+      const source=dir.appProperties?.mrPersoProd1
+      if(!lisible(dir)||dir.mimeType!==dossier||!/^[a-f0-9]{64}$/.test(source)||source===profil)continue
+      const email=dir.owners[0].emailAddress
+      if(!email)continue
+      const versions=await lister("'"+dir.id+"' in parents and trashed=false and mimeType='application/json'",projection)
+      const fichiers=versions.filter(f=>lisible(f)&&f.parents?.length===1&&f.parents[0]===dir.id&&
+        f.owners[0].emailAddress===email&&f.appProperties.mrPersoProd1===source&&f.mimeType==='application/json'&&
+        /^[1-9]\d{0,8}$/.test(f.appProperties.revision)&&f.name==='recettes-'+f.appProperties.revision+'.json'&&Number(f.size)<=65536)
+      for(const f of fichiers.sort((a,b)=>b.appProperties.revision-a.appProperties.revision)){
+        const revision=Number(f.appProperties.revision)
+        resultats.push({email,revision,lire:async()=>{
+          const doc=await appel(api+'/'+f.id+'?alt=media')
+          valider(doc?.format==='mr-perso-prod/1'&&doc.rubrique==='recettes'&&doc.revision===revision&&
+            doc.profil===source&&Object.keys(doc).length===5,'Version reçue non reconnue.')
+          return texte('recettes',doc.valeur)
+        }})
+      }
+    }
+    return resultats
+  }
+  const url=api+'/'+cible+'/permissions'
+  async function actualiserAcces(){
+    const a=await verifier()
+    if(base)base.acces=a.acces
+    return a.acces
+  }
+  // Drive peut mettre à jour le dossier avant ses descendants. Ne jamais répéter la mutation.
+  async function confirmerAcces(id,attendu){
+    for(const delai of [0,500,1200,2500,4000]){
+      if(delai)await new Promise(fin=>setTimeout(fin,delai))
+      signal.throwIfAborted()
+      try{
+        const liste=await actualiserAcces()
+        if(liste.some(p=>p.id===id)===attendu)return liste
+      }catch(e){
+        if(signal.aborted||!e.accesDistinct)throw e
+      }
+    }
+    throw Error('Propagation non confirmée. Actualise les lecteurs avant toute autre action.')
+  }
+  async function inviter(adresse){
+    const email=adresse.trim().toLowerCase()
+    valider(/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email)&&email.length<=254&&
+      email!==identite.email?.toLowerCase(),'Choisis une autre adresse Google valide.')
+    const avant=await verifier()
+    valider(!avant.acces.some(p=>p.email===email),'Ce compte est déjà lecteur.')
+    const p=await appel(url+'?sendNotificationEmail=false&fields='+droits,{method:'POST',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'user',role:'reader',emailAddress:email})})
+    valider(p.type==='user'&&p.role==='reader'&&p.id,'Vérifie les accès dans Drive.')
+    return confirmerAcces(p.id,true)
+  }
+  async function retirer(id){
+    const a=await verifier()
+    valider(a.acces.some(p=>p.id===id),'Ce lecteur a changé. Actualise les accès.')
+    await appel(url+'/'+encodeURIComponent(id),{method:'DELETE'})
+    return confirmerAcces(id,false)
+  }
+  return {racine:initial.dossiers.racine,recettes:cible,lire,enregistrer,inviter,retirer,actualiserAcces,recus,partage,
+    get lecteurs(){return base?.acces||[]}}
+}
