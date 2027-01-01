@@ -588,9 +588,9 @@ footer a{font-weight:700;text-underline-offset:4px}
  #steps p{font-size:10pt;line-height:1.3;margin:1.3mm 0 0}
  #steps .caution{font-size:9pt;padding:1.2mm 2mm}
 }
-#personalTools,.guideActions,.stepTools,.quietAction,.editStep,.noteLine,.voiceTool{display:flex;align-items:center}
+#personalTools,.guideActions,.stepTools,.quietAction,.editStep,.noteLine{display:flex;align-items:center}
 #personalTools{margin:12px 0 0;gap:4px 20px;flex-wrap:wrap}
-.quietAction,.editStep,.voiceTool{margin:0;gap:7px;background:transparent;color:var(--green);border:0;font:700 .93rem DMSans,system-ui;padding:6px 0}
+.quietAction,.editStep{margin:0;gap:7px;background:transparent;color:var(--green);border:0;font:700 .93rem DMSans,system-ui;padding:6px 0}
 [data-icon]{display:inline-flex;flex-shrink:0}
 .quietAction:hover,.editStep:hover{text-decoration:underline;text-underline-offset:4px}
 #noteCount{border-radius:1em;padding:1px 7px;background:#dcece1;font-size:.81rem}
@@ -601,7 +601,7 @@ footer a{font-weight:700;text-underline-offset:4px}
 #notebook select{margin-bottom:4px;font-weight:400;text-overflow:ellipsis}
 #noteText{font:1rem/1.5 DMSans,system-ui;max-height:37dvh;min-height:88px;resize:vertical;padding:12px;border-color:#94af9d}
 #noteText:focus{outline:2px solid #417258}
-#notebook small,#speechHelp small,#offlinePanel small{font-size:.92rem;line-height:1.55}
+#notebook small,#offlinePanel small{font-size:.92rem;line-height:1.55}
 #notebook .finePrint{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
 #eraseNote{background:none;border:0;color:#9e431f;padding-inline:0;text-decoration:underline;text-underline-offset:3px;margin:6px 0 0}
 #confirmErase{padding-top:13px}#doErase{background:#973d21;color:white;border:0}
@@ -609,11 +609,6 @@ footer a{font-weight:700;text-underline-offset:4px}
 .guideActions .enter{margin:0}
 .stepTools{justify-content:space-between;gap:12px;margin:0 0 9px;border-bottom:1px solid var(--line);padding:0 0 6px}
 #reader .stepTools button{min-height:40px;padding:4px 2px;font-size:.91rem}
-#reader .voiceTool{border:1px solid #b5c8bb;background:#fff;padding-inline:12px;border-radius:22px}
-#reader .voiceTool[aria-pressed=true]{color:white;background:#9c381f;border-color:#9c381f}
-#voiceMessage:not(:empty){background:#e5eee7;font-size:.94rem;line-height:1.4;padding:8px 11px;color:#143f36;margin:5px 0 12px;border-radius:8px}
-.commands{padding-left:22px;margin:10px 0}.commands li{margin:6px 0}
-#startVoice{width:100%;margin:16px 0 0}
 .noteLine{display:block;white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid #b27b32;background:#f6efdf;padding:10px 14px;margin-top:14px;font-size:1rem;line-height:1.52;color:#503b24}
 .noteLine::before{content:'Ma note';display:block;font-size:.84rem;font-weight:700;color:#80501a;margin-bottom:3px}
 @media(max-width:480px){
@@ -622,7 +617,7 @@ footer a{font-weight:700;text-underline-offset:4px}
  .guideActions{gap:0 16px}
 }
 @media(max-width:365px){#personalTools{justify-content:start}#reader .stepTools button{font-size:.84rem}}
-@media print{#personalTools,.guideActions,.noteLine,#notebook,#speechHelp,#offlinePanel{display:none!important}}
+@media print{#personalTools,.guideActions,.noteLine,#notebook,#offlinePanel{display:none!important}}
 .stepTools:has([aria-pressed=true]){position:sticky;top:0;z-index:2;background:var(--paper);padding-block:5px}
 
 .switch .accountButton{margin:0;justify-self:end;border:0;border-radius:30px;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 18px;color:white;background:linear-gradient(112deg,#804707,#a9321d 56%,#892020);box-shadow:0 2px 6px #672e1117;position:relative}
