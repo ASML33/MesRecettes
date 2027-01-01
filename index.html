@@ -966,12 +966,6 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
  <div class="dlgHead"><h2 id="titreCarnet">Mon espace</h2><button aria-label="Fermer" data-close>×</button></div>
  <small id="identiteCarnet"></small>
  <p id="etatCarnet" role="status"></p>
- <form hidden id="rejoindre">
-  <p>Pour ouvrir ton espace, confirme ton inscription. Le propriétaire conserve ton identifiant Google, ton adresse vérifiée, ton surnom, la date et tes droits dans son registre privé.</p>
-  <label>Surnom<input name="surnom" required maxlength="32" autocomplete="off"></label>
-  <label><input type="checkbox" name="visible"> Permettre aux membres de retrouver mon adresse avec mon surnom exact pour partager leurs recettes.</label>
-  <button class="primary">Confirmer mon inscription</button>
- </form>
  <div id="contenuCarnet" hidden>
   <nav aria-label="Mon espace">
    <button data-page="perso">Mes recettes</button><button data-page="partager">Partager</button><button data-page="recu">Reçues</button>
@@ -1009,13 +1003,19 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
    <p role="status" id="etatRecu"></p><div id="lectures"></div>
   </section>
   <details id="optionsCarnet" hidden><summary>Mon inscription</summary>
+   <form id="preferencesCarnet">
+    <label>Surnom facultatif<input name="surnom" maxlength="32" autocomplete="off"></label>
+    <label><input type="checkbox" name="visible"> Permettre aux membres de retrouver mon adresse avec mon surnom exact pour partager leurs recettes.</label>
+    <button>Enregistrer mes préférences</button>
+    <p role="status" id="etatPreferences"></p>
+   </form>
    <button id="quitterCarnet">Supprimer mon inscription</button>
   </details>
  </div>
 </dialog>
 <dialog class="accountDialog" id="accountPanel" aria-labelledby="accountPanelTitle">
  <div class="dlgHead"><h2 id="accountPanelTitle">Connexion</h2><button type="button" aria-label="Fermer" data-close><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
- <div id="loginIntro"><strong>Carnets et discussions sur invitation</strong>
+ <div id="loginIntro"><strong>Carnets et discussions sur invitation</strong><p>Ta première connexion Google crée automatiquement ton compte MesRecettes. Le propriétaire conserve ton identifiant Google, ton adresse vérifiée, la date et tes droits dans un registre privé.</p>
  <p>Connecte ton compte Google pour retrouver tes données sur tes appareils.</p>
  <ul class="benefits">
   <li><b>Notes personnelles</b>Retrouve tes remarques à chaque étape.</li>

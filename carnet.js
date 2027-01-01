@@ -165,13 +165,12 @@ export function creerCarnet(discussion){
   async function charger(){
     const c=await api('compte')
     if(c.email?.toLowerCase()!==session.email.toLowerCase()||!c.profil)throw Error('Choisis le même compte Google que pour la recette.')
-    if(c.role==='visiteur'){
-      $('rejoindre').hidden=false
-      return ''
-    }
+    if(c.role==='visiteur')throw Error('Déconnecte-toi puis reconnecte-toi avec Google pour créer ton compte.')
     if(!['membre','admin','superadmin'].includes(c.role))throw Error('Compte inactif.')
-    $('rejoindre').hidden=true
     compte=c
+    const prefs=$('preferencesCarnet').elements
+    prefs.surnom.value=c.surnom||''
+    prefs.visible.checked=!!c.visible
     if(drive&&base)return 'Connexion renouvelée.'
     const {signal}=controle
     const espace=await ouvrirDrive({jeton:session.token,profil:c.profil,origine:location.origin,signal})
@@ -203,18 +202,18 @@ export function creerCarnet(discussion){
     $('identiteCarnet').textContent=s.email+''
     agir('etatCarnet','Ouverture de ton espace…',charger)
   }
-  $('rejoindre').onsubmit=e=>{
+  $('preferencesCarnet').onsubmit=e=>{
     e.preventDefault()
     const f=e.currentTarget.elements
-    agir('etatCarnet','Inscription…',async()=>{
-      await api('inscription',{confirmer:true,surnom:f.surnom.value,visible:f.visible.checked})
-      discussion.actualiser()
-      return charger()
+    agir('etatPreferences','Enregistrement…',async()=>{
+      const {version}=await api('inscription',{action:'preferences',surnom:f.surnom.value,visible:f.visible.checked,version:compte.version})
+      compte.version=version
+      return 'Préférences enregistrées.'
     })
   }
   $('quitterCarnet').onclick=()=>{
     if(contientSaisie()){page('perso');etat('etatEdition','Enregistre tes changements avant de quitter.',true);return}
-    if(confirm('Supprimer ton inscription ? Tes fichiers et les accès déjà accordés seront conservés.'))
+    if(confirm('Supprimer ton inscription ? Tes fichiers et tes partages seront conservés. Une prochaine connexion Google recréera ton compte sans tes anciens droits.'))
       agir('etatCarnet','Désinscription…',async()=>{
         await relais('effacer')
         await api('desinscription',{confirmer:true})
@@ -310,7 +309,7 @@ export function creerCarnet(discussion){
     for(const d of dialog.querySelectorAll('details'))d.open=false
     for(const id of ['identiteCarnet','accesCarnet','lectures','listeCarnet'])$(id).replaceChildren()
     for(const n of dialog.querySelectorAll('[role=status]'))n.textContent=''
-    $('contenuCarnet').hidden=$('rejoindre').hidden=true
+    $('contenuCarnet').hidden=true
   }
   window.addEventListener('beforeunload',e=>{
     if(contientSaisie()||brouillons.size||occupe){e.preventDefault();e.returnValue=true}

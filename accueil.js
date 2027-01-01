@@ -177,7 +177,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
 
  function erreur(e,s){
   if(e.status===401||e.code===401){expire(s);return}
-  lecture=e.message==='inscription'?'Ouvre ton espace pour vérifier ton inscription.':'Lecture ou enregistrement impossible. Actualise puis réessaie.'
+  lecture=e.message==='inscription'?'Compte inactif. Déconnecte-toi puis reconnecte-toi avec Google.':'Lecture ou enregistrement impossible. Actualise puis réessaie.'
   gerer.hidden=!!session()
   relire.hidden=false
  }
