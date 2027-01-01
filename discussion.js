@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id)
 const fenetre=$('discussion'),alerte=$('nouvelleNote'),liste=$('messagesFil'),form=$('ecrireFil')
 const texte=$('texteFil'),etape=$('etapeFil'),etat=$('etatFil')
-const principal='poire-vanille-1', titre='Champagne, poire & vanille'
+const principal='poire-vanille-1', titre=document.querySelector('#vedette h2')?.innerText||'Recette'
 const brouillons=new Map()
 let session,expiration,libelle,etapes,fil=principal,controle,minuterie,lecture,envoi,notes=[],seq=0,vue=0,lu=0,edition,requete,echecs=0
 const cle=()=>session.owner+'|'+fil
@@ -179,7 +179,7 @@ function programmer(){
   if(session&&!document.hidden&&navigator.onLine)
     minuterie=setTimeout(actualiser,Math.min(120000,30000*2**echecs))
 }
-export async function actualiser(){
+export async function actualiser(){if(fil===principal&&!document.querySelector('#vedette'))return
   if(!session||!navigator.onLine)return
   if(lecture)return lecture
   const {signal}=controle

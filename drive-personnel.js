@@ -11,11 +11,41 @@ export const rubriques={
   profil:'Profil',notes:'Notes',courses:'MesCourses'
 }
 export const limites={profil:32,notes:1500,recettes:8000,recues:8000,favoris:4000}
+export async function cleRecette(rayon,auteur,titre){
+  const texte=JSON.stringify([rayon,auteur,titre])
+  const empreinte=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(texte))
+  return btoa(String.fromCharCode(...new Uint8Array(empreinte)))
+}
+export async function clePersonnelle(titre,index){
+  const cle=await cleRecette('#personnelles',null,titre)
+  if(index.has(cle)||!index.size)return cle
+  // La première version prenait le premier h3 du catalogue pour un nom d’auteur.
+  const ancienne=await cleRecette('#personnelles','Ingrédients',titre)
+  return index.has(ancienne)?ancienne:cle
+}
+// Les choix privés, les identifiants locaux et les catégories non utilisées ne sortent pas du navigateur.
+export async function cheminsPartages(json,recettes){
+  if(!json)return {}
+  const {types,choix}=JSON.parse(json)
+  const chemins={}
+  const lignes=recettes.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
+  const index=new Map(choix)
+  await Promise.all(lignes.map(async(titre,i)=>{
+    const id=index.get(await clePersonnelle(titre,index))
+    const c=types.find(x=>x.id===id)
+    if(!c)return
+    const parent=types.find(x=>x.id===c.parent)
+    chemins[i]=parent?[parent.nom,c.nom]:[c.nom]
+  }))
+  return chemins
+}
 const valider=(ok,message='Espace privé non conforme. Vérifie les propriétaires, dossiers et partages dans Drive.')=>{
   if(!ok)throw Error(message)
 }
 const conflit='Drive a changé. Ta saisie reste disponible. Copie-la avant de relire Drive.'
-export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
+export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch,creer=true,avecClassement=false,lectureImmediate=false}){
+  const schema=avecClassement?{...limites,classement:14000}:limites
+  const dossierDe=k=>k==='classement'?'profil':k
   valider(/^[a-f0-9]{64}$/.test(profil)&&jeton)
   async function appel(path,options={}){
     signal.throwIfAborted()
@@ -62,7 +92,7 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
       /^[\w-]{5,180}$/.test(m.id)&&m.parents?.length===1&&m.appProperties?.mrPersoProd1===profil)
     lecteurs(m)
   }
-  async function arbre(creer=false){
+  async function arbre(creer=false,facultatif=false){
     const fichiers=await lister()
     const dossiers={},derniers={},versions=new Set()
     let acces=[]
@@ -85,7 +115,7 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
         valider(k==='racine'||f.parents[0]===dossiers.racine)
         continue
       }
-      valider(Object.hasOwn(limites,k)&&f.parents[0]===dossiers[k]&&f.mimeType==='application/json'&&
+      valider((k==='classement'||Object.hasOwn(limites,k))&&f.parents[0]===dossiers[dossierDe(k)]&&f.mimeType==='application/json'&&
         Number(f.size)<=65536&&/^[1-9]\d{0,8}$/.test(revision)&&f.name===k+'-'+revision+'.json')
       if(k==='recettes'&&lecteurs(f).some(p=>!acces.some(a=>a.id===p.id)))
         throw Object.assign(Error('Un fichier possède un accès distinct. Vérifie son partage dans Drive.'),{accesDistinct:true})
@@ -94,6 +124,7 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
       if(!derniers[k]||Number(revision)>derniers[k].revision)
         derniers[k]={revision:Number(revision),id:f.id,version:f.version}
     }
+    if(facultatif&&!dossiers.racine)return null
     async function ajouter(k,name,parent){
       if(dossiers[k])return
       valider(creer,'Dossier manquant. Rouvre ton espace personnel.')
@@ -107,7 +138,8 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
     for(const [k,nom] of Object.entries(rubriques))await ajouter(k,nom,dossiers.racine)
     return {dossiers,derniers,acces,recettes:fichiers.filter(f=>f.appProperties.rubrique==='recettes'&&f.mimeType==='application/json')}
   }
-  const initial=await arbre(true)
+  const initial=await arbre(creer,!creer)
+  if(!initial)return null
   let base=null
   async function verifier(){
     const a=await arbre()
@@ -115,14 +147,14 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
     return a
   }
   function texte(k,valeur){
-    valider(typeof valeur==='string'&&valeur.length<=limites[k]&&
+    valider(typeof valeur==='string'&&valeur.length<=schema[k]&&
       (k!=='profil'||!valeur.match(/[\r\n]/)),'Contenu personnel invalide ou trop long.')
     return valeur
   }
-  async function lire(){
-    const a=await verifier()
+  async function lire(){return lireFichiers(await verifier())}
+  async function lireFichiers(a){
     const valeurs={}
-    await Promise.all(Object.keys(limites).map(async k=>{
+    await Promise.all(Object.keys(schema).map(async k=>{
       const f=a.derniers[k]
       if(!f){valeurs[k]='';return}
       const doc=await appel(api+'/'+f.id+'?alt=media')
@@ -134,8 +166,8 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
     return {...valeurs}
   }
   async function enregistrer(valeurs){
-    valider(base&&Object.keys(valeurs).length===Object.keys(limites).length)
-    const changes=Object.keys(limites).filter(k=>texte(k,valeurs[k])!==base.valeurs[k])
+    valider(base&&Object.keys(valeurs).length===Object.keys(schema).length)
+    const changes=Object.keys(schema).filter(k=>texte(k,valeurs[k])!==base.valeurs[k])
     const a=await verifier()
     if(changes.includes('recettes'))valider(JSON.stringify(a.acces)===JSON.stringify(base.acces),
       'Les lecteurs ont changé. Vérifie les accès avant de modifier tes recettes.')
@@ -144,7 +176,7 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
     const crees={}
     for(const k of changes){
       const revision=(a.derniers[k]?.revision||0)+1
-      const meta={name:k+'-'+revision+'.json',parents:[a.dossiers[k]],mimeType:'application/json',
+      const meta={name:k+'-'+revision+'.json',parents:[a.dossiers[dossierDe(k)]],mimeType:'application/json',
         appProperties:{...marque,rubrique:k,revision:String(revision)}}
       const contenu={format:'mr-perso-prod/1',profil,rubrique:k,revision,valeur:valeurs[k]}
       const b='mr_'+crypto.randomUUID()
@@ -152,7 +184,7 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
       const f=await appel('/upload'+api+'?uploadType=multipart&fields='+champs,{method:'POST',
         headers:{'Content-Type':'multipart/related; boundary='+b},body:part(meta)+part(contenu)+'--'+b+'--\r\n'})
       prive(f)
-      valider(f.parents[0]===a.dossiers[k]&&f.name===meta.name)
+      valider(f.parents[0]===a.dossiers[dossierDe(k)]&&f.name===meta.name)
       crees[k]=f.id
     }
     const avant=base
@@ -164,8 +196,8 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
     return relu
   }
   const cible=initial.dossiers.recettes
-  async function partage(){
-    const {acces,recettes}=await verifier()
+  async function partage(inclureClassement=false){
+    const {acces,recettes,derniers}=await verifier()
     const versions=[]
     if(acces.length)for(const f of recettes){
       const doc=await appel(api+'/'+f.id+'?alt=media')
@@ -173,8 +205,18 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
         doc.revision===Number(f.appProperties.revision)&&Object.keys(doc).length===5,'Version de recette invalide.')
       versions.push({revision:doc.revision,valeur:texte('recettes',doc.valeur)})
     }
+    versions.sort((a,b)=>b.revision-a.revision)
+    const resultat={lecteurs:acces.map(p=>p.email),versions}
+    const f=derniers.classement
+    if(inclureClassement&&f&&versions.length){
+      const doc=await appel(api+'/'+f.id+'?alt=media')
+      valider(doc?.format==='mr-perso-prod/1'&&doc.rubrique==='classement'&&doc.profil===profil&&
+        doc.revision===f.revision&&typeof doc.valeur==='string'&&doc.valeur.length<=14000)
+      const chemins=await cheminsPartages(doc.valeur,versions[0].valeur)
+      if(Object.keys(chemins).length)resultat.chemins=chemins
+    }
     valider(JSON.stringify(acces)===JSON.stringify(await actualiserAcces()),conflit)
-    return {lecteurs:acces.map(p=>p.email),versions:versions.sort((a,b)=>b.revision-a.revision)}
+    return resultat
   }
   // Lecture uniquement. Aucun identifiant reçu d’un autre utilisateur ne sert de chemin.
   const projection='id,name,mimeType,parents,ownedByMe,trashed,appProperties,size,owners(emailAddress),capabilities(canEdit)'
@@ -241,6 +283,8 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch}){
     await appel(url+'/'+encodeURIComponent(id),{method:'DELETE'})
     return confirmerAcces(id,false)
   }
+  // Lecture lancée sur l’arbre tout juste validé. Toute écriture et relecture vérifie à nouveau les droits.
   return {racine:initial.dossiers.racine,recettes:cible,lire,enregistrer,inviter,retirer,actualiserAcces,recus,partage,
+    premiereLecture:lectureImmediate?lireFichiers(initial):null,
     get lecteurs(){return base?.acces||[]}}
 }
