@@ -160,6 +160,12 @@ with sync_playwright() as pw:
             expect(carte).to_be_visible()
             if not carte.locator('.actionsLigne').is_visible():
                 carte.locator('.optionsLigne').click()
+        def verifier_hauteurs():
+            p.wait_for_function('''()=> {
+                const lignes=[...document.querySelectorAll('#bibliotheque .ouvrirLigne')].filter(e=>e.offsetHeight)
+                return lignes.length>1 && new Set(lignes.map(e=>e.getBoundingClientRect().height)).size===1
+            }''',timeout=3000)
+        verifier_hauteurs()
         assert cartes.evaluate_all('els=>els.every(e=>e.offsetHeight<=100 && e.scrollWidth<=e.clientWidth)')
         expect(p.locator('#vedette .famille')).to_have_text('Desserts / Entremets')
         expect(p.locator('#bibliotheque article .metaLigne svg:visible')).to_have_count(12)
@@ -372,7 +378,7 @@ with sync_playwright() as pw:
         p.select_option('#typePlat',index=0)
         assert p.evaluate('window.lecturesCarnet')==compteur
         expect(p.locator('#autresPlats .recues li')).to_have_count(3)
-        p.evaluate("window.lotTest=Array.from({length:16},(_,i)=>'Essai '+(i+1)).join('\\n')")
+        p.evaluate("window.lotTest=Array.from({length:16},(_,i)=>i===12?'Gratin de légumes de saison aux herbes fraîches et au fromage de chèvre accompagné de pommes de terre':'Essai '+(i+1)).join('\\n')")
         p.evaluate("()=>{window.pauseLecture=new Promise(ok=>window.continuerLecture=ok)}")
         p.click('#relireAccueil')
         expect(p.locator('#chargementAccueil')).to_be_visible()
@@ -385,8 +391,10 @@ with sync_playwright() as pw:
         expect(lot).to_have_count(10)
         p.click('#plusAccueil')
         expect(lot).to_have_count(20)
+        verifier_hauteurs()
         p.click('#plusAccueil')
         expect(lot).to_have_count(23)
+        verifier_hauteurs()
         expect(p.locator('#plusAccueil')).to_be_hidden()
         p.fill('#recherchePlat','Tarte aux poires')
         expect(lot).to_have_count(1)

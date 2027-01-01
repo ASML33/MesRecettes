@@ -124,6 +124,13 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   voir(r,nom)
   if(id)installerSuivi($('contenuLecture'),id,r.titre,r.etapes)
  }
+ // Mesurer le contenu naturel, indépendamment de la hauteur imposée au bouton.
+ const hauteurs=new ResizeObserver(()=>{
+  let hauteur=0
+  for(const corps of bloc.querySelectorAll('.corpsLigne'))
+   hauteur=Math.max(hauteur,corps.getBoundingClientRect().height)
+  bloc.style.setProperty('--hauteurLigne',hauteur+'px')
+ })
  function ligne(carte,titre,ouvrir,infos,photo){
   const lien=document.createElement(ouvrir?'button':'a')
   if(ouvrir)lien.onclick=ouvrir
@@ -149,9 +156,10 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    parent.append(el)
    return el
   }
-  const vignette=texte(lien,'vignette',photo)
+  const corps=texte(lien,'corpsLigne')
+  const vignette=texte(corps,'vignette',photo)
   if(!photo)vignette.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19h20M3 16a9 9 0 0 1 18 0ZM12 7V4m-2 0h4"/></svg>'
-  const libelle=texte(lien,'libelleLigne')
+  const libelle=texte(corps,'libelleLigne')
   texte(libelle,'famille')
   texte(libelle,'titreLigne',titre)
   const meta=texte(libelle,'metaLigne')
@@ -240,6 +248,8 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   for(const g of autres.children)g.hidden=!!(g.matches('ul')||g.querySelector('ul'))&&!g.querySelector('li')
   plus.hidden=nombre<=limite
   if(classement.filtrer(utilises))return afficher()
+  hauteurs.disconnect()
+  for(const corps of bloc.querySelectorAll('.corpsLigne'))hauteurs.observe(corps)
   const filtre=!!(recherche.value||type.value)
   $('effacerFiltres').hidden=!filtre
   info.textContent=lecture||(nombre?(filtre?nombre+' résultat'+(nombre>1?'s':''):''):
