@@ -43,7 +43,7 @@ const valider=(ok,message='Espace privé non conforme. Vérifie les propriétair
   if(!ok)throw Error(message)
 }
 const conflit='Drive a changé. Ta saisie reste disponible. Copie-la avant de relire Drive.'
-export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch,creer=true,avecClassement=false}){
+export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch,creer=true,avecClassement=false,lectureImmediate=false}){
   const schema=avecClassement?{...limites,classement:14000}:limites
   const dossierDe=k=>k==='classement'?'profil':k
   valider(/^[a-f0-9]{64}$/.test(profil)&&jeton)
@@ -151,8 +151,8 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch,cre
       (k!=='profil'||!valeur.match(/[\r\n]/)),'Contenu personnel invalide ou trop long.')
     return valeur
   }
-  async function lire(){
-    const a=await verifier()
+  async function lire(){return lireFichiers(await verifier())}
+  async function lireFichiers(a){
     const valeurs={}
     await Promise.all(Object.keys(schema).map(async k=>{
       const f=a.derniers[k]
@@ -283,6 +283,8 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch,cre
     await appel(url+'/'+encodeURIComponent(id),{method:'DELETE'})
     return confirmerAcces(id,false)
   }
+  // Lecture lancée sur l’arbre tout juste validé. Toute écriture et relecture vérifie à nouveau les droits.
   return {racine:initial.dossiers.racine,recettes:cible,lire,enregistrer,inviter,retirer,actualiserAcces,recus,partage,
+    premiereLecture:lectureImmediate?lireFichiers(initial):null,
     get lecteurs(){return base?.acces||[]}}
 }

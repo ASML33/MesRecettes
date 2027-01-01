@@ -50,6 +50,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    restauration=false
    if(rayon!==suivi.filtre()){
     montrer(suivi.filtre())
+    if(lectureActive&&!cache)return
     charger(null,false,true)
    }
   }
@@ -183,7 +184,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   info.textContent=lecture||(nombre?(filtre?nombre+' résultat'+(nombre>1?'s':''):''):
    filtre?'Aucune recette ne correspond.':rayon==='#favoris'?'Utilise le cœur pour retrouver tes recettes ici.':'Aucune recette pour le moment.')
  }
- async function espace(s,signal,creer=true){
+ async function espace(s,signal,creer=true,lectureImmediate=false){
   async function api(route,body={}){
    const rep=await fetch('/api/'+route,{method:'POST',headers:{Authorization:'Bearer '+s.identite,'Content-Type':'application/json'},
     signal:AbortSignal.any([signal,AbortSignal.timeout(35000)]),cache:'no-store',redirect:'error',body:JSON.stringify(body)})
@@ -194,7 +195,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   signal.throwIfAborted()
   if(!c.profil||c.email?.toLowerCase()!==s.email.toLowerCase()||!['membre','admin','superadmin'].includes(c.role))
    throw Error('inscription')
-  const drive=await ouvrirDrive({jeton:s.token,profil:c.profil,origine:location.origin,signal,creer,avecClassement:true})
+  const drive=await ouvrirDrive({jeton:s.token,profil:c.profil,origine:location.origin,signal,creer,avecClassement:true,lectureImmediate})
   return {drive,relais:(action,data={})=>api('partages',{action,...data})}
  }
 
@@ -231,7 +232,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   requete?.abort()
   requete=new AbortController()
   const {signal}=requete,s=session()
-  lectureActive=!choix&&!reutiliser
+  lectureActive=!choix&&(!reutiliser||!cache)
   chargement()
   try{await lireCatalogue(choix,restaurer,reutiliser,signal,s)}
   finally{if(!signal.aborted){lectureActive=false;chargement()}}
@@ -267,15 +268,18 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    afficher()
   }
   try{
-   let drive,relais,data
+   let drive,relais,data,partages
    if(rapide)data=cache
    else{
-    const espaceLu=await espace(s,signal,!restaurer&&rayon!=='#publiques')
+    const espaceLu=await espace(s,signal,!restaurer&&rayon!=='#publiques',true)
     drive=espaceLu.drive
     relais=espaceLu.relais
-    signal.throwIfAborted()
     if(!drive){lecture='';classement.charger();afficher();return}
-    data=await drive.lire()
+    if(rayon==='#partagees'||rayon==='#toutes'){
+     partages=groupesRecus(drive,relais,signal,discussion(),true)
+     partages.catch(()=>{}) // L’ouverture peut être annulée pendant la lecture privée.
+    }
+    data=await (drive.premiereLecture||drive.lire())
     signal.throwIfAborted()
     retenir(s,data)
     if(restaurer&&!suivi.filtre())montrer(data.classement&&JSON.parse(data.classement).vue)
@@ -293,7 +297,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
      relais=espaceLu.relais
      if(!drive)throw Error()
     }
-    const {vue,message,entrees,index}=await groupesRecus(drive,relais,signal,discussion(),true)
+    const {vue,message,entrees,index}=await (partages||groupesRecus(drive,relais,signal,discussion(),true))
     signal.throwIfAborted()
     if(rapide&&recevoirClassement(data.classement,entrees)!==data.classement){
      data=await drive.lire()
@@ -383,7 +387,10 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   if(rayon)montrer(connue(location.hash)?location.hash:defaut)
   charger(null,!location.hash)
  })
- $('carnet').addEventListener('close',()=>{cache=null;if(rayon)charger()})
+ $('carnet').addEventListener('lectureCarnet',({detail})=>{
+  if(!detail||cache?.recettes!==detail.recettes||cache?.favoris!==detail.favoris)cache=null
+ })
+ $('carnet').addEventListener('close',()=>{if(rayon&&!cache&&session())charger()})
  $('nouvelleNote').addEventListener('click',()=>{
   if(rayon){location.hash='recette';navigation()}
  },true)

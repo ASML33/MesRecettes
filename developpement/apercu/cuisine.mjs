@@ -6,7 +6,7 @@ await mkdir(sortie,{recursive:true})
 const source=await readFile(new URL('index.html',site),'utf8')
 const parties=source.match(/^([\s\S]+)<script>([\s\S]+)<\/script>([\s\S]*)$/)
 if(!parties||!parties[2].includes('const cuisineDev='))throw Error('Structure de la recette non reconnue')
-let html=parties[1]+'<script src="./recette.js" data-cuisine-dev></script>'+parties[3]
+let html=parties[1]+'<script src="./recette.js?v=catalogue2" data-cuisine-dev></script>'+parties[3]
 function change(avant,apres){
  if(html.split(avant).length!==2)throw Error('Ancre absente ou ambiguë '+avant)
  html=html.replace(avant,()=>apres)
@@ -43,7 +43,7 @@ if(accueil){
   if(parties[2].split(ancre).length!==2)throw Error('Ancre accueil inconnue '+ancre)
   parties[2]=parties[2].replace(ancre,()=>ancre+'\n '+suite)
  }
- injecter("$('#monCarnet').onclick=ouvrir",`import('/accueil.js').then(({initialiser})=>initialiser({
+ injecter("$('#monCarnet').onclick=ouvrir",`import('/accueil.js?v=catalogue2').then(({initialiser})=>initialiser({
    session:()=>session?.ready?session:null,reprise:()=>restoring,connecter:openAccount,suivi,
    discussion:()=>config.discussion,expire:s=>{if(session===s)pauseDrive()},
    saisie:()=>carnet?.saisie()||carnet?.dialog.open,

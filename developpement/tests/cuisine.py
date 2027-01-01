@@ -90,6 +90,7 @@ def repondre(route):
         return js(source[:source.index('export async function ouvrirDrive')]+"""
           let data=JSON.parse(localStorage.getItem('mock-drive'))||{profil:'A',notes:'privé',recettes:'poires',recues:'',favoris:'Ancien favori'}
           export const ouvrirDrive=async()=>({lecteurs:[],lire:async()=>{
+            window.lecturesCarnet=(window.lecturesCarnet||0)+1
             await window.pauseLecture
             return window.lotTest?{...data,recettes:window.lotTest}:data
           },
@@ -271,6 +272,13 @@ with sync_playwright() as pw:
         expect(p.locator('#autresPlats .personnelles li')).to_have_count(1)
         expect(p.locator('#autresPlats .recues li')).to_have_count(3)
         expect(p.locator('#autresPlats .recues .classer').nth(1)).to_have_value('viande')
+        compteur=p.evaluate('window.lecturesCarnet')
+        p.select_option('#typePlat','dessert')
+        expect(cartes).to_have_count(2)
+        expect(p.locator('#chargementAccueil')).to_be_hidden()
+        p.select_option('#typePlat',index=0)
+        assert p.evaluate('window.lecturesCarnet')==compteur
+        expect(p.locator('#autresPlats .recues li')).to_have_count(3)
         p.evaluate("window.lotTest=Array.from({length:16},(_,i)=>'Essai '+(i+1)).join('\\n')")
         p.evaluate("()=>{window.pauseLecture=new Promise(ok=>window.continuerLecture=ok)}")
         p.click('#relireAccueil')

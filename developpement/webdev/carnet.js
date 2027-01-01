@@ -2,11 +2,10 @@ import {ouvrirDrive,limites,cleRecette} from './drive-personnel.js'
 
 export async function groupesRecus(drive,relais,signal,discussion,indexer=false){
   const index=[]
-  const catalogue=await relais('liste')
+  let incomplet=false
+  const [catalogue,directs]=await Promise.all([relais('liste'),drive.recus().catch(()=>{incomplet=true;return []})])
   const versions=catalogue.versions.map(({id,email,revision})=>({email,revision,
     lire:()=>relais('lire',{id,revision})}))
-  let incomplet=false
-  const directs=await drive.recus().catch(()=>{incomplet=true;return []})
   signal.throwIfAborted()
   // Ne pas réintroduire les recettes supprimées dans une ancienne révision.
   const auteurs=new Map()
@@ -151,6 +150,7 @@ export function creerCarnet(discussion){
     }
   }
   function remplir(data){
+    dialog.dispatchEvent(new CustomEvent('lectureCarnet',{detail:{recettes:data.recettes,favoris:data.favoris}}))
     base=data
     conflit=false
     for(const k of champs)form.elements[k].value=data[k]
@@ -218,6 +218,7 @@ export function creerCarnet(discussion){
       agir('etatCarnet','Désinscription…',async()=>{
         await relais('effacer')
         await api('desinscription',{confirmer:true})
+        dialog.dispatchEvent(new Event('lectureCarnet'))
         discussion.suspendre()
         fermer()
       })
@@ -285,7 +286,10 @@ export function creerCarnet(discussion){
         const espace=await ouvrirDrive({jeton:session.token,profil:compte.profil,origine:location.origin,signal,avecClassement:true})
         const data=await espace.lire()
         const classement=recevoirClassement(data.classement,entrees)
-        if(data.classement!==classement)await espace.enregistrer({...data,classement})
+        if(data.classement!==classement){
+          await espace.enregistrer({...data,classement})
+          dialog.dispatchEvent(new Event('lectureCarnet'))
+        }
       }
       signal.throwIfAborted()
       if(dialog.open)$('lectures').replaceChildren(vue)

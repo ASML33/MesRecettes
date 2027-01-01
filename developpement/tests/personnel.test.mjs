@@ -84,6 +84,18 @@ function simulation(retard=false){
   const ouvrir=(k,choix=k,signal=new AbortController().signal)=>ouvrirDrive({profil:id(k),jeton:choix,origine,envoyer,signal})
   return {disques,appels,ouvrir,permissions,envoyer}
 }
+test('Lecture immédiate du catalogue puis relecture fraîche après modification sur un autre appareil',async()=>{
+  const {ouvrir,envoyer}=simulation()
+  const pc=await ouvrir('A')
+  await pc.lire()
+  const origineA=exemple('A')
+  await pc.enregistrer(origineA)
+  const mobile=await ouvrirDrive({profil:id('A'),jeton:'A',origine,envoyer,
+    signal:new AbortController().signal,creer:false,lectureImmediate:true,avecClassement:true})
+  assert.deepEqual(await mobile.premiereLecture,{...origineA,classement:''})
+  await pc.enregistrer({...origineA,recettes:'Tarte DEV'})
+  assert.equal((await mobile.lire()).recettes,'Tarte DEV')
+})
 test('Classement privé par compte, compatible avec le carnet et absent du partage',async()=>{
   const {ouvrir,envoyer,disques}=simulation()
   const catalogue=(k,creer=true)=>ouvrirDrive({profil:id(k),jeton:k,origine,envoyer,
