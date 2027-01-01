@@ -2,12 +2,6 @@
  <div class="dlgHead"><h2 id="titreCarnet">Mon espace</h2><button aria-label="Fermer" data-close>×</button></div>
  <small id="identiteCarnet"></small>
  <p id="etatCarnet" role="status"></p>
- <form hidden id="rejoindre">
-  <p>Pour ouvrir ton espace, inscris-toi au test. Le propriétaire conserve ton identifiant Google, ton adresse vérifiée, ton surnom, la date et tes droits dans son registre privé.</p>
-  <label>Surnom<input name="surnom" required maxlength="32" autocomplete="off"></label>
-  <label><input type="checkbox" name="visible"> Permettre aux membres de retrouver mon adresse avec mon surnom exact pour partager leurs recettes.</label>
-  <button class="primary">Confirmer mon inscription</button>
- </form>
  <div id="contenuCarnet" hidden>
   <nav aria-label="Mon espace">
    <button data-page="perso">Mes recettes</button><button data-page="partager">Partager</button><button data-page="recu">Reçues</button>
@@ -45,6 +39,12 @@
    <p role="status" id="etatRecu"></p><div id="lectures"></div>
   </section>
   <details id="optionsCarnet" hidden><summary>Mon inscription DEV</summary>
+   <form id="preferencesCarnet">
+    <label>Surnom facultatif<input name="surnom" maxlength="32" autocomplete="off"></label>
+    <label><input type="checkbox" name="visible"> Permettre aux membres de retrouver mon adresse avec mon surnom exact pour partager leurs recettes.</label>
+    <button>Enregistrer mes préférences</button>
+    <p role="status" id="etatPreferences"></p>
+   </form>
    <button id="quitterCarnet">Supprimer mon inscription de test</button>
   </details>
  </div>

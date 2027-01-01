@@ -1,5 +1,5 @@
 // Entrée Cloudflare DEV. Aucun compte de simulation, stockage local ou secret de secours.
-import {gerer,inscription,desinscrire,rolePour,listePrivee} from './membres.mjs'
+import {gerer,inscription,desinscrire,rolePour,listePrivee,preferences} from './membres.mjs'
 import {espacePour} from './espace.mjs'
 import {createRemoteJWKSet,jwtVerify} from 'jose'
 import {Refus, verifier, champs, vue, modifier, peutPublier} from './catalogue.mjs'
@@ -84,6 +84,10 @@ export function serveur(auth=identiteGoogle, controle=turnstile) {
           await env.REGISTRE.transaction(t=>desinscrire(t,sub,owner,body))
           return reponse({inscrit:false})
         }
+        if(body?.action==='preferences'){
+          const liste=await env.REGISTRE.transaction(t=>preferences(t,sub,body))
+          return reponse({version:liste.find(m=>m.sub===sub).version})
+        }
         const liste=await env.REGISTRE.transaction(t=>inscription(t,identite,body))
         return reponse({inscrit:true,role:rolePour(sub,liste,owner)})
       }
@@ -107,7 +111,9 @@ export function serveur(auth=identiteGoogle, controle=turnstile) {
       }
       if(route==='/api/compte') {
         champs(body,[])
-        return reponse({role,inscrit:liste.some(m=>m.sub===sub),espace:espacePour(role)})
+        const fiche=liste.find(m=>m.sub===sub)
+        return reponse({role,inscrit:!!fiche,espace:espacePour(role),
+          ...(fiche?{surnom:fiche.surnom,visible:!!fiche.visible,version:fiche.version}:{})})
       }
       if(route==='/api/contact') {
         // Le texte et les notes restent dans le navigateur, même pour la validation.

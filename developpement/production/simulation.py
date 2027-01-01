@@ -14,6 +14,7 @@ script=script.split('with sync_playwright()')[0].replace('MesRecettes · Cuisine
 script=script.replace("        if path=='api/discussion':", """        if path=='api/fiche':
             return route.fulfill(status=200,body=fiche) if proprietaire else route.fulfill(status=204)
         if path=='api/discussion':""")
+script=script.replace("'role':'superadmin'","'role':'superadmin' if proprietaire else 'membre','inscrit':True,'version':1")
 exec(compile(script,'parcours-production','exec'))
 fiche=(racine/'production/service/prive/fiche.bin').read_bytes()
 for f in web.glob('*'):
@@ -41,6 +42,15 @@ with sync_playwright() as pw:
             expect(p.locator('#driveState')).to_contain_text('Synchronisé à',timeout=5500)
             expect(p.locator('#chargementAccueil')).to_be_hidden()
             expect(p.locator('#vedette')).to_have_count(int(proprietaire))
+            expect(p.get_by_text('Confirmer mon inscription')).to_have_count(0)
+            if not proprietaire:
+                p.click('#accountButton')
+                p.click('#monCarnet')
+                expect(p.locator('#contenuCarnet')).to_be_visible()
+                p.click('#optionsCarnet summary')
+                expect(p.locator('#preferencesCarnet [name=surnom]')).to_have_value('')
+                expect(p.locator('#preferencesCarnet [name=visible]')).not_to_be_checked()
+                p.click('#carnet [data-close]')
             def rubrique(n):
                 p.click('#vueCarnet')
                 p.click('.rayons a[href="#'+n+'"]')

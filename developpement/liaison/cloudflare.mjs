@@ -1,6 +1,7 @@
 import {DurableObject} from 'cloudflare:workers'
 import {identiteGoogle,serveur,turnstile} from '../api/worker.mjs'
 import {Refus} from '../api/catalogue.mjs'
+import {inscrireCompte} from '../api/membres.mjs'
 import {partages} from '../api/partages.mjs'
 import {discussion} from '../api/discussions.mjs'
 import {clientDev,origineDev,stockage,oauth} from './drive.mjs'
@@ -27,10 +28,7 @@ export class CoordinationDev extends DurableObject {
       const identite=await identiteGoogle(jeton,env.GOOGLE_CLIENT_ID,undefined,nonce)
       if(!identite.email || (identite.sub!==env.OWNER_SUB &&
         identite.email.toLowerCase()!==env.TEST_EMAIL?.toLowerCase()))return refus(403,'Compte hors du groupe de test.')
-      if(chemin==='/api/connexion'){
-        const {email,at_hash,exp}=identite
-        return at_hash?repondre({email,at_hash,exp}):refus(401)
-      }
+      if(chemin==='/api/connexion'&&!identite.at_hash)return refus(401)
       if(chemin==='/api/verification'){
         if(!env.TURNSTILE_SECRET || !env.TURNSTILE_SITE)return refus(503,'Turnstile non configuré.')
         const {preuve}=await req.json()
@@ -51,6 +49,12 @@ export class CoordinationDev extends DurableObject {
           const outils={STAGE:'dev',OWNER_SUB:env.OWNER_SUB,DEV_ORIGIN:env.DEV_ORIGIN,
             GOOGLE_CLIENT_ID:env.GOOGLE_CLIENT_ID,REGISTRE:stockage(this.token,ids,'registre',send),
             CATALOGUE:stockage(this.token,ids,'catalogue',send)}
+          if(chemin==='/api/connexion'){
+            // Une authentification Google explicite uniquement. Une simple lecture ne réinscrit personne.
+            await outils.REGISTRE.transaction(liste=>inscrireCompte(liste,identite))
+            const {email,at_hash,exp}=identite
+            return repondre({email,at_hash,exp})
+          }
           if(chemin==='/api/discussion'){
             const demande=await req.json().catch(()=>null)
             if(!demande?.action)return refus(400)

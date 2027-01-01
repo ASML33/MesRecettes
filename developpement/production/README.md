@@ -1,5 +1,7 @@
 # Catalogue et fiche privée
 
+La première connexion Google réussie d’un invité crée sa fiche dans le registre privé. Une reconnexion conserve ses droits et préférences. Une session déjà ouverte ne suffit pas à recréer une inscription supprimée. Les comptes suspendus restent bloqués. Le surnom est facultatif et la recherche par surnom est désactivée initialement. L’inscription ne donne aucun accès à la fiche privée du propriétaire.
+
 Construire depuis la branche dev avec `node production/construire.mjs` en indiquant le chemin de la copie de main. Le dossier ignoré `production/service/prive` est exclusivement destiné au Worker. Ne jamais le publier dans GitHub Pages. Conserver le routage de toutes les requêtes vers le Worker avant les fichiers statiques. Tester avec `node production/controle.mjs` et `python production/simulation.py CHEMIN_MAIN`.
 
 Le portail ne contient ni fiche ni illustration. Seul le propriétaire Google vérifié par le Worker obtient la fiche complète. Le fil historique est réservé au même compte. Le classement privé est initialisé sous Test → Desserts lors de la première lecture connectée du carnet de A. La fiche reste indépendante du dossier partagé et des recettes fictives DEV. Une réouverture nécessite le réseau. Les copies et l’historique de la publication antérieure ne sont pas effacés.
