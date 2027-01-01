@@ -1,6 +1,6 @@
 """Interface principale DEV. Construire avec node apercu/cuisine.mjs --accueil avant ce test hors ligne."""
 from pathlib import Path
-import os
+import os, re
 import base64, hashlib, time, json
 from urllib.parse import parse_qs, urlsplit, urlencode
 from playwright.sync_api import sync_playwright, expect
@@ -162,7 +162,16 @@ with sync_playwright() as pw:
                 carte.locator('.optionsLigne').click()
         assert cartes.evaluate_all('els=>els.every(e=>e.offsetHeight<=100 && e.scrollWidth<=e.clientWidth)')
         expect(p.locator('#vedette .famille')).to_have_text('Desserts / Entremets')
-        expect(p.locator('#vedette .metaLigne>span')).to_have_count(3)
+        expect(p.locator('#bibliotheque article .metaLigne svg:visible')).to_have_count(12)
+        expect(p.locator('#vedette .metaLigne>span')).to_have_text(['Sur 2 jours','Technique',re.compile('.*parts')])
+        assert p.locator('.titreLigne').evaluate_all("""els=>els.every(e=>{
+            const range=document.createRange(), box=e.getBoundingClientRect()
+            range.selectNodeContents(e)
+            return [...range.getClientRects()].every(r=>r.right<=box.right+1 && r.bottom<=box.bottom+1)
+        })""")
+        assert cartes.evaluate_all("""els=>els.every(e=>new Set([...e.querySelectorAll('.metaLigne svg')].map(i=>i.getBoundingClientRect().top)).size===1)""")
+        if width<=390:
+            assert p.locator('#essais .titreLigne').last.evaluate('e=>e.offsetHeight>parseFloat(getComputedStyle(e).lineHeight)*1.8')
         outils(p.locator('#vedette'))
         p.select_option('#vedette .classer','nouveau')
         p.fill('#nomType','Brunch')
@@ -303,7 +312,7 @@ with sync_playwright() as pw:
         p.click('#editionFiche button')
         expect(p.locator('#ficheLecture')).to_be_hidden()
         outils(p.locator('#autresPlats li:visible'))
-        expect(p.locator('#autresPlats .metaLigne>span')).to_have_text(['6 pers.','55 min','Moyenne'])
+        expect(p.locator('#autresPlats .metaLigne>span')).to_have_text(['55 min','Moyenne','6 pers.'])
         p.click('#autresPlats .ouvrirLigne')
         expect(p.locator('#contenuLecture ol li')).to_have_text(['Peler','Cuire'])
         p.click('#ficheLecture [data-fermer]')

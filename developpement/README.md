@@ -2,7 +2,7 @@
 
 ## Carnet compact sur DEV
 
-Chaque ligne ouvre la recette avec un clic, un toucher ou la touche Entrée. La miniature est suivie du classement personnel, du titre puis du nombre de personnes ou de parts, de la durée et de la difficulté. Un pictogramme remplace la photo absente. Un tiret indique une valeur inconnue. Sur petit écran, la fiche ouverte affiche le titre complet.
+Chaque ligne ouvre la recette avec un clic, un toucher ou la touche Entrée. La miniature est suivie du classement personnel, du titre puis de la durée, de la difficulté et du nombre de personnes ou de parts. Un pictogramme remplace la photo absente. Un tiret indique une valeur inconnue. Sur petit écran, le titre revient à la ligne dans le carnet sans être tronqué. L’horloge, les barres de difficulté et la cloche restent visibles.
 
 Le bouton « ⋯ » déplie les actions disponibles pour la recette, dont le classement et le partage. Pour compléter une recette personnelle, choisir « Ma fiche ». Les trois informations facultatives sont enregistrées avec la fiche dans Drive et accompagnent les recettes transmises au carnet des destinataires. Les anciennes fiches restent lisibles.
 

@@ -162,9 +162,9 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    champ.setAttribute('aria-label',nom+' '+(valeur?.textContent||valeur||'non renseigné'))
    champ.append(valeur||'—')
   }
-  detail('Nombre de personnes','M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 21a8 7 0 0 1 16 0Z',infos?.personnes)
   detail('Durée','M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2',infos?.temps)
   detail('Difficulté','M5 20v-4m6 4V10m6 10V4',infos?.difficulte)
+  detail('Nombre de personnes','M2 19h20M3 16a9 9 0 0 1 18 0ZM12 7V4m-2 0h4',infos?.personnes)
   carte.replaceChildren(lien,outils,actions)
   return actions
  }
@@ -178,7 +178,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   }
   const cible=ligne(r.carte,r.titre,i?()=>lire({...r,url},'MesRecettes',r.id):null,
    i?{personnes:'4 pers.',temps:r.temps,difficulte:'Facile'}:
-    {personnes:$('partsAccueil'),temps:'2 jours',difficulte:'Technique'},i?null:$('photoAccueil'))
+    {personnes:$('partsAccueil'),temps:'Sur 2 jours',difficulte:'Technique'},i?null:$('photoAccueil'))
   cible.append(r.coeur)
   if(i)installerSuivi(cible,r.id,r.titre,r.etapes)
   r.coeur.onclick=()=>basculer(r)
