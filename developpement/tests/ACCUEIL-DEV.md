@@ -32,7 +32,8 @@ Pour un partage antérieur sans classement transmis, A peut actualiser les accè
 
 Depuis `developpement`, exécuter `npm test`, puis `node apercu/cuisine.mjs --accueil` et `python tests/cuisine.py` avec Playwright et Chrome ou Chromium. Le paramètre `--accueil` est activé dans la configuration Wrangler DEV uniquement.
 
-- 34 tests Node réussis avec identités, Drive et Worker simulés. Le test de réception vérifie les noms transmis, la création des deux niveaux, la réutilisation sans doublon et la conservation du classement de A après déplacement chez B.
+- 35 tests Node réussis avec identités, Drive et Worker simulés. Le test de réception vérifie les noms transmis, la création des deux niveaux, la réutilisation sans doublon et la conservation du classement de A après déplacement chez B.
+- Premier essai réel sur PC et Android. A a classé la tarte dans Buffet DEV → Froid DEV et conservé le crumble sans catégorie. B a vu les deux icônes vertes, mais les deux recettes étaient sans catégorie. Le premier titre « Ingrédients » de l’accueil entrait à tort dans la clé du classement personnel. La correction conserve les anciens classements et le test Chrome contrôle désormais les catégories effectivement envoyées lors d’une invitation. Nouvelle lecture Android à confirmer.
 - Chrome à 320, 390 et 1 366 px avec services simulés. Les pictogrammes sont distincts. Une tarte reçue dans Douceurs → Fruits est déplacée dans Plats → Viande et reste à cet emplacement après actualisation.
 - Chrome à 320, 390 (tactile) et 1 366 px avec services simulés. Recherche, filtres, classement, rechargement, favoris, listes, partage, retrait, notes de l’étape 12, guide et déconnexion vérifiés.
 - Accueil initial du Worker DEV vérifié dans Chrome sur PC et en émulation Pixel 7 sans compte. Quatre fiches au départ, deux desserts, ouverture de la recette, accès à Mesures et retour au catalogue.

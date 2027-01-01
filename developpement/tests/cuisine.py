@@ -47,6 +47,8 @@ def repondre(route):
             return route.fulfill(json={'email':'a@example.org','exp':time.time()+3600,'at_hash':empreinte})
         if path=='api/partages':
             data=route.request.post_data_json
+            if data['action']=='publier':
+                publications.append(data.get('chemins'))
             if data['action']=='liste':
                 return route.fulfill(json={'versions':[{'email':'c@example.org','id':'c','revision':i} for i in [3,1,2]]})
             if data['action']=='lire':
@@ -62,7 +64,8 @@ def repondre(route):
         return js(source[:source.index('export async function ouvrirDrive')]+"""
           let data={profil:'A',notes:'privé',recettes:'poires',recues:'',favoris:'Ancien favori'}
           export const ouvrirDrive=async()=>({lecteurs:[],lire:async()=>data,
-          enregistrer:async d=>data=d,partage:async()=>({lecteurs:['b@example.org'],versions:[]}),actualiserAcces:async()=>{},async inviter(email){this.lecteurs=[{id:'b',email}]},
+          enregistrer:async d=>data=d,partage:async()=>({lecteurs:['b@example.org'],versions:[],
+            chemins:await cheminsPartages(data.classement,data.recettes)}),actualiserAcces:async()=>{},async inviter(email){this.lecteurs=[{id:'b',email}]},
           async retirer(){this.lecteurs=[]},recus:async()=>[{email:'b@example.org',revision:2,lire:async()=>'<b>Pommes</b>'},
           {email:'C@example.org',revision:2,lire:async()=>'Ancienne recette supprimée'}]})""")
     f=web/(path+'index.html' if path.endswith('/') else path)
@@ -79,6 +82,7 @@ with sync_playwright() as pw:
         p.on('pageerror',lambda e:errs.append(str(e)))
         p.on('dialog',lambda d:d.accept())
         demandes=[]
+        publications=[]
         messages={'autre':dict(id='autre',moi=False,proprietaire=True,nom='B',texte='<b>Test B</b>',etape=12,version=1,seq=1,modification=1)}
         p.context.route('**/*',repondre)
         p.goto(base+'cuisine/'+('?session=onglet' if width==320 else ''))
@@ -171,6 +175,14 @@ with sync_playwright() as pw:
         p.select_option('#autresPlats .classer','glace')
         p.wait_for_selector('#autresPlats .classer:enabled')
         p.click('#relireAccueil')
+        expect(p.locator('#autresPlats .classer')).to_have_value('glace')
+        p.click('#gererCarnet')
+        p.click('[data-page=partager]')
+        p.fill('[name=dest]','b@example.org')
+        p.click('#inviterCarnet button')
+        expect(p.locator('#etatPartageCarnet')).to_contain_text('Lecture seule confirmée')
+        assert publications[-1]=={'0':['Desserts','Glace']},publications
+        p.click('#carnet [data-close]')
         expect(p.locator('#autresPlats .classer')).to_have_value('glace')
         icone=p.locator('#autresPlats li').evaluate("e=>getComputedStyle(e,'::before').backgroundImage")
         p.click('.rayons a[href="#partagees"]')

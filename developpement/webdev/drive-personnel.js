@@ -16,6 +16,13 @@ export async function cleRecette(rayon,auteur,titre){
   const empreinte=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(texte))
   return btoa(String.fromCharCode(...new Uint8Array(empreinte)))
 }
+export async function clePersonnelle(titre,index){
+  const cle=await cleRecette('#personnelles',null,titre)
+  if(index.has(cle)||!index.size)return cle
+  // La première version prenait le premier h3 du catalogue pour un nom d’auteur.
+  const ancienne=await cleRecette('#personnelles','Ingrédients',titre)
+  return index.has(ancienne)?ancienne:cle
+}
 // Les choix privés, les identifiants locaux et les catégories non utilisées ne sortent pas du navigateur.
 export async function cheminsPartages(json,recettes){
   if(!json)return {}
@@ -24,7 +31,7 @@ export async function cheminsPartages(json,recettes){
   const lignes=recettes.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
   const index=new Map(choix)
   await Promise.all(lignes.map(async(titre,i)=>{
-    const id=index.get(await cleRecette('#personnelles',null,titre))
+    const id=index.get(await clePersonnelle(titre,index))
     const c=types.find(x=>x.id===id)
     if(!c)return
     const parent=types.find(x=>x.id===c.parent)

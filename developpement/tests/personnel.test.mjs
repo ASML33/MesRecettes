@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {ouvrirDrive,cleRecette} from '../webdev/drive-personnel.js'
+import {ouvrirDrive,cleRecette,clePersonnelle,cheminsPartages} from '../webdev/drive-personnel.js'
 import {recevoirClassement} from '../webdev/categories.js'
 
 const origine='https://mesrecettes-dev.simulation.workers.dev'
@@ -104,6 +104,19 @@ test('Classement privé par compte, compatible avec le carnet et absent du parta
   assert.deepEqual(await frais.lire(),donnees)
   await frais.enregistrer({...donnees,classement:'{}'})
   await assert.rejects(a.enregistrer({...donnees,classement:'concurrent'}),/Drive a changé/)
+})
+test('Compatibilité du classement initial de la tarte et priorité au choix actuel',async()=>{
+  const titre='A · Tarte aux poires'
+  const ancien=await cleRecette('#personnelles','Ingrédients',titre)
+  const cle=await cleRecette('#personnelles',null,titre)
+  const choix=[[ancien,'f']]
+  const types=[{id:'p',nom:'Buffet DEV',parent:''},{id:'f',nom:'Froid DEV',parent:'p'}]
+  const chemins=()=>cheminsPartages(JSON.stringify({types,choix}),titre+'\nPC A · Crumble de test')
+  assert.equal(await clePersonnelle(titre,new Map()),cle)
+  assert.equal(await clePersonnelle(titre,new Map(choix)),ancien)
+  assert.deepEqual(await chemins(),{0:['Buffet DEV','Froid DEV']})
+  choix.push([cle,'libre'])
+  assert.deepEqual(await chemins(),{})
 })
 test('A partage uniquement le chemin utilisé, B crée les deux niveaux puis reclasse sans toucher A',async()=>{
   const {envoyer}=simulation()

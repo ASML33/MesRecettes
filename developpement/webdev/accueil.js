@@ -1,4 +1,4 @@
-import {ouvrirDrive,cleRecette,cheminsPartages} from './drive-personnel.js'
+import {ouvrirDrive,cleRecette,clePersonnelle,cheminsPartages} from './drive-personnel.js'
 import {groupesRecus} from './carnet.js'
 import {categories,recevoirClassement} from './categories.js'
 
@@ -184,8 +184,11 @@ export function initialiser({session,ouvrir,connecter,discussion,expire,saisie,i
     lecture=''
    }
    // Les libellés privés et adresses des auteurs ne sont pas copiés dans le classement.
+   const index=new Map(data.classement?JSON.parse(data.classement).choix:[])
    await Promise.all([...autres.querySelectorAll('li')].map(async li=>{
-    li.dataset.cle=await cleRecette(rayon,li.closest('section')?.querySelector('h3')?.textContent,li.firstChild.textContent)
+    const titre=li.firstChild.textContent
+    li.dataset.cle=rayon==='#personnelles'?await clePersonnelle(titre,index):
+     await cleRecette(rayon,rayon==='#partagees'?li.closest('section').querySelector('h3').textContent:'Ingrédients',titre)
    }))
   }catch(e){if(!signal.aborted)erreur(e,s)}
   if(!signal.aborted)afficher()
