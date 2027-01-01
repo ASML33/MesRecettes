@@ -3,6 +3,7 @@ const champ=(tag,texte)=>Object.assign(document.createElement(tag),{textContent:
 let choix,sortie,menu
 const rubriques=[
  ['titre','Titre',true],
+ ['description','Description générale'],
  ['image','Image de présentation'],
  ['ingredients','Ingrédients'],
  ['ustensiles','Ustensiles'],
@@ -51,14 +52,14 @@ export function initialiserImpression(){
 
 function sections(r){
  if(r.entiere)return {
-  titre:r.titre,image:$('cover')?.getAttribute('src'),
+  titre:r.titre,description:document.querySelector('.cover .intro > small')?.textContent.trim(),image:$('cover')?.getAttribute('src'),
   ingredients:$('courses')?.querySelector('.item'),
   ustensiles:document.querySelector('.equipment p')?.textContent.trim(),
   mesures:document.querySelector('.weightGroup'),
   preparation:$('steps')?.querySelector('article'),
   photos:$('steps')?.querySelector('article img[src]')
  }
- return {titre:r.titre,ingredients:r.ingredients?.trim(),preparation:r.etapes?.some(t=>t.trim())}
+ return {titre:r.titre,description:r.description?.trim(),ingredients:r.ingredients?.trim(),preparation:r.etapes?.some(t=>t.trim())}
 }
 function nettoyer(){
  delete document.body.dataset.impression
@@ -68,6 +69,7 @@ function preparer(r,selection){
  nettoyer()
  if(!r.entiere){
   sortie.append(champ('h1',r.titre))
+  if(selection.includes('description'))sortie.append(champ('p',r.description))
   if(selection.includes('ingredients'))sortie.append(champ('h2','Ingrédients'),champ('p',r.ingredients))
   if(selection.includes('preparation')){
    const liste=document.createElement('ol')

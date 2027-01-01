@@ -158,7 +158,7 @@ test('Moteur Cloudflare local, jetons signés de test, deux comptes et modificat
   const {fil,chemin}=(await appel(b,'partages',lecture)).recettes[0]
   assert.deepEqual(chemin,['Entrées','Froides'])
   const poster={action:'ecrire',fil,id:crypto.randomUUID(),requete:crypto.randomUUID(),texte:'Essai',version:0,etape:0}
-  const fiche={titre:'Crème',ingredients:'Lait',etapes:['Chauffer','Servir'],chemin:['Dessert']}
+  const fiche={titre:'Crème',description:'Crème légère',ingredients:'Lait',etapes:['Chauffer','Servir'],chemin:['Dessert']}
   const partager=(j,d)=>appel(j,'diffusion',d)
   const publicLien=async code=>{
     const r=await mf.dispatchFetch(origine+'/api/lien',{method:'POST',headers:{Origin:origine,
@@ -170,7 +170,7 @@ test('Moteur Cloudflare local, jetons signés de test, deux comptes et modificat
   const lien=individuel.items[0].code
   const prive=individuel.items[0].fil
   const lu=await publicLien(lien)
-  assert.deepEqual(lu,{status:200,titre:fiche.titre,ingredients:'Lait',etapes:fiche.etapes,auteur:'Cuisine A'})
+  assert.deepEqual(lu,{status:200,titre:fiche.titre,description:fiche.description,ingredients:'Lait',etapes:fiche.etapes,auteur:'Cuisine A'})
   assert.equal((await partager(b,{action:'fermer',code:lien})).code,404)
   const ecriture={...poster,fil:prive,etape:2}
   assert.equal((await appel(b,'discussion',ecriture)).code,403)
@@ -191,6 +191,7 @@ test('Moteur Cloudflare local, jetons signés de test, deux comptes et modificat
   assert.ok(!JSON.stringify(acces).includes(second.email))
   const recue=(await partager(b,{action:'recues'})).groupes[0].recettes[0]
   assert.equal(recue.titre,'Crème')
+  assert.equal(recue.description,fiche.description)
   assert.deepEqual(recue.infos,infos)
   await partager(a,{action:'priver',titre:fiche.titre})
   assert.deepEqual((await partager(b,{action:'recues'})).groupes,[])

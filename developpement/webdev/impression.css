@@ -17,6 +17,7 @@
  #papierFiche h2{font-size:16pt;margin:6mm 0 2mm;break-after:avoid}
  #papierFiche li{margin:0 0 3mm;break-inside:avoid}
  #papierFiche :is(p,li){font-size:11pt;line-height:1.45}
+ body[data-impression]:not([data-impression~="description"]) .cover .intro > small,
  body[data-impression]:not([data-impression~="image"]) #cover,
  body[data-impression]:not([data-impression~="ingredients"]) .shopping,
  body[data-impression]:not([data-impression~="ustensiles"]) .equipment,

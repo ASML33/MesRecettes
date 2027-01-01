@@ -58,7 +58,7 @@ def repondre(route):
         return route.fulfill(json={'client':'dev'})
     if path=='api/lien':
         assert 'authorization' not in route.request.headers
-        return route.fulfill(json={'titre':'Tarte publique','ingredients':'Poires','etapes':['Peler','Cuire'],'auteur':'Atelier A'})
+        return route.fulfill(json={'titre':'Tarte publique','description':'Un dessert de saison.','ingredients':'Poires','etapes':['Peler','Cuire'],'auteur':'Atelier A'})
     if path.startswith('api/'):
         assert route.request.headers['authorization']=='Bearer identite'
         if path=='api/discussion':
@@ -331,6 +331,7 @@ with sync_playwright() as pw:
         p.fill('#editionFiche [name=personnes]','6')
         p.fill('#editionFiche [name=minutes]','55')
         p.select_option('#editionFiche [name=difficulte]','Moyenne')
+        p.fill('#editionFiche [name=description]','Pommes et cannelle.')
         p.fill('#editionFiche [name=ingredients]','Pommes')
         p.fill('#editionFiche [name=etapes]','Peler\nCuire')
         p.click('#editionFiche button')
@@ -338,12 +339,13 @@ with sync_playwright() as pw:
         outils(p.locator('#autresPlats li:visible'))
         expect(p.locator('#autresPlats .metaLigne>span')).to_have_text(['55 min','Moyenne','6 pers.'])
         p.click('#autresPlats .ouvrirLigne')
+        expect(p.locator('#contenuLecture p').first).to_have_text('Pommes et cannelle.')
         expect(p.locator('#contenuLecture ol li')).to_have_text(['Peler','Cuire'])
         p.click('#ficheLecture [data-fermer]')
         p.click('#autresPlats .partagerFiche')
         p.fill('#destinataire [name=dest]','b@example.org')
         p.click('#imprimerPerso')
-        expect(p.locator('#elementsImpression label')).to_have_text(['Titre','Ingrédients','Préparation'])
+        expect(p.locator('#elementsImpression label')).to_have_text(['Titre','Description générale','Ingrédients','Préparation'])
         p.click('#choixImpression [data-fermer]')
         assert p.locator('#destinataire [name=dest]').input_value()=='b@example.org'
         p.click('#destinataire button')

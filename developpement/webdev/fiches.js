@@ -49,13 +49,14 @@ function rendre(r,nom){
  bloc.replaceChildren()
  message('titreLecture',r.titre)
  bloc.append(boutonPartage(r.titre,()=>partageSimple(r,r.code?location.href:r.url)))
+ if(r.description)bloc.append(element('p',r.description))
  if(r.ingredients)bloc.append(element('h3','Ingrédients'),element('p',r.ingredients))
  if(r.etapes?.length){
   const liste=document.createElement('ol')
   for(const t of r.etapes)liste.append(element('li',t))
   bloc.append(element('h3','Préparation'),liste)
  }
- if(!r.ingredients&&!r.etapes?.length)bloc.append(element('p','Seul le titre est renseigné pour le moment.'))
+ if(!r.description&&!r.ingredients&&!r.etapes?.length)bloc.append(element('p','Seul le titre est renseigné pour le moment.'))
  if(r.fil)bloc.append(discussion().bouton(r,true))
  signature(bloc,nom)
 }
@@ -95,8 +96,9 @@ async function editer(s,titre,apres){
   f.titre.value=''
   form.oninput=()=>message('etatFiche','')
   if(creation)f.titre.focus()
-  if(!creation)$('contenuLecture').append(boutonPartage(titre,()=>partageSimple({titre,ingredients:f.ingredients.value,etapes:lignes(f.etapes.value)})))
+  if(!creation)$('contenuLecture').append(boutonPartage(titre,()=>partageSimple({titre,description:f.description.value,ingredients:f.ingredients.value,etapes:lignes(f.etapes.value)})))
   for(const k of ['personnes','minutes','difficulte'])f[k].value=r?.infos?.[k]??''
+  f.description.value=r?.description||''
   f.ingredients.value=r?.ingredients||''
   f.etapes.value=(r?.etapes||[]).join('\n')
   f.secrete.checked=creation||!!r?.secrete
@@ -120,6 +122,7 @@ async function editer(s,titre,apres){
     }else if(!lignes(data.recettes).includes(titre))throw Error('Actualise ton carnet.')
     if(secrete&&drive.lecteurs.length)throw Error('Retire les anciens accès Drive dans Partage avant de rendre cette fiche secrète.')
     const fiche={titre,ingredients:f.ingredients.value.trim(),etapes:lignes(f.etapes.value),secrete}
+    if(f.description.value.trim())fiche.description=f.description.value.trim()
     if(f.personnes.value||f.minutes.value||f.difficulte.value)
      fiche.infos={personnes:Number(f.personnes.value)||null,minutes:Number(f.minutes.value)||null,difficulte:f.difficulte.value}
     if(fiche.etapes.length>100)throw Error('100 étapes maximum.')

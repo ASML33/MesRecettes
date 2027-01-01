@@ -74,7 +74,7 @@ with sync_playwright() as pw:
                 p.click('#partageRecette')
                 expect(p.locator('#copierSimple')).to_be_hidden()
                 p.click('#imprimerSimple')
-                expect(p.locator('#elementsImpression label')).to_have_count(7)
+                expect(p.locator('#elementsImpression label')).to_have_count(8)
                 p.click('#choixImpression [data-fermer]')
                 p.click('#partageSimple [data-fermer]')
                 p.click('#step2 .enter')

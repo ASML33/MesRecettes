@@ -7,6 +7,10 @@ const auteur=(id,membres)=>membres.find(m=>m.sub===id)?.surnom||'Membre'
 const valide=s=>typeof s==='string'&&s.trim()&&s.length<=8000
 function fiche(r){
   const cles=['titre','ingredients','etapes','chemin']
+  if(r&&Object.hasOwn(r,'description')){
+    cles.push('description')
+    verifier(valide(r.description)&&r.description.length<=1500)
+  }
   if(r?.infos){
     cles.push('infos')
     champs(r.infos,['personnes','minutes','difficulte'])
@@ -43,7 +47,7 @@ export async function consulter(stock,code,membres,owner){
   const {d,item}=await chercher(stock,code)
   verifier(actif(d.sub,membres,owner),404)
   const {titre,ingredients,etapes}=item
-  return {titre,ingredients,etapes,auteur:auteur(d.sub,membres)}
+  return {titre,ingredients,etapes,...(item.description?{description:item.description}:{}),auteur:auteur(d.sub,membres)}
 }
 export async function autorisation(stock,identite,membres,owner,fil,code){
   for(const d of (await stock.list({prefix:'diffusion:'})).values()){

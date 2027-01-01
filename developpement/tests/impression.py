@@ -36,14 +36,16 @@ with sync_playwright() as pw:
         p.click('#choixImpression [data-fermer]')
         p.click('#partageSimple [data-fermer]')
         return images
-    labels=['Titre','Image de présentation','Ingrédients','Ustensiles','Mesures','Préparation','Images des étapes']
-    for mode in ('défaut','minimal','illustré'):
+    labels=['Titre','Description générale','Image de présentation','Ingrédients','Ustensiles','Mesures','Préparation','Images des étapes']
+    for mode in ('défaut','sans description','minimal','illustré'):
         p.click('#partageRecette')
         verifier(labels)
+        if mode=='sans description':p.get_by_role('checkbox',name='Description générale').uncheck()
         if mode=='minimal':
-            for nom in labels[1:5]:p.get_by_role('checkbox',name=nom,exact=True).uncheck()
+            for nom in labels[1:-2]:p.get_by_role('checkbox',name=nom,exact=True).uncheck()
         if mode=='illustré':p.get_by_role('checkbox',name=labels[-1]).check()
         lancer()
+        assert p.locator('.cover .intro > small').is_visible()==(mode not in ('minimal','sans description'))
         for sel in ['#cover','.shopping','.equipment','.ingredients']:
             assert p.locator(sel).is_visible()==(mode!='minimal'),sel
         expect(p.locator('#steps article:visible')).to_have_count(30)
@@ -65,8 +67,9 @@ with sync_playwright() as pw:
     assert sortie('courte')==0
     p.goto(base+'cuisine/#fiche=1234')
     p.click('#contenuLecture .partagerFiche')
-    verifier(['Titre','Ingrédients','Préparation'])
+    verifier(['Titre','Description générale','Ingrédients','Préparation'])
     lancer()
+    expect(p.locator('#papierFiche p').first).to_have_text('Un dessert de saison.')
     expect(p.locator('#papierFiche')).to_contain_text('Poires')
     expect(p.locator('#papierFiche li')).to_have_count(2)
     assert sortie('lien')==0
