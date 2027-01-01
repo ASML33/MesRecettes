@@ -16,7 +16,9 @@ Recharger les anciens onglets DEV avant de tester les nouveaux champs de progres
 
 ### Vues
 
-Le bouton rond à droite de « Toutes les catégories » ouvre les cinq vues. Seule l’icône du choix courant reste affichée une fois le menu fermé. « Mes recettes » est le choix initial. Le dernier choix explicite est enregistré avec le classement privé sur Drive et relu à l’ouverture du carnet. En mode invité, il reste dans le navigateur. Un lien direct vers une rubrique reste prioritaire sans changer la préférence.
+Le bouton rond à droite de « Toutes les catégories » ouvre cinq rubriques. « Toutes les recettes » arrive en premier et sert de valeur par défaut, suivie de « Mes recettes ». Une fois le menu fermé, seule l’icône sélectionnée reste visible.
+
+Le changement de rubrique réutilise les recettes chargées pour le compte courant. Les droits des partages sont revérifiés à l’ouverture. Seul l’identifiant du filtre rejoint la synchronisation automatique des progressions sur Drive, sans position de défilement ni réécriture du classement pour ce choix. L’ancienne préférence du classement reste lisible. En mode invité, le choix reste dans le navigateur. Un lien direct reste prioritaire sans modifier la préférence.
 
 - **Toutes les recettes** réunit les fiches publiques, les recettes personnelles et les partages accessibles. Le classement d’une fiche reste le même dans chaque vue.
 

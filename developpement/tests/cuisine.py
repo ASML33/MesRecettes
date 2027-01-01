@@ -116,14 +116,16 @@ with sync_playwright() as pw:
         expect(p.locator('#bibliotheque')).to_be_visible()
         def vue(nom):
             p.click('#vueCarnet')
-            expect(p.locator('#rubriques a')).to_have_text(['Mes recettes','Toutes les recettes','Mes favoris','Recettes publiques','Recettes partagées avec moi'])
+            expect(p.locator('#rubriques a')).to_have_text(['Toutes les recettes','Mes recettes','Mes favoris','Recettes publiques','Recettes partagées avec moi'])
             if os.getenv('CAPTURE') and nom=='publiques' and not demandes:
                 p.screenshot(path=Path(os.environ['CAPTURE'])/('menu-'+str(width)+'.png'))
             p.click('.rayons a[href="#'+nom+'"]')
             expect(p.locator('#rubriques')).to_be_hidden()
             expect(p.locator('#vueCarnet')).to_have_attribute('data-vue',nom)
             expect(p.locator('#vueCarnet')).to_be_enabled()
-        expect(p.locator('#vueCarnet')).to_have_attribute('aria-label','Mes recettes')
+            expect(p.locator('#infoAccueil')).not_to_contain_text('Enregistrement de la vue')
+        expect(p.locator('#vueCarnet')).to_have_attribute('aria-label','Toutes les recettes')
+        expect(p.locator('#bibliotheque article:visible')).to_have_count(4)
         expect(p.locator('#rubriques')).to_be_hidden()
         vue('publiques')
         expect(p.locator('#typePlat option')).to_have_text(['Toutes les catégories','Entrées','Plats','Desserts','↳ Entremets'])
@@ -233,6 +235,13 @@ with sync_playwright() as pw:
         p.click('#carnet [data-close]')
         expect(p.locator('#autresPlats .classer')).to_have_value('glace')
         icone=p.locator('#autresPlats li').evaluate("e=>getComputedStyle(e,'::before').backgroundImage")
+        # Changer de filtre ne doit plus attendre une lecture de Drive.
+        p.context.set_offline(True)
+        vue('favoris')
+        expect(p.locator('#autresPlats li')).to_contain_text('Ancien favori')
+        vue('personnelles')
+        expect(p.locator('#autresPlats .classer')).to_have_value('glace')
+        p.context.set_offline(False)
         vue('partagees')
         expect(p.locator('#autresPlats li')).to_have_count(3)
         assert p.locator('#autresPlats li').evaluate_all('els=>els.map(e=>e.firstChild.textContent)')==['<b>Pommes</b>','Tarte aux poires','Crumble']
@@ -256,6 +265,10 @@ with sync_playwright() as pw:
         expect(p.locator('#autresPlats .recues li')).to_have_count(3)
         expect(p.locator('#autresPlats .recues .classer').nth(1)).to_have_value('viande')
         if width==1366:
+            expect(p.locator('#driveState')).to_contain_text('Synchronisé à',timeout=9000)
+            doc=next(d for d in contenus.values() if d['format']=='mesrecettes/poire/1')
+            assert doc['fields']['filtre'][0]['value']=='#toutes'
+            assert 'vue' not in json.loads(p.evaluate("JSON.parse(localStorage.getItem('mock-drive')).classement"))
             p.reload()
             expect(p.locator('#vueCarnet')).to_have_attribute('data-vue','toutes')
             expect(p.locator('#autresPlats li')).to_have_count(4)
@@ -410,6 +423,8 @@ with sync_playwright() as pw:
             p.reload()
             expect(soupe).to_contain_text('Étape 3 sur 3',timeout=12000)
             expect(riz).to_contain_text('Terminée')
+            expect(p.locator('#vueCarnet')).to_have_attribute('data-vue','publiques')
+            vue('toutes')
             expect(partage).to_contain_text('Étape 2')
             expect(perso).to_contain_text('Étape 1')
             assert suivi()['guide']['step']==12

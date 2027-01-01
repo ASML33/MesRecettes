@@ -18,7 +18,7 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
 #bibliotheque #vueCarnet{padding:0;display:grid;place-items:center;min-width:46px;height:46px}
 #vueCarnet[aria-expanded=true]{outline:2px solid var(--green)}
 #bibliotheque #vueCarnet svg{width:24px;height:24px}
-#vueCarnet[data-vue=toutes] svg,.rayons a[href="#toutes"] svg{color:#985207;fill:#ffdf9a}
+#vueCarnet[data-vue=personnelles] svg,.rayons a[href="#personnelles"] svg{color:#985207;fill:#ffdf9a}
 #vueCarnet[data-vue=favoris] svg,.rayons a[href="#favoris"] svg{color:#c52d3f;fill:currentColor}
 #vueCarnet[data-vue=publiques] svg,.rayons a[href="#publiques"] svg{color:#2662a3;fill:#e2efff}
 #vueCarnet[data-vue=partagees] svg,.rayons a[href="#partagees"] svg{color:#087659;fill:#a5e5ce}

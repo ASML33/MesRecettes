@@ -36,9 +36,9 @@ if(accueil){
  change('<div id="spaceNotice"',(await readFile(new URL('./accueil.html',import.meta.url),'utf8'))+'<div id="spaceNotice"')
  for(const lien of ['logo','brandIcon']){
   const debut='<a class="'+lien+'" href="#accueil"'
-  change(debut,debut.replace('#accueil','#publiques'))
+  change(debut,debut.replace('#accueil','#toutes'))
  }
- html=html.replace(/(href="#publiques" aria-label=")[^"]+"/g,'$1Accueil MesRecettes"')
+ html=html.replace(/(href="#toutes" aria-label=")[^"]+"/g,'$1Accueil MesRecettes"')
  function injecter(ancre,suite){
   if(parties[2].split(ancre).length!==2)throw Error('Ancre accueil inconnue '+ancre)
   parties[2]=parties[2].replace(ancre,()=>ancre+'\n '+suite)

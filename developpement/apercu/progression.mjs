@@ -49,18 +49,38 @@ export function progression(script){
   }`)
  // Les étapes supplémentaires participent à la même fusion par champ que le guide original.
  remplacer('function valid(key,v){',`function valid(key,v){
+ if(key==='filtre')return ['#toutes','#personnelles','#favoris','#publiques','#partagees'].includes(v)
  if(key.startsWith('recette:'))return /^recette:(?:veloute|risotto|crumble|[a-zA-Z0-9+/]{43}=)$/.test(key)&&Number.isInteger(v)&&v>=-1&&v<=9999`)
  remplacer('function fieldValue(key,versions=[]){',`function fieldValue(key,versions=[]){
+ if(key==='filtre')return versions[0]?.value??null
  if(key.startsWith('recette:'))return versions[0]?.value??0`)
  remplacer("if(kind==='progress'){delayed=false;",`if(kind==='recette')editLocal(doc,'recette:'+id,text)
+  if(kind==='filtre')editLocal(doc,'filtre',text)
   if(kind==='progress'){delayed=false;`)
- remplacer("if(kind==='note')throw e","if(kind==='note'||kind==='recette')throw e")
+ remplacer("display(navigator.onLine?'Modifications en attente…'",`display(kind==='filtre'&&Object.keys(doc.pending).length===1?'Filtre choisi.':navigator.onLine?'Modifications en attente…'`)
+ remplacer("if(kind==='note')throw e","if(kind==='note'||kind==='recette'||kind==='filtre')throw e")
+ // La préférence la plus récente ne doit jamais provoquer une comparaison de recettes.
+ remplacer("if(equal(base,remote)){",`if(key==='filtre'&&!equal(base,remote)){
+   if((doc.fields.filtre?.[0]?.time||0)>(remote[0]?.time||0))editLocal(merged,key,value)
+   continue
+  }
+  if(equal(base,remote)){`)
+ remplacer("if(!merged.fields[key]&&!Object.hasOwn(doc.pending,key))","if(key!=='filtre'&&!merged.fields[key]&&!Object.hasOwn(doc.pending,key))")
  remplacer("function describe(key,value){",`function describe(key,value){
  if(key.startsWith('recette:'))return value===-1?'Terminée':value?'Étape '+value:'À commencer'`)
  remplacer("key==='guide'?'Progression et réglages':",`key.startsWith('recette:')?'Progression · '+(nomsRecettes.get(key.slice(8))||'Recette du carnet'):key==='guide'?'Progression et réglages':`)
  remplacer('let carnet\nif(cuisineDev){',`const nomsRecettes=new Map()
  const actualiserEtapes=()=>dispatchEvent(new Event('etapesCuisine'))
  const suivi={
+  filtre(){
+   if(!session?.ready||owner!==session.owner||!canEdit())return undefined
+   return fieldValue('filtre',displayFields.filtre)
+  },
+  choisir(v){
+   if(!valid('filtre',v)||this.filtre()===undefined)return false
+   if(this.filtre()!==v)driveEdit('filtre',null,v)
+   return true
+  },
   lire(id){
    if(!space)return null
    if(space===guest){
