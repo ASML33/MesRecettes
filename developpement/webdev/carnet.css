@@ -52,3 +52,5 @@ body.reading #nouvelleNote{bottom:calc(84px + env(safe-area-inset-bottom))}
   .recipeNav a{font-size:clamp(10px,3.2vw,12px)}
 }
 @media(max-width:480px){#accountButton::before{display:none}}
+#messagesFil article>div,.notesEtape [data-message]>div{flex-wrap:wrap}
+#messagesFil article .supprimerNote,#steps .notesEtape .supprimerNote,#instructions .notesEtape .supprimerNote{color:#a51628;min-height:44px;font-weight:600}

@@ -11,8 +11,38 @@ function labo(){
   const appel=(sub,d)=>discussion(stock,{sub,email:sub+'@example.invalid'},'a',liste,{fil,...d})
   const lire=(sub,depuis=0,vue=0)=>appel(sub,{action:'lire',depuis,vue})
   const note={action:'ecrire',id:crypto.randomUUID(),requete:crypto.randomUUID(),etape:12,texte:'Test',version:0}
-  return {appel,lire,note,liste}
+  return {appel,lire,note,liste,stock}
 }
+test('Seuls auteur et propriétaire de la fiche peuvent supprimer, sans droit de correction pour le propriétaire',async()=>{
+  const {appel,note,liste,stock}=labo()
+  liste.push({sub:'c',surnom:'C'})
+  const fil=crypto.randomUUID()
+  stock.put('diffusion:b',{sub:'b',items:[{fil,revision:1,etapes:['Goûter']}],
+    acces:['a','c'].map(x=>({email:x+'@example.invalid'}))})
+  const lire=(sub,depuis=0)=>appel(sub,{action:'lire',fil,depuis,vue:0})
+  for(const etape of [0,1]){
+    const message={...note,fil,etape,id:crypto.randomUUID(),texte:'Il manque du sucre'}
+    await appel('c',message)
+    const retirer={action:'supprimer',fil,id:message.id,version:1}
+    for(const compte of ['a','b','c']){
+      const [n]=(await lire(compte)).notes
+      assert.equal(n.peutSupprimer,compte!=='a')
+      assert.equal(n.moi,compte==='c')
+    }
+    // A administre le site, B possède la fiche, C a écrit la note.
+    await assert.rejects(appel('a',retirer),{status:403})
+    await assert.rejects(appel('a',{...retirer,peutSupprimer:true}),{status:400})
+    const correction={...message,texte:'Un peu de sucre',version:1,requete:crypto.randomUUID()}
+    for(const autre of ['a','b'])await assert.rejects(appel(autre,correction),{status:403})
+    await appel('c',correction)
+    await assert.rejects(appel('b',retirer),{status:409})
+    const avant=await lire('a')
+    await appel(etape?'b':'c',{...retirer,version:2})
+    assert.deepEqual((await lire('a',avant.seq)).notes,[])
+    await assert.rejects(appel('c',message),{status:409})
+    assert.deepEqual(stock.get('discussion:'+fil+':note:'+message.id),{supprimee:true})
+  }
+})
 test('Alerte initiale, accusé de lecture et préférence œil propres à chaque lecteur',async()=>{
   const {appel,lire,note}=labo()
   await lire('b')

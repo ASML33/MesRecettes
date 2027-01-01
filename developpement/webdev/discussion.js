@@ -109,6 +109,37 @@ function oeil(n,zone){
   }
   return b
 }
+function suppression(ligne,n){
+  if(!n.peutSupprimer)return
+  const b=elem('button','Supprimer')
+  b.type='button'
+  b.className='supprimerNote'
+  b.onclick=async()=>{
+    if(envoi||!session)return
+    const cible=n.moi?'ta note':'la note de '+n.nom
+    if(!confirm('Supprimer '+cible+' pour tous les lecteurs ?\n\n'+n.texte))return
+    const {signal}=controle
+    b.disabled=true
+    try{
+      await api('supprimer',{id:n.id,version:n.version})
+      signal.throwIfAborted()
+      notes=notes.filter(x=>x.id!==n.id)
+      if(edition?.id===n.id){vider();sauver()}
+      if(brouillons.get(cle())?.edition?.id===n.id)brouillons.delete(cle())
+      dessiner()
+      if(lecture)await lecture
+      if(!signal.aborted)await actualiser()
+    }catch(e){
+      if(signal.aborted)return
+      b.disabled=false
+      const message=e.status?e.message:'Suppression non confirmée. Actualise la recette.'
+      if(fenetre.open)etat.textContent=message
+      else alert(message)
+      if(e.status===409||e.status===403)actualiser()
+    }
+  }
+  ligne.append(b)
+}
 function retirerDansRecette(){
   document.querySelectorAll('.notesEtape').forEach(el=>el.remove())
 }
@@ -141,6 +172,7 @@ function dansRecette(){
       if(n.moi){bouton.type='button';bouton.onclick=()=>modifierNote(n)}
       const auteur=n.moi?'Moi · Note partagée':n.proprietaire?'Note du propriétaire':n.nom+' · Note partagée'
       ligne.append(elem('strong',auteur),bouton)
+      suppression(ligne,n)
       bloc.append(ligne,elem('small',dateNote(n)))
       if(!n.reduite)bloc.append(elem('p',n.texte))
       boite.append(bloc)
@@ -171,6 +203,7 @@ function dessiner(){
       modifier.onclick=()=>modifierNote(n)
       ligne.append(modifier)
     }else ligne.append(oeil(n))
+    suppression(ligne,n)
     bloc.append(ligne,elem('small',dateNote(n)+(n.etape?' · '+libelleNote(n.etape):'')))
     if(!n.reduite)bloc.append(elem('p',n.texte))
     liste.append(bloc)

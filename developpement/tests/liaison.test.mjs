@@ -177,6 +177,9 @@ test('Moteur Cloudflare local, jetons signés de test, deux comptes et modificat
   assert.equal((await appel(b,'discussion',{...ecriture,code:lien})).code,200)
   assert.equal((await appel(b,'discussion',{...ecriture,code:lien,etape:3})).code,400)
   assert.equal((await appel(a,'discussion',{...ecriture,version:1})).code,403)
+  const suppression={action:'supprimer',fil:prive,id:ecriture.id,version:1}
+  assert.equal((await appel(a,'discussion',suppression)).code,200)
+  assert.deepEqual((await appel(b,'discussion',{action:'lire',fil:prive,code:lien,depuis:1,vue:0})).notes,[])
   assert.equal((await partager(a,{action:'fermer',code:lien})).code,200)
   assert.equal((await publicLien(lien)).status,404)
   assert.equal((await appel(b,'discussion',{...ecriture,code:lien})).code,403)

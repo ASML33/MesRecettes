@@ -53,8 +53,10 @@ export async function discussion(stock,identite,owner,membres,d){
     const meta={seq,lu:pref.lu,vue:pref.version}
     if(d.depuis===seq&&d.vue===pref.version)return meta
     const notes=[...(await stock.list({prefix:prefix+'note:'})).values()]
+      .filter(n=>!n.supprimee)
       .sort((a,b)=>a.creation-b.creation)
-      .map(({auteur,requete,...note})=>({...note,moi:auteur===sub,proprietaire:auteur===createur,reduite:pref.reduites.includes(note.id)}))
+      .map(({auteur,requete,...note})=>({...note,moi:auteur===sub,proprietaire:auteur===createur,
+        peutSupprimer:auteur===sub||createur===sub,reduite:pref.reduites.includes(note.id)}))
     return {...meta,notes}
   }
   if(action==='vu'){
@@ -66,6 +68,16 @@ export async function discussion(stock,identite,owner,membres,d){
   }
   verifier(guid(d.id))
   const n=await stock.get(cle(d.id))
+  verifier(!n?.supprimee,409,'Cette note a déjà été supprimée.')
+  if(action==='supprimer'){
+    champs(d,['action','fil','id','version'])
+    verifier(n,404,'Note introuvable.')
+    verifier(n.auteur===sub||createur===sub,403,'Seuls l’auteur et le propriétaire de la fiche peuvent supprimer cette note.')
+    verifier(d.version===n.version,409,'Cette note a changé. Relis-la avant de la supprimer.')
+    // Garder uniquement un marqueur pour bloquer la répétition tardive de l’envoi initial.
+    await stock.put({[cle(d.id)]:{supprimee:true},[compteur]:seq+1})
+    return {ok:true}
+  }
   if(action==='reduire'){
     champs(d,['action','fil','id','reduite'])
     verifier(n&&n.auteur!==sub&&typeof d.reduite==='boolean')

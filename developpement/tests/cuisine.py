@@ -67,8 +67,11 @@ def repondre(route):
                 return route.fulfill(json={'notes':list(messages.values()),'seq':len(messages),'lu':0,'vue':0})
             if d['action']=='reduire':
                 messages[d['id']]['reduite']=d['reduite']
+            if d['action']=='supprimer':
+                assert messages[d['id']]['peutSupprimer'] and messages[d['id']]['version']==d['version']
+                del messages[d['id']]
             if d['action']=='ecrire':
-                messages[d['id']]={**d,'modification':1,'version':d['version']+1,'moi':True,'seq':2}
+                messages[d['id']]={**d,'modification':1,'version':d['version']+1,'moi':True,'peutSupprimer':True,'seq':2}
             return route.fulfill(json={'lu':1})
         if path=='api/connexion':
             req=route.request.post_data_json
@@ -393,6 +396,7 @@ with sync_playwright() as pw:
         expect(p.locator('#pesees')).to_be_in_viewport()
         expect(p.locator('#step11 .notesEtape,#step13 .notesEtape')).to_have_count(0)
         expect(inline.get_by_text('Modifier')).to_have_count(0)
+        expect(inline.get_by_text('Supprimer')).to_have_count(0)
         inline.get_by_role('button',name='Réduire la note de B').click(timeout=4000)
         expect(inline.locator('p')).to_have_count(0)
         inline.get_by_role('button',name='Afficher la note de B').click()
@@ -438,7 +442,18 @@ with sync_playwright() as pw:
         expect(guide).to_have_count(0)
         p.click('#prev')
         expect(guide).to_have_count(1)
+        if width==320:
+            guide.get_by_role('button',name='Supprimer').click()
+            expect(guide.locator('p')).to_have_text(['<b>Test B</b>'])
         p.click('#exit')
+        if width==390:
+            inline.get_by_role('button',name='Supprimer').click()
+        if width==1366:
+            inline.get_by_role('button',name='Répondre').click()
+            p.locator('#messagesFil').get_by_role('button',name='Supprimer').click()
+            expect(p.locator('#messagesFil p')).to_have_text(['<b>Test B</b>'])
+            p.click('#discussion [data-close]')
+        expect(inline.locator('p')).to_have_text(['<b>Test B</b>'])
         p.click('#retourCarnet')
         vue('publiques')
         def essai(titre):
