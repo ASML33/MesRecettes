@@ -11,7 +11,10 @@ const lire=p=>fs.readFileSync(p,'utf8').replaceAll('\r\n','\n')
 const client=JSON.parse(lire('../google.json')).clientId
 if(!client.startsWith('510847639731-'))throw Error('Client non conforme')
 const ecrire=(p,s)=>fs.writeFileSync(p,s)
-const web=(p,s)=>ecrire(resolve(cible,p),s)
+// Invalider ensemble les modules du portail et de la fiche après une mise à jour.
+const versionner=s=>s.replace(/((?:from |import\()['"](?:\.\/|\/)[\w-]+\.js)(?:\?([^'"]+))?(['"])/g,
+ (_,nom,param,fin)=>nom+'?v=carnet3'+(param?'&'+param:'')+fin)
+const web=(p,s)=>ecrire(resolve(cible,p),versionner(s))
 fs.mkdirSync(cible,{recursive:true})
 fs.mkdirSync('production/service',{recursive:true})
 execFileSync(process.execPath,['apercu/cuisine.mjs','--accueil'])
@@ -31,24 +34,29 @@ let html=lire('webdev/cuisine/index.html').replace('DEV · Entremets','Entremets
 .replace('Mon inscription DEV','Mon inscription').replace('Supprimer mon inscription de test','Supprimer mon inscription')
 .replace('DEV · Données d’essai uniquement','Carnets et discussions sur invitation')
 html=html.replace('Dossier privé DEV','Dossier privé').replace('La synchronisation de la préparation est facultative.','')
+html=remplacer(html,'<link rel="stylesheet" href="/impression.css">','<style>'+lire('webdev/impression.css')+'</style>')
 const css=lire('webdev/carnet.css').replace(/^.*#accountButton::before.*$/gm,'')
 html=remplacer(html,'<link rel="stylesheet" href="/carnet.css">','<style>'+css+'</style>')
-catalogue({html,script,api,lire,web,ecrire,remplacer})
-for(const f of ['connexion.js','discussion.js','carnet.js','drive-personnel.js','retour-google.js','categories.js','progression.js']){
+catalogue({html,script,api,lire,web,ecrire:(p,s)=>ecrire(p,versionner(s)),remplacer})
+for(const f of ['connexion.js','discussion.js','carnet.js','drive-personnel.js','retour-google.js','categories.js','progression.js','impression.js','fiches.js','depart.js']){
  let s=lire('webdev/'+f).replaceAll("fetch('/api/","fetch('"+api+"/api/")
  .replaceAll('/retour-google\'','/retour-google.html\'')
  .replaceAll('mrPersoDev1','mrPersoProd1').replaceAll('mr-perso-dev/1','mr-perso-prod/1')
  .replaceAll(' · DEV','').replaceAll(' DEV','')
  .replace('Vérifie le compte.','Vérifie le compte invité.')
- if(f==='discussion.js')s=s.replace("titre='Champagne, poire & vanille'","titre=document.querySelector('#vedette h2')?.innerText||'Recette'").replace('export async function actualiser(){',"export async function actualiser(){if(fil===principal&&!document.querySelector('#vedette'))return")
+ if(f==='impression.js')s=s.replace("partageSimple(principale(),new URL('#recette',location.href).href)","partageSimple(principale())")
+ if(f==='fiches.js')s=s.replace("new URL('/cuisine/',","new URL('/',")
+ if(f==='depart.js')s=s.replace(/exiger\(\/.*test\(origine\)&&\n    client.startsWith\('461961548322-'\)/,"exiger(origine==='"+site+"'&&client==='"+client+"'")
+  .replace("appeler('/api/","appeler('"+api+"/api/")
+ if(f==='discussion.js')s=s.replace("titre='Champagne, poire & vanille'","titre=document.querySelector('#vedette')?.dataset.titre||'Recette'").replace('export async function actualiser(){',"export async function actualiser(){if(fil===principal&&!document.querySelector('#vedette'))return")
  web(f,s)
 }
 web('retour-google.html','<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\'; base-uri \'none\'"><title>MesRecettes</title><body>Connexion en cours…<script src="/retour-google.js"></script></body></html>')
 web('confidentialite.html',lire('../confidentialite.html').replace('31 décembre 2026','1er janvier 2027').replace('<h2>Modifier ou supprimer tes données</h2>',[
 '<h2>Carnets et notes partagées</h2>',
-'<p>Les carnets et discussions sont réservés aux invités. La fiche privée du propriétaire est conservée par Cloudflare et accessible au seul propriétaire après vérification de son identité Google. Elle ne fait pas partie du dossier partagé. Son classement reste dans son Drive privé. Le jeton personnel d’accès à Drive reste dans ton navigateur. Le propriétaire autorise séparément le service à gérer hors connexion le registre privé sur son Drive. L’inscription y conserve ton identifiant Google, ton adresse vérifiée, ton surnom, la date et tes droits. La recherche par surnom exact est facultative.</p>',
-'<p>Ton espace personnel reste dans ton Drive. Le partage donne accès en lecture au dossier Mes recettes et à ses versions. Cloudflare conserve une copie des recettes partagées et les références nécessaires au contrôle des accès. Retire le partage depuis MesRecettes pour supprimer cet accès et mettre à jour le relais. Après un retrait dans Drive, actualise le partage dans MesRecettes.</p>',
-'<p>Les notes privées restent privées. Les messages envoyés dans une discussion sont visibles des membres autorisés à lire la recette, y compris les futurs lecteurs. Cloudflare conserve ces messages, leur auteur, les dates, les préférences de réduction et l’état de lecture. La désinscription ne supprime pas les messages déjà envoyés ni les partages Drive. Pour faire supprimer une contribution, contacte le propriétaire.</p>',
+'<p>Les carnets et discussions sont réservés aux invités. La fiche privée du propriétaire est conservée par Cloudflare et accessible au seul propriétaire après vérification de son identité Google. Elle ne fait pas partie du dossier partagé. Son classement reste dans son Drive privé. Le jeton personnel d’accès à Drive reste dans ton navigateur. Le propriétaire autorise séparément le service à gérer hors connexion le registre privé sur son Drive. L’inscription y conserve ton identifiant Google, ton adresse vérifiée, ton surnom, la date et tes droits. Ton surnom est obligatoire et permet de recevoir des partages.</p>',
+'<p>Ton espace personnel reste dans ton Drive. Le partage du carnet donne accès en lecture aux fiches non secrètes. Un lien individuel donne accès à la fiche et au surnom de son auteur à toute personne disposant du lien, jusqu’à révocation. Cloudflare conserve une copie des recettes partagées et les références nécessaires au contrôle des accès. Retire le partage depuis MesRecettes pour supprimer cet accès et mettre à jour le relais. Après un retrait dans Drive, actualise le partage dans MesRecettes.</p>',
+'<p>Les notes privées restent privées. Les messages envoyés dans une discussion sont visibles des membres autorisés à lire la recette, y compris les futurs lecteurs. Cloudflare conserve ces messages, leur auteur, les dates, les préférences de réduction et l’état de lecture. Seul l’auteur modifie sa note. L’auteur et le propriétaire de la fiche peuvent la supprimer. La désinscription retire les accès et les liens, conserve les dossiers Drive et la progression et anonymise les notes déjà publiées.</p>',
 '<h2>Modifier ou supprimer tes données</h2>'].join('\n')).replace('Google et GitHub peuvent','Google, Cloudflare et GitHub peuvent'))
 web('conditions.html',lire('../conditions.html')
  .replace('29 décembre 2026','1er janvier 2027')

@@ -1,5 +1,5 @@
 import {ouvrirDrive,cleRecette,clePersonnelle,cheminsPartages} from './drive-personnel.js'
-import {commandes,details,signature,voir,lienPublic,actualiser} from './fiches.js'
+import {initialiserFiches,commandes,details,signature,voir,lienPublic,actualiser} from './fiches.js'
 import {groupesRecus} from './carnet.js'
 import {categories,recevoirClassement} from './categories.js'
 import {suiviRecettes} from './progression.js'
@@ -22,6 +22,7 @@ const publicDev=[
 ]
 const local='mr-accueil-dev:favoris-invite'
 export function initialiser({session,reprise,connecter,discussion,expire,saisie,invalider,suivi}){
+ initialiserFiches(discussion)
  const installerSuivi=suiviRecettes(suivi)
  const main=$('accueil'),bloc=$('bibliotheque'),info=$('infoAccueil'),autres=$('autresPlats')
  const recherche=$('recherchePlat'),type=$('typePlat'),gerer=$('gererCarnet'),relire=$('relireAccueil')

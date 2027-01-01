@@ -1,13 +1,20 @@
 import {ouvrirDrive,selection,details} from './drive-personnel.js'
-import * as discussion from './discussion.js'
-import {imprimer,partageSimple,boutonPartage} from './impression.js'
+let discussion
+import {initialiserImpression,imprimer,partageSimple,boutonPartage} from './impression.js'
 const $=id=>document.getElementById(id)
 const lignes=t=>(t||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
 const element=(tag,texte)=>{const e=document.createElement(tag);e.textContent=texte;return e}
 const bouton=(texte,action)=>{const b=element('button',texte);b.type='button';b.onclick=action;return b}
-const partage=$('diffusion'),lecture=$('ficheLecture'),form=$('editionFiche')
+let partage,lecture,form
 const message=(id,t)=>{$(id).textContent=t}
-for(const b of document.querySelectorAll('[data-fermer]'))b.onclick=()=>b.closest('dialog').close()
+export function initialiserFiches(moduleDiscussion){
+ discussion=moduleDiscussion
+ partage=$('diffusion')
+ lecture=$('ficheLecture')
+ form=$('editionFiche')
+ for(const b of document.querySelectorAll('[data-fermer]'))b.onclick=()=>b.closest('dialog').close()
+ initialiserImpression()
+}
 async function api(s,route,body={}){
  const r=await fetch('/api/'+route,{method:'POST',headers:{'Content-Type':'application/json',...(s?{Authorization:'Bearer '+s.identite}:{})},
   signal:s?AbortSignal.any([s.abort.signal,AbortSignal.timeout(25000)]):AbortSignal.timeout(25000),
@@ -49,7 +56,7 @@ function rendre(r,nom){
   bloc.append(element('h3','Préparation'),liste)
  }
  if(!r.ingredients&&!r.etapes?.length)bloc.append(element('p','Seul le titre est renseigné pour le moment.'))
- if(r.fil)bloc.append(discussion.bouton(r,true))
+ if(r.fil)bloc.append(discussion().bouton(r,true))
  signature(bloc,nom)
 }
 function ouvrirLecture(titre){
@@ -76,7 +83,7 @@ async function editer(s,titre){
   const etat=await diffuser(s,'etat')
   const item=etat.items?.find(i=>i.titre===titre)
   if(!lecture.open||tour!==lecture.tour)return
-  if(item)$('contenuLecture').append(discussion.bouton({...item,etapes:r?.etapes},true))
+  if(item)$('contenuLecture').append(discussion().bouton({...item,etapes:r?.etapes},true))
   form.hidden=false
   const f=form.elements
   $('contenuLecture').append(boutonPartage(titre,()=>partageSimple({titre,ingredients:f.ingredients.value,etapes:lignes(f.etapes.value)})))

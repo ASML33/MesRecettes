@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id)
 const champ=(tag,texte)=>Object.assign(document.createElement(tag),{textContent:texte})
-const choix=$('choixImpression'),sortie=$('papierFiche'),menu=$('partageSimple')
+let choix,sortie,menu
 const rubriques=[
  ['titre','Titre',true],
  ['image','Image de présentation'],
@@ -38,8 +38,16 @@ export function partageSimple(r,url){
  menu.showModal()
 }
 const principale=()=>({entiere:true,titre:document.querySelector('.cover h1').textContent.trim()})
-$('partageRecette').insertAdjacentHTML('afterbegin',symbole)
-$('partageRecette').onclick=()=>partageSimple(principale(),new URL('#recette',location.href).href)
+export function initialiserImpression(){
+ choix=$('choixImpression')
+ sortie=$('papierFiche')
+ menu=$('partageSimple')
+ window.addEventListener('afterprint',nettoyer)
+ const bouton=$('partageRecette')
+ if(!bouton)return
+ bouton.insertAdjacentHTML('afterbegin',symbole)
+ bouton.onclick=()=>partageSimple(principale(),new URL('#recette',location.href).href)
+}
 
 function sections(r){
  if(r.entiere)return {
@@ -56,7 +64,6 @@ function nettoyer(){
  delete document.body.dataset.impression
  sortie.replaceChildren()
 }
-window.addEventListener('afterprint',nettoyer)
 function preparer(r,selection){
  nettoyer()
  if(!r.entiere){

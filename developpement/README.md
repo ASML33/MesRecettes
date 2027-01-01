@@ -27,6 +27,10 @@ Cette section et [la règle de désinscription](DESINSCRIPTION-DEV.md) remplacen
 
 [Ouvrir la recette DEV](https://mesrecettes-dev.laurent-068.workers.dev/cuisine/) · **Mon compte → Mes recettes et partages**. Voir le [parcours et les résultats des deux comptes](tests/CUISINE-DEV.md) et l’[étude des notes partagées](tests/NOTES-PARTAGEES.md). Le tableau de test reste à la racine du Worker.
 
+## Version en production
+
+[Le carnet compact et les contrôles de publication](production/README.md) correspondent à la version publique 9d7297d. Le reste de cette section retrace les publications précédentes.
+
 ## Version en production au 31 décembre 2026
 
 La dernière publication [100e651](https://github.com/ASML33/MesRecettes/commit/100e6510439ff6193be18702158c19f0cc4cc7f6) ajoute la comparaison des versions en attente dans Synchroniser. Les espaces et partages restent sur DEV.

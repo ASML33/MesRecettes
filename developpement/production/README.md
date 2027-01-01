@@ -1,6 +1,14 @@
+# Carnet compact en production
+
+[Publication 9d7297d](https://github.com/ASML33/MesRecettes/commit/9d7297df618c1ec85a2fdc640ad965a0ef7e3566) issue de la version DEV d2f3d7b validée sur Android. Worker mesrecettes-prod 11cb9841-3855-4e82-96cb-d3cacfe40a14. Les onze fichiers publics modifiés ont été comparés sur HTTPS. Le portail ne publie aucune fiche fictive. L’entremets reste réservé à A sous Test / Desserts. Son menu de partage donne uniquement accès à l’impression. CNAME et le client Google restent inchangés.
+
+Le surnom est demandé aux comptes qui n’en ont pas. Les partages du carnet excluent les fiches secrètes. Les liens individuels sont révocables et lisibles sans compte, sans les notes. La désinscription de B conserve les deux dossiers et la progression.
+
+Contrôles locaux avec identités simulées A et B, ouverture, impression, accès au lien et refus de la fiche privée. Les tests de production en ligne ont utilisé un navigateur anonyme à 390 et 1366 pixels. Accès direct au fichier refusé (404), lecture privée et diffusion sans identité refusées (401), lien inconnu refusé (404). Pas de nouvelle connexion réelle A ou B pendant cette publication.
+
 # Catalogue et fiche privée
 
-La première connexion Google réussie d’un invité crée sa fiche dans le registre privé. Une reconnexion conserve ses droits et préférences. Une session déjà ouverte ne suffit pas à recréer une inscription supprimée. Les comptes suspendus restent bloqués. Le surnom est facultatif et la recherche par surnom est désactivée initialement. L’inscription ne donne aucun accès à la fiche privée du propriétaire.
+La première connexion Google réussie d’un invité crée sa fiche dans le registre privé. Une reconnexion conserve ses droits et préférences. Une session déjà ouverte ne suffit pas à recréer une inscription supprimée. Les comptes suspendus restent bloqués. Le surnom est obligatoire. L’inscription ne donne aucun accès à la fiche privée du propriétaire.
 
 Construire depuis la branche dev avec `node production/construire.mjs` en indiquant le chemin de la copie de main. Le dossier ignoré `production/service/prive` est exclusivement destiné au Worker. Ne jamais le publier dans GitHub Pages. Conserver le routage de toutes les requêtes vers le Worker avant les fichiers statiques. Tester avec `node production/controle.mjs` et `python production/simulation.py CHEMIN_MAIN`.
 

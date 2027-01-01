@@ -18,14 +18,18 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
  let accueil=couper(catalogue,'const publicDev=','const local=')
  accueil=couper(accueil,' for(const [i,r]',' const plus=',` for(const r of publicDev){
   r.carte=$('vedette');r.coeur=$('aimerPlat');r.coeur.onclick=()=>basculer(r)
+  const cible=ligne(r.carte,r.titre,null,{personnes:$('partsAccueil'),temps:'Sur 2 jours',difficulte:'Technique'},$('photoAccueil'))
+  cible.append(r.coeur,boutonPartage(r.titre,()=>partageSimple({titre:r.titre,entiere:true})))
+  signature(cible,'MesRecettes')
  }
 `)
  accueil=accueil.replace("const parts=document",`const publicDev=$('vedette')?[{titre:$('vedette').dataset.titre,type:'entremets'}]:[]
+ let resume=''
  if(publicDev.length){
- const parts=document`).replace(" const bouton=$('vueCarnet')"," }\n const bouton=$('vueCarnet')")
+ const parts=document`).replace("const resume=document","resume=document").replace(" const bouton=$('vueCarnet')"," }\n const bouton=$('vueCarnet')")
  .replace("rayon==='#publiques'||rayon==='#toutes'||rayon==='#favoris'&&aime","!!session()&&(rayon==='#personnelles'||rayon==='#toutes'||rayon==='#favoris'&&aime)")
  .replace("'public:'+r.type+':'+r.titre","'fiche:1'")
- .replace('const hash=location.hash||defaut','const hash=(!publicDev.length&&!connue(location.hash))?defaut:location.hash||defaut')
+ .replace('const hash=location.hash||defaut','const hash=(!publicDev.length&&!location.hash.startsWith("#fiche=")&&!connue(location.hash))?defaut:location.hash||defaut')
  .replace("if(restaurer&&!suivi.filtre())",`if(publicDev.length&&espaceLu.proprietaire){
      const classementPrive=recevoirClassement(data.classement,[{cle:'fiche:1',chemin:['Test','Desserts']}])
      if(classementPrive!==data.classement){
@@ -36,10 +40,11 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
     }
     if(restaurer&&!suivi.filtre())`)
  .replace("return {drive,relais:","return {drive,proprietaire:c.role==='superadmin',relais:")
- .replace("espace(s,signal,!restaurer", "espace(s,signal,!!publicDev.length||!restaurer")
+ .replace("espace(s,signal,['#personnelles'", "espace(s,signal,!!publicDev.length||['#personnelles'")
  .replaceAll("fetch('/api/","fetch('"+api+"/api/")
  .replace('DEV · MesRecettes','MesRecettes').replace('mr-accueil-dev','mr-accueil')
  .replace("'Aucune recette pour le moment.'","session()?'Aucune recette pour le moment.':'Connecte-toi pour retrouver tes recettes.'")
+ .replace(/  const demo=.*\n/,'').replace('rayon=demo||','rayon=').replace(/  if\(demo\)lire.*\n/,'')
  .replaceAll('publicDev','fichesPrivees')
  web('accueil.js',accueil)
  script=script.replace("'/accueil.js?v=catalogue2'","'/accueil.js?v=prive1'")
