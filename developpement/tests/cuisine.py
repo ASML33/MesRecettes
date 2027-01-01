@@ -110,7 +110,7 @@ def repondre(route):
           export const ouvrirDrive=async()=>({lecteurs:[],lire:async()=>{
             window.lecturesCarnet=(window.lecturesCarnet||0)+1
             await window.pauseLecture
-            return window.lotTest?{...data,recettes:window.lotTest}:data
+            return window.lotTest!==undefined?{...data,recettes:window.lotTest}:data
           },
           enregistrer:async d=>{localStorage.setItem('mock-drive',JSON.stringify(d));return data=d},partage:async()=>({lecteurs:['b@example.org'],versions:[],
             chemins:await cheminsPartages(data.classement,data.recettes)}),actualiserAcces:async()=>{},async inviter(email){this.lecteurs=[{id:'b',email}]},
@@ -220,6 +220,7 @@ with sync_playwright() as pw:
         expect(p.locator('#contenuLecture ol:visible')).to_have_count(1)
         p.click('#ficheLecture [data-fermer]')
         p.fill('#recherchePlat','introuvable')
+        expect(p.locator('#titreVide')).to_have_text('Aucun résultat')
         expect(cartes).to_have_count(0)
         p.click('#effacerFiltres')
         p.fill('#recherchePlat','veloute')
@@ -230,6 +231,8 @@ with sync_playwright() as pw:
         assert p.locator('#vueCarnet svg').evaluate("e=>getComputedStyle(e).fill")=='rgb(197, 45, 63)'
         expect(cartes).to_have_count(1)
         vue('personnelles')
+        expect(p.locator('#accueilVide')).to_be_visible()
+        expect(p.locator('#creerAccueil')).to_be_visible()
         expect(p.locator('#gererCarnet')).to_have_text('Se connecter')
         vue('publiques')
         p.click('#vedette .ouvrirLigne')
@@ -246,7 +249,12 @@ with sync_playwright() as pw:
         assert len(fichiers)==3 and not errs,errs
         expect(p.locator('#carnetConnexion')).to_have_count(0)
         p.click('#accountButton')
-        expect(p.locator('#mainMenu button')).to_have_text(['Tableau de bord','Partage','Profil','Synchronisation','Déconnexion'])
+        expect(p.locator('#mainMenu button')).to_have_text(['Créer une recette','Tableau de bord','Partage','Profil','Synchronisation','Déconnexion'])
+        p.click('#menuCreer')
+        expect(p.locator('#nouveauTitre input')).to_be_visible()
+        expect(p.locator('#editionFiche [name=secrete]')).to_be_checked()
+        p.click('#ficheLecture [data-fermer]')
+        p.click('#accountButton')
         p.click('#menuProfile')
         expect(p.locator('#profileMenu button:not(.backMenu)')).to_have_text(['Affichage du compte','Désinscription de MesRecettes','Informations légales'])
         p.click('#menuQuitter')
@@ -292,6 +300,8 @@ with sync_playwright() as pw:
         p.click('#carnet [data-close]')
         p.click('#retourCarnet')
         vue('personnelles')
+        expect(p.locator('#creerAccueil')).to_be_visible()
+        expect(p.locator('#accueilVide')).to_be_hidden()
         expect(p.locator('#autresPlats li')).to_contain_text('crumble')
         outils(p.locator('#autresPlats li:visible'))
         p.select_option('#autresPlats .classer','glace')
@@ -591,6 +601,35 @@ with sync_playwright() as pw:
             expect(partage).to_contain_text('Étape 2')
             expect(perso).to_contain_text('Étape 1')
             assert suivi()['guide']['step']==12
+        vue('personnelles')
+        p.evaluate("window.lotTest=''")
+        p.click('#relireAccueil')
+        expect(p.locator('#accueilVide')).to_be_visible()
+        expect(p.locator('#titreVide')).to_have_text('Ta première recette')
+        if os.getenv('CAPTURE'):
+            p.screenshot(path=Path(os.environ['CAPTURE'])/('vide-'+str(width)+'.png'))
+        p.evaluate('delete window.lotTest')
+        p.click('#creerAccueil')
+        p.fill('#nouveauTitre input','Crumble')
+        p.fill('#editionFiche [name=etapes]','Mélanger')
+        p.click('#editionFiche button')
+        expect(p.locator('#etatFiche')).to_contain_text('existe déjà')
+        p.fill('#nouveauTitre input','Soupe du soir')
+        p.fill('#editionFiche [name=ingredients]','Courge')
+        p.fill('#editionFiche [name=personnes]','4')
+        p.fill('#editionFiche [name=minutes]','35')
+        p.select_option('#editionFiche [name=difficulte]','Facile')
+        if os.getenv('CAPTURE'):
+            p.locator('#ficheLecture').evaluate('el=>el.scrollTop=0')
+            p.screenshot(path=Path(os.environ['CAPTURE'])/('creation-'+str(width)+'.png'))
+        p.click('#editionFiche button')
+        expect(p.locator('#ficheLecture')).to_be_hidden()
+        p.click('#relireAccueil')
+        expect(p.locator('#autresPlats .titreLigne')).to_have_text(['crumble','Soupe du soir'])
+        assert p.evaluate("JSON.parse(JSON.parse(localStorage.getItem('mock-drive')).fiches).find(r=>r.titre==='Soupe du soir').secrete")
+        p.locator('#autresPlats .ouvrirLigne').last.click()
+        expect(p.locator('#contenuLecture')).to_contain_text('Mélanger')
+        p.click('#ficheLecture [data-fermer]')
         p.click('#accountButton')
         p.click('#menuLogout')
         expect(inline).to_have_count(0)

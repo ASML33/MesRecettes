@@ -30,7 +30,7 @@ if(accueil){
  const impression=html.match(/<button type="button" class="print".*?<\/button>/)[0]
  change(impression,'<button type="button" id="partageRecette" aria-haspopup="dialog"><span>Partager</span></button>')
  change('</head>','<link rel="stylesheet" href="/impression.css"></head>')
- change('<button id="monCarnet" type="button" aria-haspopup="dialog">Mes recettes et partages</button>','<button id="monCarnet" type="button" aria-haspopup="dialog">Tableau de bord</button><button id="menuPartage" type="button" aria-haspopup="dialog">Partage</button>')
+ change('<button id="monCarnet" type="button" aria-haspopup="dialog">Mes recettes et partages</button>','<button id="menuCreer" type="button" aria-haspopup="dialog">Créer une recette</button><button id="monCarnet" type="button" aria-haspopup="dialog">Tableau de bord</button><button id="menuPartage" type="button" aria-haspopup="dialog">Partage</button>')
  const sync=html.match(/<button type="button" id="showSync".*?<\/button>/)[0]
  change(sync,'<button type="button" id="menuQuitter" aria-haspopup="dialog">Désinscription de MesRecettes</button>')
  change('<button type="button" id="menuLogout">',sync.replace('Synchroniser','Synchronisation')+'<button type="button" id="menuLogout">')
@@ -60,7 +60,11 @@ if(accueil){
   if(parties[2].split(ancre).length!==2)throw Error('Ancre accueil inconnue '+ancre)
   parties[2]=parties[2].replace(ancre,()=>ancre+'\n '+suite)
  }
- injecter("$('#monCarnet').onclick=ouvrir",`$('#menuPartage').onclick=async()=>{
+ injecter("$('#monCarnet').onclick=ouvrir",`$('#menuCreer').onclick=()=>{
+   returnToBadge()
+   document.dispatchEvent(new Event('nouvelleRecette'))
+ }
+ $('#menuPartage').onclick=async()=>{
    returnToBadge()
    const s=session
    if(!s?.ready)return

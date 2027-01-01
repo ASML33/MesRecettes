@@ -1,5 +1,5 @@
 import {ouvrirDrive,cleRecette,clePersonnelle,cheminsPartages} from './drive-personnel.js'
-import {initialiserFiches,commandes,details,signature,voir,lienPublic,actualiser} from './fiches.js'
+import {creerFiche,initialiserFiches,commandes,details,signature,voir,lienPublic,actualiser} from './fiches.js'
 import {groupesRecus} from './carnet.js'
 import {categories,recevoirClassement} from './categories.js'
 import {suiviRecettes} from './progression.js'
@@ -92,6 +92,40 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   montrer(a.hash)
   if(session()){attente=a.hash;memoriser()}
   charger(a.hash)
+ }
+ const creer=$('creerAccueil'),vide=$('accueilVide')
+ function nouvelle(){
+  const s=session()
+  if(!s){
+   $('accountPanel').addEventListener('close',()=>{if(session())nouvelle()},{once:true})
+   connecter()
+   return
+  }
+  if(saisie()){alert('Enregistre ou ferme ta saisie dans le tableau de bord.');return}
+  creerFiche(s,()=>{
+   if(session()!==s)return
+   invalider()
+   cache=null
+   reset()
+   const perso=liens.find(a=>a.hash==='#personnelles')
+   if(rayon)perso.click()
+   else location.hash=perso.hash
+  })
+ }
+ creer.onclick=nouvelle
+ document.addEventListener('nouvelleRecette',nouvelle)
+ function expliquer(filtre){
+  const pages={
+   '#toutes':['Ton carnet est vide','Tu retrouveras ici tes recettes, les recettes publiques et celles que les autres membres partagent avec toi.'],
+   '#personnelles':['Ta première recette',session()?'Crée une fiche pour retrouver tes ingrédients et tes étapes sur tous tes appareils.':'Connecte-toi avec Google pour créer une recette ou retrouver tes fiches personnelles.'],
+   '#favoris':['Aucun favori','Ouvre le menu ⋯ d’une recette et touche le cœur pour la retrouver ici.'],
+   '#publiques':['Aucune recette publique','Les recettes publiées ici seront accessibles à tous, même sans compte.'],
+   '#partagees':['Aucune recette reçue',session()?'Donne ton surnom MesRecettes ou ton adresse e-mail à un autre membre pour qu’il puisse partager ses recettes avec toi.':'Connecte-toi pour retrouver les recettes que d’autres membres ont partagées avec toi.']
+  }
+  const [titre,aide]=filtre?['Aucun résultat',type.value?'Aucune recette ne correspond dans « '+type.selectedOptions[0].textContent+' ». Essaie une autre catégorie ou efface les filtres.':'Vérifie le titre ou efface les filtres pour retrouver tes recettes.']:pages[rayon]
+  $('titreVide').textContent=titre
+  $('aideVide').textContent=aide
+  $('symboleVide').replaceChildren((filtre?recherche.parentElement:bouton).querySelector('svg').cloneNode(true))
  }
  const cleTypes=local+':categories'
  const classement=categories({session,rafraichir:afficher,async enregistrer(json,avant){
@@ -253,8 +287,11 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   for(const corps of bloc.querySelectorAll('.corpsLigne'))hauteurs.observe(corps)
   const filtre=!!(recherche.value||type.value)
   $('effacerFiltres').hidden=!filtre
-  info.textContent=lecture||(nombre?(filtre?nombre+' résultat'+(nombre>1?'s':''):''):
-   filtre?'Aucune recette ne correspond.':rayon==='#favoris'?'Utilise le cœur pour retrouver tes recettes ici.':'Aucune recette pour le moment.')
+  creer.hidden=rayon!=='#personnelles'
+  const acces=!session()&&['#personnelles','#partagees'].includes(rayon)
+  vide.hidden=!rayon||!!nombre||!!lecture
+  if(!vide.hidden)expliquer(filtre&&!acces)
+  info.textContent=lecture||(nombre&&filtre?nombre+' résultat'+(nombre>1?'s':''):'')
  }
  async function espace(s,signal,creer=true,lectureImmediate=false){
   async function api(route,body={}){
@@ -324,8 +361,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
     if(restaurer)montrer(localStorage.getItem(local+':vue'))
     classement.charger(localStorage.getItem(cleTypes)||'')
    }catch{classement.charger()}
-   if(rayon==='#personnelles'||rayon==='#partagees')lecture='Connecte-toi pour accéder à ces recettes. Les recettes publiques sont accessibles avec le bouton à côté du filtre.'
-   else{
+   if(!['#personnelles','#partagees'].includes(rayon)){
     try{favoris=lignes(localStorage.getItem(local)||'')}catch{}
     if(rayon==='#favoris'&&favoris.length)lecture='Favoris de cet appareil, sans compte.'
    }
@@ -386,7 +422,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
      retenir(s,relu)
     }
     for(const g of vue.children)g.className='recues'
-    if(rayon==='#partagees'||vue.childElementCount||message.startsWith('Lecture'))lecture=message
+    lecture=message.startsWith('Lecture')?message:''
     autres.append(vue)
     fiches.push(...index)
    }

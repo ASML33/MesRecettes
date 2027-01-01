@@ -45,6 +45,7 @@
  <div class="dlgHead"><h2 id="titreLecture">Recette</h2><button data-fermer aria-label="Fermer">×</button></div>
  <section id="contenuLecture"></section>
  <form id="editionFiche" hidden>
+  <label id="nouveauTitre" hidden>Titre de la recette<input name="titre" required disabled maxlength="140" autocomplete="off"></label>
   <div class="infosEdition">
    <label>Personnes<input type="number" name="personnes" min="1" max="999"></label>
    <label>Durée (min)<input type="number" name="minutes" min="1" max="99999"></label>
@@ -53,7 +54,7 @@
   <label>Ingrédients<textarea name="ingredients" maxlength="6000" rows="4"></textarea></label>
   <label>Préparation · une étape par ligne<textarea name="etapes" maxlength="12000" rows="6"></textarea></label>
   <label><input type="checkbox" name="secrete"> Recette secrète</label>
-  <small>Une fiche secrète reste dans ton Drive. Ses liens et ses accès seront retirés.</small>
+  <small>Une fiche secrète reste dans ton Drive. Si tu décoches cette case, les personnes avec qui tu partages ton carnet pourront lire cette recette.</small>
   <button class="primary">Enregistrer la fiche</button>
  </form>
  <p role="status" id="etatFiche"></p>

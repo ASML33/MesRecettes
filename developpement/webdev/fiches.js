@@ -1,4 +1,4 @@
-import {ouvrirDrive,selection,details} from './drive-personnel.js'
+import {ouvrirDrive,selection,details,limites} from './drive-personnel.js'
 let discussion
 import {initialiserImpression,imprimer,partageSimple,boutonPartage} from './impression.js'
 const $=id=>document.getElementById(id)
@@ -73,33 +73,51 @@ export function voir(r,nom){
  rendre(r,nom)
  message('etatFiche','Lecture seule')
 }
-async function editer(s,titre){
- ouvrirLecture(titre)
+export function creerFiche(s,apres){
+ return editer(s,'',apres)
+}
+async function editer(s,titre,apres){
+ const creation=!titre
+ ouvrirLecture(creation?'Créer une recette':titre)
  const tour=lecture.tour
  try{
   const {drive,data,compte}=await ouvrir(s)
   const infos=details(data)
   const r=infos.find(x=>x.titre===titre)
-  const etat=await diffuser(s,'etat')
+  const etat=creation?{}:await diffuser(s,'etat')
   const item=etat.items?.find(i=>i.titre===titre)
   if(!lecture.open||tour!==lecture.tour)return
   if(item)$('contenuLecture').append(discussion().bouton({...item,etapes:r?.etapes},true))
   form.hidden=false
   const f=form.elements
-  $('contenuLecture').append(boutonPartage(titre,()=>partageSimple({titre,ingredients:f.ingredients.value,etapes:lignes(f.etapes.value)})))
+  $('nouveauTitre').hidden=!creation
+  f.titre.disabled=!creation
+  f.titre.value=''
+  form.oninput=()=>message('etatFiche','')
+  if(creation)f.titre.focus()
+  if(!creation)$('contenuLecture').append(boutonPartage(titre,()=>partageSimple({titre,ingredients:f.ingredients.value,etapes:lignes(f.etapes.value)})))
   for(const k of ['personnes','minutes','difficulte'])f[k].value=r?.infos?.[k]??''
   f.ingredients.value=r?.ingredients||''
   f.etapes.value=(r?.etapes||[]).join('\n')
-  f.secrete.checked=!!r?.secrete
+  f.secrete.checked=creation||!!r?.secrete
   message('etatFiche','')
   signature($('contenuLecture'),compte.surnom)
   form.onsubmit=async e=>{
    e.preventDefault()
    const b=form.querySelector('button')
    b.disabled=true
+   lecture.querySelector('[data-fermer]').disabled=true
+   lecture.oncancel=ev=>ev.preventDefault()
+   form.inert=true
    try{
     const secrete=f.secrete.checked
-    if(!lignes(data.recettes).includes(titre))throw Error('Actualise ton carnet.')
+    if(creation){
+     titre=f.titre.value.trim().normalize('NFC')
+     if(!titre)throw Error('Indique le titre de la recette.')
+     if([...lignes(data.recettes),...infos.map(x=>x.titre)].some(x=>x.localeCompare(titre,'fr',{sensitivity:'accent'})===0))
+      throw Error('Ce titre existe déjà dans ton carnet. Choisis un autre titre.')
+     if(!f.etapes.value.trim())throw Error('Ajoute au moins une étape de préparation.')
+    }else if(!lignes(data.recettes).includes(titre))throw Error('Actualise ton carnet.')
     if(secrete&&drive.lecteurs.length)throw Error('Retire les anciens accès Drive dans Partage avant de rendre cette fiche secrète.')
     const fiche={titre,ingredients:f.ingredients.value.trim(),etapes:lignes(f.etapes.value),secrete}
     if(f.personnes.value||f.minutes.value||f.difficulte.value)
@@ -109,14 +127,22 @@ async function editer(s,titre){
     message('etatFiche','Enregistrement…')
     if(secrete&&item)await diffuser(s,'priver',{titre})
     const fiches=JSON.stringify([...infos.filter(x=>x.titre!==titre),fiche])
-    const relu=await drive.enregistrer({...data,fiches})
-    try{await actualiser(s,relu)}
+    const recettes=creation?[data.recettes,titre].filter(Boolean).join('\n'):data.recettes
+    if(recettes.length>limites.recettes)throw Error('Le carnet a atteint sa limite de titres.')
+    // Écrire la confidentialité avant que le titre ne soit visible dans le carnet.
+    let relu=await drive.enregistrer({...data,fiches})
+    if(creation)relu=await drive.enregistrer({...relu,recettes})
+    try{if(!creation||!secrete)await actualiser(s,relu)}
     catch{throw Error('Fiche enregistrée dans Drive. Actualise les partages pour mettre les copies à jour.')}
     $('carnet').dispatchEvent(new Event('lectureCarnet'))
-    $('relireAccueil').click()
     lecture.close()
-   }catch(err){message('etatFiche',err.message)}
-   finally{b.disabled=false}
+    if(creation)apres()
+    else $('relireAccueil').click()
+   }catch(err){message('etatFiche',err.message);$('etatFiche').scrollIntoView({block:'nearest'})}
+   finally{
+    b.disabled=form.inert=lecture.querySelector('[data-fermer]').disabled=false
+    lecture.oncancel=null
+   }
   }
  }catch(e){if(tour===lecture.tour)message('etatFiche',e.message)}
 }

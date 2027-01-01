@@ -153,3 +153,19 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
 .infosEdition{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .infosEdition label{flex:1 1 98px;font-size:.88rem}
 .infosEdition select{width:100%;margin:5px 0;padding:10px 5px;border:1px solid #becdc3;border-radius:16px;background:white;font:inherit;color:inherit}
+
+#accueilVide{text-align:center;padding:clamp(22px,5vw,56px) 12px 20px}
+#symboleVide{display:grid;place-items:center;margin:auto;width:64px;height:64px;border-radius:50%;background:#e5efe8;color:var(--green)}
+#bibliotheque #symboleVide svg{width:32px;height:32px}
+#accueilVide h2{margin:18px 0 8px;font-size:clamp(1.45rem,3vw,2rem);line-height:1.15}
+#accueilVide p{max-width:45ch;margin:auto;color:#49645a;line-height:1.55}
+#bibliotheque #creerAccueil{display:flex;align-items:center;gap:8px;margin:0 0 16px auto;min-height:44px;background:var(--green);color:white}
+#bibliotheque #creerAccueil:hover{background:#0d372b}
+#bibliotheque #accueilVide:not([hidden])+#creerAccueil{margin:0 auto 30px}
+#bibliotheque .catalogueOutils:has(#infoAccueil:empty):not(:has(button:not([hidden]))){display:none}
+
+#ficheLecture{padding-top:0}
+#ficheLecture .dlgHead{flex-shrink:0}
+#editionFiche input,#editionFiche textarea{scroll-margin-block-start:5rem}
+#editionFiche label{display:block}
+#editionFiche small{display:block;margin:4px 0 12px}

@@ -1,5 +1,20 @@
 # MesRecettes · Plan de travail DEV
 
+## Première recette sur DEV
+
+Les cinq rubriques du carnet ont chacune un écran vide explicatif. Une recherche infructueuse indique comment effacer les filtres. Les catégories culinaires sans recette restent disponibles pour le classement et absentes du filtre, comme précédemment.
+
+Dans « Mes recettes », vide ou non, le bouton « Créer une recette » ouvre le même formulaire que la première entrée du menu du compte. Sans session, la connexion Google précède l’ouverture du formulaire. Annuler laisse le carnet intact. Un titre unique et une étape suffisent. Le nombre de personnes, la durée en minutes, la difficulté et les ingrédients sont facultatifs. Chaque ligne de préparation devient une étape. La fiche est secrète par défaut. Décocher cette case permet aux lecteurs du carnet de recevoir la fiche. L’enregistrement passe par le Drive personnel et une relecture. Le classement reste accessible via « ⋯ » après création.
+
+Contrôles avec Drive simulé après `node apercu/cuisine.mjs --accueil` avec `python tests/vides.py` puis `python tests/cuisine.py`. Vérifier sur Android réel la création dans un carnet vide, la réouverture sur PC et l’absence de la fiche secrète dans un autre compte avant publication.
+
+### Proposition pour le prochain éditeur
+
+1. **Présentation** — titre, photo de couverture facultative, catégorie et sous-catégorie, nombre de personnes, durée et difficulté.
+2. **Ingrédients et matériel** — une quantité, une unité et un nom par ingrédient, avec des groupes facultatifs. Ajouter ustensiles et mesures uniquement si utiles.
+3. **Préparation** — étapes réordonnables avec photo et minuteur facultatifs. Conserver un identifiant par étape pour rattacher progression et notes au bon texte.
+4. **Aperçu et enregistrement** — conserver automatiquement un brouillon privé, afficher le résultat sur mobile et montrer les destinataires avant de rendre la fiche visible. Prévoir une reprise du brouillon après une interruption réseau.
+
 ## Carnet compact sur DEV
 
 Chaque ligne ouvre la recette avec un clic, un toucher ou la touche Entrée. La miniature est suivie du classement personnel, du titre puis de la durée, de la difficulté et du nombre de personnes ou de parts. Un pictogramme remplace la photo absente. Un tiret indique une valeur inconnue. Les lignes visibles ont toutes la même hauteur, ajustée au titre le plus long. Sur mobile, deux lignes de titre sont réservées au minimum. Les actions dépliées restent indépendantes. L’horloge, les barres de difficulté et la cloche restent visibles.
