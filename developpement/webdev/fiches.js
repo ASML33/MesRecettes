@@ -1,5 +1,6 @@
 import {ouvrirDrive,selection,details} from './drive-personnel.js'
 import * as discussion from './discussion.js'
+import {imprimer,partageSimple,boutonPartage} from './impression.js'
 const $=id=>document.getElementById(id)
 const lignes=t=>(t||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
 const element=(tag,texte)=>{const e=document.createElement(tag);e.textContent=texte;return e}
@@ -40,6 +41,7 @@ function rendre(r,nom){
  const bloc=$('contenuLecture')
  bloc.replaceChildren()
  message('titreLecture',r.titre)
+ bloc.append(boutonPartage(r.titre,()=>partageSimple(r,r.code?location.href:r.url)))
  if(r.ingredients)bloc.append(element('h3','Ingrédients'),element('p',r.ingredients))
  if(r.etapes?.length){
   const liste=document.createElement('ol')
@@ -77,6 +79,7 @@ async function editer(s,titre){
   if(item)$('contenuLecture').append(discussion.bouton({...item,etapes:r?.etapes},true))
   form.hidden=false
   const f=form.elements
+  $('contenuLecture').append(boutonPartage(titre,()=>partageSimple({titre,ingredients:f.ingredients.value,etapes:lignes(f.etapes.value)})))
   f.ingredients.value=r?.ingredients||''
   f.etapes.value=(r?.etapes||[]).join('\n')
   f.secrete.checked=!!r?.secrete
@@ -109,12 +112,7 @@ async function editer(s,titre){
 }
 export function commandes(carte,s,f){
  const modifier=bouton(f.secrete?'Fiche secrète':'Ma fiche',()=>editer(s,f.titre))
- const b=bouton('',()=>partagerCarnet(s,f.titre))
- b.className='partagerFiche'
- b.title=f.secrete?'Recette secrète':'Partager '+f.titre
- b.setAttribute('aria-label',b.title)
- b.disabled=!!f.secrete
- b.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8 11l7-5M8 13l7 5"/></svg>'
+ const b=boutonPartage(f.titre,()=>f.secrete?partageSimple(f.contenu):partagerCarnet(s,f.titre,f.contenu||{titre:f.titre}))
  carte.append(modifier,b)
 }
 function lien(code,titre){
@@ -135,10 +133,12 @@ function lien(code,titre){
  $('whatsapp').href='https://wa.me/?text='+encodeURIComponent(titre+' '+url.href)
  $('facebook').href='https://www.facebook.com/sharer/sharer.php?u='+codeURL
 }
-export async function partagerCarnet(s,titre=null){
+export async function partagerCarnet(s,titre=null,locale=null){
  const liste=$('droitsActifs'),demande=$('destinataire')
  const tour=Symbol()
  partage.tour=tour
+ $('imprimerPerso').hidden=!locale
+ $('imprimerPerso').onclick=locale?()=>imprimer(locale):null
  partage.querySelectorAll('button').forEach(b=>b.disabled=false)
  liste.replaceChildren()
  demande.reset()
@@ -223,7 +223,12 @@ export async function partagerCarnet(s,titre=null){
    agir(async()=>diffuser(s,'inviter',{unique:!!titre,dest,fiches:await relire()}),'Lecture seule confirmée pour '+dest+'.')
   }
   $('creerLien').onclick=()=>agir(async()=>diffuser(s,'lien',{fiches:await relire()}),'Lien créé. Tu peux le retirer dans Accès accordés.')
-  if(titre)await selection(data,titre)
+  if(titre){
+   const [fiche]=await selection(data,titre)
+   if(partage.tour!==tour)return
+   $('imprimerPerso').onclick=()=>imprimer(fiche)
+   $('imprimerPerso').hidden=false
+  }
   if(!partage.open||partage.tour!==tour)return
   afficher()
   $('donnerAcces').disabled=false
@@ -241,6 +246,7 @@ export async function lienPublic(code,s,connecter){
  }
  try{
   const r=await api(null,'lien',{code})
+  r.url=location.href
   if(s)Object.assign(r,await diffuser(s,'ouvrir',{code}),{code})
   if(!lecture.open||location.hash!=='#fiche='+code)return
   rendre(r,r.auteur)

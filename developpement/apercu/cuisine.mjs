@@ -27,6 +27,9 @@ change('Créer le dossier</button>','Créer le dossier</button></details>')
 change('<dialog class="accountDialog" id="accountPanel"',(await readFile(new URL('./carnet.html',import.meta.url),'utf8'))+'<dialog class="accountDialog" id="accountPanel"')
 const accueil=process.argv.includes('--accueil')
 if(accueil){
+ const impression=html.match(/<button type="button" class="print".*?<\/button>/)[0]
+ change(impression,'<button type="button" id="partageRecette" aria-haspopup="dialog"><span>Partager</span></button>')
+ change('</head>','<link rel="stylesheet" href="/impression.css"></head>')
  change('<button id="monCarnet" type="button" aria-haspopup="dialog">Mes recettes et partages</button>','<button id="monCarnet" type="button" aria-haspopup="dialog">Tableau de bord</button><button id="menuPartage" type="button" aria-haspopup="dialog">Partage</button>')
  const sync=html.match(/<button type="button" id="showSync".*?<\/button>/)[0]
  change(sync,'<button type="button" id="menuQuitter" aria-haspopup="dialog">Désinscription de MesRecettes</button>')

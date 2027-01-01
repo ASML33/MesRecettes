@@ -196,7 +196,7 @@ with sync_playwright() as pw:
         p.click('#effacerFiltres')
         p.fill('#recherchePlat','veloute')
         expect(cartes).to_have_count(1)
-        p.click('#essais article:visible > button')
+        p.click('#essais article:visible > button[aria-pressed]')
         vue('favoris')
         assert p.locator('#vueCarnet svg').evaluate("e=>getComputedStyle(e).fill")=='rgb(197, 45, 63)'
         expect(cartes).to_have_count(1)
@@ -272,6 +272,11 @@ with sync_playwright() as pw:
         expect(p.locator('#relireAccueil')).to_have_attribute('title','Actualiser')
         assert p.evaluate("Math.abs(vueCarnet.getBoundingClientRect().top-relireAccueil.getBoundingClientRect().top)<2 && relireAccueil.getBoundingClientRect().left>vueCarnet.getBoundingClientRect().left")
         expect(p.locator('#autresPlats .signatureFiche')).to_contain_text('Atelier A')
+        p.click('#autresPlats .partagerFiche')
+        p.click('#imprimerPerso')
+        expect(p.locator('#elementsImpression label')).to_have_text(['Titre'])
+        p.click('#choixImpression [data-fermer]')
+        p.click('#diffusion [data-fermer]')
         p.get_by_role('button',name='Ma fiche',exact=True).click()
         p.fill('#editionFiche [name=ingredients]','Pommes')
         p.fill('#editionFiche [name=etapes]','Peler\nCuire')
@@ -279,6 +284,10 @@ with sync_playwright() as pw:
         expect(p.locator('#ficheLecture')).to_be_hidden()
         p.click('#autresPlats .partagerFiche')
         p.fill('#destinataire [name=dest]','b@example.org')
+        p.click('#imprimerPerso')
+        expect(p.locator('#elementsImpression label')).to_have_text(['Titre','Ingrédients','Préparation'])
+        p.click('#choixImpression [data-fermer]')
+        assert p.locator('#destinataire [name=dest]').input_value()=='b@example.org'
         p.click('#destinataire button')
         expect(p.locator('#etatDiffusion')).to_contain_text('Lecture seule confirmée')
         assert publications[-1][0]['etapes']==['Peler','Cuire']

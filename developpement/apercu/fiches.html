@@ -1,3 +1,17 @@
+<dialog class="accountDialog partageUI" id="partageSimple" aria-labelledby="titrePartageSimple">
+ <div class="dlgHead"><h2 id="titrePartageSimple">Partage</h2><button data-fermer aria-label="Fermer">×</button></div>
+ <button id="envoyerSimple">Partager avec une application…</button>
+ <button id="copierSimple">Copier le lien</button>
+ <button id="imprimerSimple">Imprimer</button>
+ <p role="status" id="etatSimple"></p>
+</dialog>
+<dialog class="accountDialog partageUI" id="choixImpression" aria-labelledby="titreImpression">
+ <div class="dlgHead"><h2 id="titreImpression">Imprimer la recette</h2><button data-fermer aria-label="Fermer">×</button></div>
+ <strong id="nomImpression"></strong>
+ <fieldset id="elementsImpression" aria-label="Éléments à imprimer"></fieldset>
+ <button class="primary" id="lancerImpression">Imprimer</button>
+</dialog>
+<div id="papierFiche"></div>
 <dialog class="accountDialog partageUI" id="choisirNom" aria-labelledby="titreNom">
  <h2 id="titreNom">Ton surnom MesRecettes</h2>
  <p>Il signe tes fiches et tes notes partagées. Les autres membres pourront te partager des recettes avec ce surnom. Évite ton adresse et ton nom complet.</p>
@@ -7,6 +21,7 @@
 </dialog>
 <dialog class="accountDialog partageUI" id="diffusion" aria-labelledby="titreDiffusion">
  <div class="dlgHead"><h2 id="titreDiffusion">Partage</h2><button data-fermer aria-label="Fermer">×</button></div>
+ <button type="button" id="imprimerPerso" hidden>Imprimer</button>
  <nav aria-label="Partage"><button id="voirAcces" aria-pressed="true">Accès accordés</button><button id="donnerAcces" aria-pressed="false">Donner accès</button></nav>
  <div id="droitsActifs"></div>
  <section id="nouvelAcces" hidden>

@@ -3,6 +3,7 @@ import {commandes,details,signature,voir,lienPublic,actualiser} from './fiches.j
 import {groupesRecus} from './carnet.js'
 import {categories,recevoirClassement} from './categories.js'
 import {suiviRecettes} from './progression.js'
+import {boutonPartage,partageSimple} from './impression.js'
 
 const $=id=>document.getElementById(id)
 const normaliser=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim()
@@ -136,6 +137,9 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    installerSuivi(carte,r.id,r.titre,r.etapes)
   }
   r.coeur.onclick=()=>basculer(r)
+  const url=new URL(r.etapes?'#demo='+r.id:'#recette',location.href).href
+  const cible=r.carte.querySelector('.textePlat')||r.carte
+  cible.append(boutonPartage(r.titre,()=>partageSimple(r.etapes?r:{titre:r.titre,entiere:true},url)))
   signature(r.carte.querySelector('.textePlat')||r.carte,'MesRecettes')
  }
  const plus=$('plusAccueil'),popup=$('chargementAccueil')
@@ -175,6 +179,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
     f.li.textContent=f.titre
     if(f.perso)commandes(f.li,session(),f)
     if(f.discussion?.etapes){
+     f.li.append(boutonPartage(f.titre,()=>partageSimple(f.discussion)))
      const voirFiche=document.createElement('button')
      voirFiche.textContent='Voir la fiche'
      voirFiche.onclick=()=>voir(f.discussion,f.auteur)
@@ -235,7 +240,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   const index=new Map(data.classement?JSON.parse(data.classement).choix:[])
   const privees=details(data)
   const lignesPrivees=await Promise.all(titres.map(async titre=>({
-   titre,liste,perso:!favorisSeuls,secrete:privees.some(r=>r.titre===titre&&r.secrete),cle:favorisSeuls?await cleRecette('#favoris','Ingrédients',titre):await clePersonnelle(titre,index),
+   titre,liste,perso:!favorisSeuls,contenu:privees.find(r=>r.titre===titre),secrete:privees.some(r=>r.titre===titre&&r.secrete),cle:favorisSeuls?await cleRecette('#favoris','Ingrédients',titre):await clePersonnelle(titre,index),
    id:favorisSeuls?null:await cleRecette('#personnelles',null,titre)
   })))
   signal.throwIfAborted()
@@ -374,7 +379,9 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
  function navigation(){
   const hash=location.hash||defaut,avant=rayon
   bascule(false)
-  rayon=hash.startsWith('#fiche=')?defaut:liens.find(a=>a.hash===hash)?.hash
+  const demo=publicDev.find(r=>r.etapes&&hash==='#demo='+r.id)
+  rayon=demo||hash.startsWith('#fiche=')?defaut:liens.find(a=>a.hash===hash)?.hash
+  if(demo)voir({...demo,url:location.href},'MesRecettes')
   if(hash.startsWith('#fiche=')&&!reprise())lienPublic(hash.slice(7),session(),connecter)
   if(rayon&& !$('reader').hidden)$('exit').click()
   main.classList.toggle('enAccueil',!!rayon)

@@ -2,6 +2,8 @@
 
 ## Compte, fiches et partage sur DEV
 
+**Impression** — Dans le menu de partage d’une recette, choisir « Imprimer ». Seules les rubriques présentes sont proposées. Le titre et la préparation sont obligatoires lorsqu’ils existent. Les images des étapes sont désactivées par défaut. Imprimer ne crée aucun lien et ne publie aucune fiche. Les notes ne sont pas imprimées. Le contrôle `python tests/impression.py` produit des PDF en mémoire dans Chromium sans solliciter d’imprimante physique.
+
 Cette section et [la règle de désinscription](DESINSCRIPTION-DEV.md) remplacent les consignes antérieures sur ces points. Version réservée à l’interface /cuisine/ du Worker DEV.
 
 - Connexion Google puis, à la première inscription ou en l’absence de surnom, choix obligatoire d’un surnom unique. Le surnom signe les fiches et permet les invitations sans afficher l’adresse du destinataire. Un rappel rouge indique la case Drive si Google la propose.
