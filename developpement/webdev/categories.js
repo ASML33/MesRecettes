@@ -5,6 +5,28 @@ const parDefaut=()=>({
   .map(([id,nom,parent=''])=>({id,nom,parent})),
  choix:[]
 })
+// Un choix explicite, même « Sans catégorie » ou une catégorie supprimée, prime toujours.
+export function recevoirClassement(json,entrees){
+ const modele=json?JSON.parse(json):parDefaut()
+ const connus=new Set(modele.choix.map(([cle])=>cle))
+ let change=false
+ for(const {cle,chemin} of entrees){
+  if(!cle||connus.has(cle)||!chemin?.length)continue
+  let parent=''
+  for(const nom of chemin){
+   let c=modele.types.find(x=>x.parent===parent&&x.nom.localeCompare(nom,'fr',{sensitivity:'base'})===0)
+   if(!c){
+    c={id:crypto.randomUUID(),nom,parent}
+    modele.types.push(c)
+   }
+   parent=c.id
+  }
+  modele.choix.push([cle,parent])
+  connus.add(cle)
+  change=true
+ }
+ return change?JSON.stringify(modele):json
+}
 export function categories({session,enregistrer,rafraichir}){
  const filtre=$('typePlat'),dialog=$('typesDialog'),form=$('typesForm'),select=$('typeChoisi')
  const nom=$('nomType'),parent=$('parentType'),etat=$('etatTypes'),gestion=$('gererTypes')

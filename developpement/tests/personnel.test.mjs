@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {ouvrirDrive} from '../webdev/drive-personnel.js'
+import {ouvrirDrive,cleRecette} from '../webdev/drive-personnel.js'
+import {recevoirClassement} from '../webdev/categories.js'
 
 const origine='https://mesrecettes-dev.simulation.workers.dev'
 const id=k=>createHash('sha256').update(origine+'|'+k).digest('hex')
@@ -103,6 +104,39 @@ test('Classement privé par compte, compatible avec le carnet et absent du parta
   assert.deepEqual(await frais.lire(),donnees)
   await frais.enregistrer({...donnees,classement:'{}'})
   await assert.rejects(a.enregistrer({...donnees,classement:'concurrent'}),/Drive a changé/)
+})
+test('A partage uniquement le chemin utilisé, B crée les deux niveaux puis reclasse sans toucher A',async()=>{
+  const {envoyer}=simulation()
+  const ouvrir=k=>ouvrirDrive({profil:id(k),jeton:k,origine,envoyer,
+    signal:new AbortController().signal,avecClassement:true})
+  const a=await ouvrir('A'),b=await ouvrir('B')
+  const cleA=await cleRecette('#personnelles',null,'Tarte')
+  const cle=await cleRecette('#partagees','a@example.invalid','Tarte')
+  const classement=JSON.stringify({types:[{id:'p',nom:'Buffet',parent:''},{id:'s',nom:'Froid',parent:'p'},
+    {id:'x',nom:'Privé',parent:''}],choix:[[cleA,'s']]})
+  await a.lire()
+  await a.enregistrer({...exemple('A'),recettes:'Tarte',classement})
+  await a.inviter('b@example.invalid')
+  const contenu=await a.partage(true)
+  assert.deepEqual(contenu.chemins,{0:['Buffet','Froid']})
+  assert.ok(!JSON.stringify(contenu).includes('Privé'))
+  const entrees=[{cle,chemin:contenu.chemins[0]}]
+  const data=await b.lire()
+  const copie=recevoirClassement(data.classement,entrees)
+  const modele=JSON.parse(copie)
+  const enfant=modele.types.find(c=>c.id===modele.choix[0][1])
+  assert.equal(enfant.nom,'Froid')
+  assert.equal(modele.types.find(c=>c.id===enfant.parent).nom,'Buffet')
+  assert.equal(recevoirClassement(copie,entrees),copie)
+  const autre=JSON.parse(recevoirClassement(copie,[{cle:'autre',chemin:['BUFFET','froid']}]))
+  assert.equal(autre.types.length,modele.types.length)
+  assert.equal(autre.choix[1][1],enfant.id)
+  modele.choix[0][1]='viande'
+  await b.enregistrer({...data,classement:JSON.stringify(modele)})
+  const relu=(await (await ouvrir('B')).lire()).classement
+  assert.equal(recevoirClassement(relu,[{cle,chemin:['Autre']}]),relu)
+  assert.equal(JSON.parse(relu).choix[0][1],'viande')
+  assert.equal((await (await ouvrir('A')).lire()).classement,classement)
 })
 test('Les versions reçues sont relues à la demande et une révocation bloque une ancienne sélection',async()=>{
   const {ouvrir}=simulation()

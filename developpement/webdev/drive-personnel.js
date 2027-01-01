@@ -11,6 +11,27 @@ export const rubriques={
   profil:'Profil',notes:'Notes',courses:'MesCourses'
 }
 export const limites={profil:32,notes:1500,recettes:8000,recues:8000,favoris:4000}
+export async function cleRecette(rayon,auteur,titre){
+  const texte=JSON.stringify([rayon,auteur,titre])
+  const empreinte=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(texte))
+  return btoa(String.fromCharCode(...new Uint8Array(empreinte)))
+}
+// Les choix privés, les identifiants locaux et les catégories non utilisées ne sortent pas du navigateur.
+export async function cheminsPartages(json,recettes){
+  if(!json)return {}
+  const {types,choix}=JSON.parse(json)
+  const chemins={}
+  const lignes=recettes.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
+  const index=new Map(choix)
+  await Promise.all(lignes.map(async(titre,i)=>{
+    const id=index.get(await cleRecette('#personnelles',null,titre))
+    const c=types.find(x=>x.id===id)
+    if(!c)return
+    const parent=types.find(x=>x.id===c.parent)
+    chemins[i]=parent?[parent.nom,c.nom]:[c.nom]
+  }))
+  return chemins
+}
 const valider=(ok,message='Espace privé non conforme. Vérifie les propriétaires, dossiers et partages dans Drive.')=>{
   if(!ok)throw Error(message)
 }
@@ -168,8 +189,8 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch,cre
     return relu
   }
   const cible=initial.dossiers.recettes
-  async function partage(){
-    const {acces,recettes}=await verifier()
+  async function partage(inclureClassement=false){
+    const {acces,recettes,derniers}=await verifier()
     const versions=[]
     if(acces.length)for(const f of recettes){
       const doc=await appel(api+'/'+f.id+'?alt=media')
@@ -177,8 +198,18 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch,cre
         doc.revision===Number(f.appProperties.revision)&&Object.keys(doc).length===5,'Version de recette invalide.')
       versions.push({revision:doc.revision,valeur:texte('recettes',doc.valeur)})
     }
+    versions.sort((a,b)=>b.revision-a.revision)
+    const resultat={lecteurs:acces.map(p=>p.email),versions}
+    const f=derniers.classement
+    if(inclureClassement&&f&&versions.length){
+      const doc=await appel(api+'/'+f.id+'?alt=media')
+      valider(doc?.format==='mr-perso-dev/1'&&doc.rubrique==='classement'&&doc.profil===profil&&
+        doc.revision===f.revision&&typeof doc.valeur==='string'&&doc.valeur.length<=14000)
+      const chemins=await cheminsPartages(doc.valeur,versions[0].valeur)
+      if(Object.keys(chemins).length)resultat.chemins=chemins
+    }
     valider(JSON.stringify(acces)===JSON.stringify(await actualiserAcces()),conflit)
-    return {lecteurs:acces.map(p=>p.email),versions:versions.sort((a,b)=>b.revision-a.revision)}
+    return resultat
   }
   // Lecture uniquement. Aucun identifiant reçu d’un autre utilisateur ne sert de chemin.
   const projection='id,name,mimeType,parents,ownedByMe,trashed,appProperties,size,owners(emailAddress),capabilities(canEdit)'

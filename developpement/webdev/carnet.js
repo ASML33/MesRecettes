@@ -1,4 +1,4 @@
-import {ouvrirDrive,limites} from './drive-personnel.js'
+import {ouvrirDrive,limites,cleRecette} from './drive-personnel.js'
 
 export async function groupesRecus(drive,relais,signal,discussion){
   const catalogue=await relais('liste')
@@ -13,7 +13,7 @@ export async function groupesRecus(drive,relais,signal,discussion){
     const cle=v.email.trim().toLowerCase()
     if(!auteurs.has(cle)||v.revision>auteurs.get(cle).revision)auteurs.set(cle,v)
   }
-  const vue=document.createDocumentFragment()
+  const vue=document.createDocumentFragment(),entrees=[]
   for(const v of [...auteurs.values()].sort((a,b)=>a.email.localeCompare(b.email,'fr'))){
     signal.throwIfAborted()
     const groupe=document.createElement('section'),titre=document.createElement('h3')
@@ -27,7 +27,10 @@ export async function groupesRecus(drive,relais,signal,discussion){
         const recette=document.createElement('li')
         recette.textContent=ligne
         const r=doc.recettes?.[i]
-        if(r?.titre===ligne)recette.append(discussion.bouton(r,true))
+        if(r?.titre===ligne){
+          recette.append(discussion.bouton(r,true))
+          if(r.chemin)entrees.push({cle:await cleRecette('#partagees',v.email,ligne),chemin:r.chemin})
+        }
         liste.append(recette)
       }
       groupe.append(lignes.length?liste:'Aucune recette pour le moment.')
@@ -39,7 +42,7 @@ export async function groupesRecus(drive,relais,signal,discussion){
     vue.append(groupe)
   }
   signal.throwIfAborted()
-  return {vue,message:incomplet?'Lecture incomplète. Réessaie dans un instant.':
+  return {vue,entrees,message:incomplet?'Lecture incomplète. Réessaie dans un instant.':
     auteurs.size?'':'Aucune recette partagée visible.'}
 }
 
@@ -104,7 +107,7 @@ export function creerCarnet(discussion){
   async function diffuser(){
     const {signal}=controle
     const {id:precedent}=await relais('etat')
-    const contenu=await drive.partage()
+    const contenu=await drive.partage(!!$('bibliotheque'))
     signal.throwIfAborted()
     if(contenu.lecteurs.length){
       await relais('publier',{precedent,...contenu})
@@ -267,7 +270,17 @@ export function creerCarnet(discussion){
     agir('etatRecu','Recherche des recettes…',async()=>{
       const {signal}=controle
       await verifier()
-      const {vue,message}=await groupesRecus(drive,relais,signal,discussion)
+      const {vue,message,entrees}=await groupesRecus(drive,relais,signal,discussion)
+      if(entrees.length&&$('bibliotheque')){
+        // Une session Drive distincte préserve la base de comparaison des saisies du carnet.
+        const {recevoirClassement}=await import('./categories.js')
+        signal.throwIfAborted()
+        const espace=await ouvrirDrive({jeton:session.token,profil:compte.profil,origine:location.origin,signal,avecClassement:true})
+        const data=await espace.lire()
+        const classement=recevoirClassement(data.classement,entrees)
+        if(data.classement!==classement)await espace.enregistrer({...data,classement})
+      }
+      signal.throwIfAborted()
       if(dialog.open)$('lectures').replaceChildren(vue)
       return message
     })

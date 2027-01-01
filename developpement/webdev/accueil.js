@@ -1,6 +1,6 @@
-import {ouvrirDrive} from './drive-personnel.js'
+import {ouvrirDrive,cleRecette,cheminsPartages} from './drive-personnel.js'
 import {groupesRecus} from './carnet.js'
-import {categories} from './categories.js'
+import {categories,recevoirClassement} from './categories.js'
 
 const $=id=>document.getElementById(id)
 const normaliser=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim()
@@ -41,10 +41,22 @@ export function initialiser({session,ouvrir,connecter,discussion,expire,saisie,i
    localStorage.setItem(cleTypes,json)
    return
   }
-  const {drive}=await espace(s,s.abort.signal)
+  const {drive,relais}=await espace(s,s.abort.signal)
   const data=await drive.lire()
   if((data.classement||'')!==avant)throw Error()
   await drive.enregistrer({...data,classement:json})
+  if(drive.lecteurs.length&&JSON.stringify(await cheminsPartages(avant,data.recettes))!==
+     JSON.stringify(await cheminsPartages(json,data.recettes))){
+   try{
+    const {id:precedent}=await relais('etat')
+    if(precedent){
+     const contenu=await drive.partage(true)
+     if(contenu.lecteurs.length)await relais('publier',{precedent,...contenu})
+    }
+   }catch{
+    if(session()===s)alert('Classement enregistré. Actualise les accès dans Partager pour transmettre le classement aux nouveaux lecteurs.')
+   }
+  }
  }})
  for(const [i,r] of publicDev.entries()){
   if(!i){r.carte=$('vedette');r.coeur=$('aimerPlat')}
@@ -127,6 +139,7 @@ export function initialiser({session,ouvrir,connecter,discussion,expire,saisie,i
   requete=new AbortController()
   const {signal}=requete,s=session()
   autres.replaceChildren()
+  autres.className=rayon==='#partagees'?'recues':rayon==='#personnelles'?'personnelles':''
   favoris=[]
   lecture=''
   gerer.hidden=rayon==='#publiques'||(!s&&rayon==='#favoris')
@@ -154,8 +167,14 @@ export function initialiser({session,ouvrir,connecter,discussion,expire,saisie,i
    signal.throwIfAborted()
    classement.charger(data.classement)
    if(rayon==='#partagees'){
-    const {vue,message}=await groupesRecus(drive,relais,signal,discussion())
+    const {vue,message,entrees}=await groupesRecus(drive,relais,signal,discussion())
     signal.throwIfAborted()
+    const nouveau=recevoirClassement(data.classement,entrees)
+    if(nouveau!==data.classement){
+     const relu=await drive.enregistrer({...data,classement:nouveau})
+     signal.throwIfAborted()
+     classement.charger(relu.classement)
+    }
     autres.append(vue)
     lecture=message
    }else{
@@ -166,9 +185,7 @@ export function initialiser({session,ouvrir,connecter,discussion,expire,saisie,i
    }
    // Les libellés privés et adresses des auteurs ne sont pas copiés dans le classement.
    await Promise.all([...autres.querySelectorAll('li')].map(async li=>{
-    const texte=JSON.stringify([rayon,li.closest('section')?.querySelector('h3')?.textContent,li.firstChild.textContent])
-    const empreinte=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(texte))
-    li.dataset.cle=btoa(String.fromCharCode(...new Uint8Array(empreinte)))
+    li.dataset.cle=await cleRecette(rayon,li.closest('section')?.querySelector('h3')?.textContent,li.firstChild.textContent)
    }))
   }catch(e){if(!signal.aborted)erreur(e,s)}
   if(!signal.aborted)afficher()

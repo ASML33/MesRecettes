@@ -51,12 +51,15 @@ def repondre(route):
                 return route.fulfill(json={'versions':[{'email':'c@example.org','id':'c','revision':i} for i in [3,1,2]]})
             if data['action']=='lire':
                 assert data['revision']==3
-                return route.fulfill(json={'valeur':'Tarte aux poires\n\nCrumble'})
+                return route.fulfill(json={'valeur':'Tarte aux poires\n\nCrumble','recettes':[
+                    {'titre':'Tarte aux poires','fil':'abc','chemin':['Douceurs','Fruits']},
+                    {'titre':'Crumble','fil':'def','chemin':['Desserts','Glace']}]})
             return route.fulfill(json={'versions':[],'id':None})
         return route.fulfill(json={'email':'b@example.org'} if path=='api/lecteur' else
             {'email':'a@example.org','profil':'A','role':'superadmin'})
     if path=='drive-personnel.js':
-        return js("""export const limites={profil:32,notes:1500,recettes:8000,recues:8000,favoris:4000}
+        source=(web/'drive-personnel.js').read_text(encoding='utf8')
+        return js(source[:source.index('export async function ouvrirDrive')]+"""
           let data={profil:'A',notes:'privé',recettes:'poires',recues:'',favoris:'Ancien favori'}
           export const ouvrirDrive=async()=>({lecteurs:[],lire:async()=>data,
           enregistrer:async d=>data=d,partage:async()=>({lecteurs:['b@example.org'],versions:[]}),actualiserAcces:async()=>{},async inviter(email){this.lecteurs=[{id:'b',email}]},
@@ -151,8 +154,9 @@ with sync_playwright() as pw:
             expect(p.locator('#etatPartageCarnet')).to_contain_text('Accès retiré')
         p.click('[data-page=recu]')
         expect(p.locator('#lectures h3')).to_have_text(['b@example.org','c@example.org'])
-        expect(p.locator('#lectures li')).to_have_text(['<b>Pommes</b>','Tarte aux poires','Crumble'])
-        expect(p.locator('#lectures button, #lectures textarea')).to_have_count(0)
+        expect(p.locator('#lectures li')).to_have_count(3)
+        assert p.locator('#lectures li').evaluate_all('els=>els.map(e=>e.firstChild.textContent)')==['<b>Pommes</b>','Tarte aux poires','Crumble']
+        expect(p.locator('#lectures textarea')).to_have_count(0)
         assert 'Version' not in p.locator('#lectures').inner_text()
         p.click('#lirePartages')
         expect(p.locator('#lectures li')).to_have_count(3)
@@ -168,9 +172,25 @@ with sync_playwright() as pw:
         p.wait_for_selector('#autresPlats .classer:enabled')
         p.click('#relireAccueil')
         expect(p.locator('#autresPlats .classer')).to_have_value('glace')
+        icone=p.locator('#autresPlats li').evaluate("e=>getComputedStyle(e,'::before').backgroundImage")
         p.click('.rayons a[href="#partagees"]')
         expect(p.locator('#autresPlats li')).to_have_count(3)
         assert p.locator('#autresPlats li').evaluate_all('els=>els.map(e=>e.firstChild.textContent)')==['<b>Pommes</b>','Tarte aux poires','Crumble']
+        assert icone!='none' and icone!=p.locator('#autresPlats li').last.evaluate("e=>getComputedStyle(e,'::before').backgroundImage")
+        recu=p.locator('#autresPlats .classer').nth(1)
+        expect(recu.locator('option:checked')).to_have_text('↳ Fruits')
+        expect(p.locator('#autresPlats .classer').last).to_have_value('glace')
+        p.select_option('#typePlat',label='Douceurs')
+        expect(p.locator('#autresPlats li:visible')).to_have_count(1)
+        recu.select_option('viande')
+        expect(p.locator('#autresPlats li:visible')).to_have_count(0)
+        p.click('#effacerFiltres')
+        p.click('#relireAccueil')
+        expect(recu).to_have_value('viande')
+        expect(p.locator('#typePlat option',has_text='Fruits')).to_have_count(1)
+        p.select_option('#typePlat','plat')
+        expect(p.locator('#autresPlats li:visible')).to_contain_text('Tarte aux poires')
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         p.click('.rayons a[href="#publiques"]')
         p.click('#aimerPlat')
         expect(p.locator('#aimerPlat')).to_have_attribute('aria-pressed','true')

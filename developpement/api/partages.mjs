@@ -17,7 +17,7 @@ export async function partages(stock,identite,owner,liste,demande){
   }
   verifier(actif(sub),403,'Compte actif requis.')
   if(action==='publier'){
-    champs(demande,['action','lecteurs','versions','precedent'])
+    champs(demande,['action','lecteurs','versions','precedent',...(Object.hasOwn(demande,'chemins')?['chemins']:[])])
     const {lecteurs,versions,precedent}=demande
     verifier(Array.isArray(lecteurs)&&lecteurs.length>0&&lecteurs.length<=100&&
       lecteurs.every(x=>typeof x==='string'&&x.length<=254&&/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(x)&&x!==email.toLowerCase()))
@@ -28,7 +28,18 @@ export async function partages(stock,identite,owner,liste,demande){
     const ancien=await stock.get(auteur)
     verifier((ancien?.id??null)===precedent,409,'Les accès ont changé. Actualise le partage.')
     const id=crypto.randomUUID()
-    await stock.put(auteur,{id,sub,email,lecteurs,versions,recettes:indexer(versions,ancien)})
+    const recettes=indexer(versions,ancien)
+    if(Object.hasOwn(demande,'chemins')){
+      const {chemins}=demande
+      verifier(chemins&&typeof chemins==='object'&&!Array.isArray(chemins))
+      for(const [i,noms] of Object.entries(chemins)){
+        verifier(/^(0|[1-9]\d*)$/.test(i)&&Number(i)<recettes.length&&
+          Array.isArray(noms)&&noms.length>=1&&noms.length<=2&&
+          noms.every(n=>typeof n==='string'&&n===n.trim()&&n.length>0&&n.length<=40&&!/[\x00-\x1f\x7f]/.test(n)))
+        recettes[i].chemin=noms
+      }
+    }
+    await stock.put(auteur,{id,sub,email,lecteurs,versions,recettes})
     return {id}
   }
   if(action==='etat'){

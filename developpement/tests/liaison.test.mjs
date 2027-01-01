@@ -122,13 +122,16 @@ test('Moteur Cloudflare local, jetons signés de test, deux comptes et modificat
   assert.equal((await appel(b,'lecteur',{surnom:'Démo'})).code,404)
   const publie={action:'publier',precedent:null,lecteurs:[second.email],versions:[{revision:1,valeur:'Tarte'}]}
   assert.equal((await appel(a,'partages',{...publie,notes:'privé'})).code,400)
-  const partage=await appel(a,'partages',publie)
+  for(const chemins of [{1:['Entrée']},{0:['A','B','C']},{0:['']},{0:{note:'privé'}}])
+    assert.equal((await appel(a,'partages',{...publie,chemins})).code,400)
+  const partage=await appel(a,'partages',{...publie,chemins:{0:['Entrées','Froides']}})
   assert.equal(partage.code,200)
   assert.equal((await appel(a,'partages',publie)).code,409)
   assert.deepEqual((await appel(a,'partages',{action:'liste'})).versions,[])
   assert.equal((await appel(b,'partages',{action:'liste'})).versions.length,1)
   const lecture={action:'lire',revision:1,id:partage.id}
-  const {fil}=(await appel(b,'partages',lecture)).recettes[0]
+  const {fil,chemin}=(await appel(b,'partages',lecture)).recettes[0]
+  assert.deepEqual(chemin,['Entrées','Froides'])
   const poster={action:'ecrire',fil,id:crypto.randomUUID(),requete:crypto.randomUUID(),texte:'Essai',version:0,etape:0}
   const filB=()=>appel(b,'discussion',{action:'lire',fil,depuis:0,vue:0})
   assert.equal((await appel(b,'discussion',poster)).code,200)
