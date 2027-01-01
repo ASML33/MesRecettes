@@ -68,6 +68,17 @@ export class CoordinationDev extends DurableObject {
           }
           // L’identité provient du jeton déjà vérifié pour cette requête.
           const resultat=await serveur(async()=>identite)(req,outils)
+          if(chemin==='/api/desinscription' && resultat.ok){
+            const stock=this.ctx.storage
+            await stock.delete('carnet:'+identite.sub)
+            for(const [cle,c] of await stock.list({prefix:'carnet:'})){
+              const lecteurs=c.lecteurs.filter(x=>x.toLowerCase()!==identite.email.toLowerCase())
+              if(lecteurs.length!==c.lecteurs.length){
+                if(lecteurs.length)await stock.put(cle,{...c,lecteurs})
+                else await stock.delete(cle)
+              }
+            }
+          }
           if(resultat.status===503)this.token=null
           if(chemin==='/api/compte' && resultat.ok){
             // Clé stable propre au tableau, indépendante des changements d’adresse.

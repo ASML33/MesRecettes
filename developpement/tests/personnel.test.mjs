@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {ouvrirDrive,cleRecette,clePersonnelle,cheminsPartages} from '../webdev/drive-personnel.js'
+import {preparer} from '../webdev/depart.js'
 import {choisirVue,recevoirClassement,retraitCategorie} from '../webdev/categories.js'
 
 const origine='https://mesrecettes-dev.simulation.workers.dev'
@@ -288,6 +289,65 @@ test('Concurrence, relecture et anciennes versions sans écrasement',async()=>{
   assert.deepEqual(f.map(m=>m.data.valeur),['une','deux'])
   disques.A.push({...f[1],id:crypto.randomUUID()})
   await assert.rejects(a.lire(),/concurrentes/)
+})
+test('Départ B après déplacement, annulation, refus propriétaire, restauration sur panne et révocation finale',async()=>{
+  const {ouvrir,disques,envoyer}=simulation()
+  const b=await ouvrir('B')
+  const perso=disques.B.find(f=>f.id===b.racine)
+  perso.parents=['ailleurs']
+  const cuisine={...perso,id:'cuisine-123',name:'Cuisine',appProperties:{mesrecettes:'cuisine-test-v1'}}
+  const s={abort:new AbortController(),token:'B',identite:'preuve',folder:cuisine.id,email:'b@example.invalid',ready:true}
+  const compte={email:s.email,profil:id('B'),role:'superadmin',inscrit:true}
+  let panne=true
+  const actions=[]
+  const service=async(url,o)=>{
+    if(url==='/api/compte')return Response.json(compte)
+    if(url==='/api/desinscription'){
+      assert.equal(perso.trashed&&cuisine.trashed,true)
+      actions.push('registre')
+      Object.assign(compte,{role:'visiteur',inscrit:false})
+      return Response.json(compte)
+    }
+    if(url==='https://oauth2.googleapis.com/revoke'){
+      assert.equal(o.body.get('token'),'B')
+      actions.push('google')
+      return new Response()
+    }
+    const u=new URL(url)
+    if(!compte.inscrit&&u.pathname==='/oauth2/v3/userinfo')return new Response(null,{status:401})
+    if(u.searchParams.get('q')?.includes('cuisine-test-v1'))return Response.json({files:[cuisine]})
+    const f=[perso,cuisine].find(x=>u.pathname.endsWith('/'+x.id))
+    if(!f)return envoyer(url,o)
+    if(o.method==='PATCH'){
+      if(f===cuisine&&panne)return new Response(null,{status:503})
+      f.trashed=JSON.parse(o.body).trashed
+      actions.push(f.trashed)
+    }
+    return Response.json(f)
+  }
+  const plan=()=>preparer(s,'461961548322-simulation',()=>{},service,origine)
+  await assert.rejects(plan(),/propriétaire/)
+  compte.role='membre'
+  const p=await plan()
+  assert.deepEqual(actions,[])
+  await assert.rejects(p.executer(()=>assert.fail()))
+  assert.deepEqual(actions,[true,false])
+  panne=false
+  assert.match(await (await plan()).executer(()=>actions.push('fin')),/Ancien accès refusé/)
+  assert.deepEqual(actions,[true,false,true,true,'registre','google','fin'])
+})
+test('Déplacer le dossier personnel privé conserve les identifiants et les données',async()=>{
+  const {ouvrir,disques}=simulation()
+  const a=await ouvrir('A')
+  await a.lire()
+  await a.enregistrer(exemple('A'))
+  const root=disques.A.find(f=>f.id===a.racine)
+  root.parents=['autre-dossier-prive']
+  const suite=await ouvrir('A')
+  assert.equal(suite.racine,a.racine)
+  assert.equal((await suite.lire()).recettes,exemple('A').recettes)
+  root.shared=true
+  await assert.rejects(ouvrir('A'))
 })
 test('Partage, déplacement, corbeille, mauvais propriétaire et contenu croisé bloqués',async()=>{
   for(const modification of [{shared:true},{ownedByMe:false},{trashed:true},{parents:['ailleurs']},{name:'autre'}]){

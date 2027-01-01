@@ -107,3 +107,8 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
  .textePlat{padding:21px}.textePlat h2{margin:12px 0}.textePlat p{font-size:1rem}
  .voirPlat{display:flex}
 }
+#accountActions #menuQuitter,#depart #confirmerDepart{color:#a51628;border:1px solid #ca7781;background:#fff6f5;justify-content:center;margin-top:8px}
+#depart{padding:1.2rem;max-width:min(92vw,29rem)}
+#depart button{padding:.75rem 1rem;border-radius:1.5rem}
+#depart button[hidden]{display:none}
+#etatDepart{white-space:pre-line;overflow-wrap:anywhere;line-height:1.5}

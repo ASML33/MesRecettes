@@ -93,7 +93,8 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch,cre
     lecteurs(m)
   }
   async function arbre(creer=false,facultatif=false){
-    const fichiers=await lister()
+    // Le parent de la racine peut changer dans Mon Drive. Les descendants restent liés par ID.
+    const fichiers=(await lister()).filter(f=>!f.trashed)
     const dossiers={},derniers={},versions=new Set()
     let acces=[]
     for(const f of fichiers){
@@ -105,10 +106,7 @@ export async function ouvrirDrive({jeton,profil,origine,signal,envoyer=fetch,cre
       dossiers[k]=f.id
       if(k==='recettes')acces=lecteurs(f)
     }
-    if(dossiers.racine){
-      const roots=await lister(filtre+" and 'root' in parents")
-      valider(roots.length===1&&roots[0].id===dossiers.racine)
-    }else valider(!fichiers.length)
+    if(!dossiers.racine)valider(!fichiers.length)
     for(const f of fichiers){
       const {rubrique:k,revision}=f.appProperties
       if(f.mimeType===dossier){

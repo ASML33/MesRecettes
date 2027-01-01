@@ -211,17 +211,6 @@ export function creerCarnet(discussion){
       return 'Préférences enregistrées.'
     })
   }
-  $('quitterCarnet').onclick=()=>{
-    if(contientSaisie()){page('perso');etat('etatEdition','Enregistre tes changements avant de quitter.',true);return}
-    if(confirm('Supprimer ton inscription DEV ? Tes fichiers et tes partages seront conservés. Une prochaine connexion Google recréera ton compte sans tes anciens droits.'))
-      agir('etatCarnet','Désinscription…',async()=>{
-        await relais('effacer')
-        await api('desinscription',{confirmer:true})
-        dialog.dispatchEvent(new Event('lectureCarnet'))
-        discussion.suspendre()
-        fermer()
-      })
-  }
   form.oninput=()=>etat('etatEdition')
   form.onsubmit=e=>{
     e.preventDefault()

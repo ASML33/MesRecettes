@@ -194,6 +194,12 @@ with sync_playwright() as pw:
         expect(p.locator('#accountPanel')).to_be_hidden(timeout=12000)
         assert len(fichiers)==3 and not errs,errs
         expect(p.locator('#carnetConnexion')).to_have_count(0)
+        p.click('#accountButton')
+        p.click('#menuQuitter')
+        expect(p.locator('#depart')).to_be_visible()
+        expect(p.locator('#confirmerDepart')).to_be_hidden()
+        p.click('#annulerDepart')
+        expect(p.locator('#depart')).to_be_hidden()
         if width==1366:
             p.reload()
         p.click('#accountButton[aria-controls=accountActions]')

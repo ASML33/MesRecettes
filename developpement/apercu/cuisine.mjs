@@ -27,6 +27,13 @@ change('Créer le dossier</button>','Créer le dossier</button></details>')
 change('<dialog class="accountDialog" id="accountPanel"',(await readFile(new URL('./carnet.html',import.meta.url),'utf8'))+'<dialog class="accountDialog" id="accountPanel"')
 const accueil=process.argv.includes('--accueil')
 if(accueil){
+ change('<button type="button" id="menuLogout">Déconnexion</button>','<button type="button" id="menuLogout">Déconnexion</button><button type="button" id="menuQuitter" aria-haspopup="dialog">Me désinscrire de MesRecettes</button>')
+ change('<dialog id="notebook"',`<dialog class="accountDialog" id="depart" aria-labelledby="titreDepart">
+ <div class="dlgHead"><h2 id="titreDepart">Me désinscrire</h2></div>
+ <p id="etatDepart" role="status"></p>
+ <button type="button" id="annulerDepart">Annuler</button>
+ <button type="button" id="confirmerDepart" hidden>Confirmer ma désinscription</button>
+ </dialog><dialog id="notebook"`)
  parties[2]=progression(parties[2].replaceAll('\r\n','\n'))
  change('<button id="carnetConnexion" type="button" class="primary" hidden>Mes recettes et partages</button>','')
  change('<details><summary>Synchroniser aussi ma progression</summary>','<details>')
@@ -49,6 +56,30 @@ if(accueil){
    saisie:()=>carnet?.saisie()||carnet?.dialog.open,
    invalider:()=>carnet?.fermer(true)
  })).catch(()=>{$('#chargementAccueil').hidden=true;console.warn('Catalogue indisponible')})`)
+ injecter("async function sync(){","if($('#depart').open){plan(3000);return}")
+ injecter("$('#menuLogout').onclick=disconnectAccount",`
+ $('#menuQuitter').onclick=async()=>{
+   toggleActions(false)
+   const s=session
+   if(!s?.ready||busy||s.pending||carnet?.saisie()||config?.discussion?.saisie()){
+     alert('Termine tes saisies et attends la fin de la synchronisation avant de te désinscrire.')
+     return
+   }
+   try{
+     const {ouvrirDepart}=await import('/depart.js')
+     same(s)
+     if(busy){alert('Synchronisation en cours. Réessaie dans un instant.');return}
+     await ouvrirDepart(s,config.clientId,()=>same(s),()=>{
+       forget()
+       try{
+         localStorage.removeItem(keyOf(s.owner))
+         localStorage.removeItem(profileKey(s.owner))
+         if(!essaiOnglet)localStorage.setItem(exitKey,newID())
+       }catch{}
+       logout('Désinscription terminée.')
+     })
+   }catch{alert('Désinscription indisponible. Réessaie dans un instant.')}
+ }`)
  injecter("  restoring=false","dispatchEvent(new Event('finRepriseCuisine'))")
  for(const ancre of ['s.ready=true;busy=false','old?.abort.abort()'])
   injecter(ancre,"dispatchEvent(new Event('compteCuisine'))")
