@@ -1,5 +1,6 @@
 // Construire l'interface principale DEV sans copier google.json, le service worker ou les secrets.
 import {readFile,writeFile,copyFile,mkdir} from 'node:fs/promises'
+import {progression} from './progression.mjs'
 const site=new URL('../../',import.meta.url), sortie=new URL('../webdev/cuisine/',import.meta.url)
 await mkdir(sortie,{recursive:true})
 const source=await readFile(new URL('index.html',site),'utf8')
@@ -26,6 +27,11 @@ change('Créer le dossier</button>','Créer le dossier</button></details>')
 change('<dialog class="accountDialog" id="accountPanel"',(await readFile(new URL('./carnet.html',import.meta.url),'utf8'))+'<dialog class="accountDialog" id="accountPanel"')
 const accueil=process.argv.includes('--accueil')
 if(accueil){
+ parties[2]=progression(parties[2].replaceAll('\r\n','\n'))
+ change('<button id="carnetConnexion" type="button" class="primary" hidden>Mes recettes et partages</button>','')
+ change('<details><summary>Synchroniser aussi ma progression</summary>','<details>')
+ change('Synchronisation facultative de la préparation · Dossier privé','Dossier privé DEV')
+ change('Reprends la recette à la dernière étape.','Chaque recette reprend automatiquement à sa dernière étape.')
  change('</head>','<link rel="stylesheet" href="/accueil.css"></head>')
  change('<div id="spaceNotice"',(await readFile(new URL('./accueil.html',import.meta.url),'utf8'))+'<div id="spaceNotice"')
  for(const lien of ['logo','brandIcon']){
@@ -38,7 +44,7 @@ if(accueil){
   parties[2]=parties[2].replace(ancre,()=>ancre+'\n '+suite)
  }
  injecter("$('#monCarnet').onclick=ouvrir",`import('/accueil.js').then(({initialiser})=>initialiser({
-   session:()=>session?.ready?session:null,ouvrir,connecter:openAccount,
+   session:()=>session?.ready?session:null,ouvrir,connecter:openAccount,suivi,
    discussion:()=>config.discussion,expire:s=>{if(session===s)pauseDrive()},
    saisie:()=>carnet?.saisie()||carnet?.dialog.open,
    invalider:()=>carnet?.fermer(true)

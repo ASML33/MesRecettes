@@ -1,7 +1,7 @@
 """Interface principale DEV. Construire avec node apercu/cuisine.mjs --accueil avant ce test hors ligne."""
 from pathlib import Path
 import os
-import base64, hashlib, time
+import base64, hashlib, time, json
 from urllib.parse import parse_qs, urlsplit, urlencode
 from playwright.sync_api import sync_playwright, expect
 web=Path(__file__).parent.parent/'webdev'
@@ -22,9 +22,35 @@ def repondre(route):
     if url=='https://www.googleapis.com/drive/v3/about':
         assert route.request.headers['authorization']=='Bearer essai'
         return route.fulfill(json={'user':{'permissionId':'12345678901234567','emailAddress':'a@example.org'}})
-    if url=='https://www.googleapis.com/drive/v3/files':
-        assert 'cuisine-test-v1' in route.request.url
-        return route.fulfill(json={'files':[]})
+    drive='https://www.googleapis.com/drive/v3/files'
+    upload='https://www.googleapis.com/upload/drive/v3/files'
+    if url.startswith((drive,upload)):
+        req=route.request
+        assert req.headers['authorization']=='Bearer essai'
+        if url==drive and req.method=='GET':
+            q=parse_qs(urlsplit(req.url).query)['q'][0]
+            return route.fulfill(json={'files':[m for m in fichiers.values() if m['appProperties']['mesrecettes'] in q]})
+        if req.method=='POST':
+            if url==drive:
+                m=req.post_data_json
+                assert m['name']=='MesRecettes · Cuisine DEV' and m['appProperties']=={'mesrecettes':'cuisine-test-v1'}
+                assert not fichiers
+                cle='dossierDEV'
+            else:
+                m,doc=[json.loads(line) for line in req.post_data.splitlines() if line.startswith('{')]
+                assert m['parents']==['dossierDEV']
+                cle='doc'+str(len(fichiers))
+                contenus[cle]=doc
+            fichiers[cle]=dict(**m,id=cle,ownedByMe=True,shared=False,trashed=False,version='1')
+        else:
+            cle=url.split('/')[-1]
+            if req.method=='PATCH':
+                contenus[cle]=req.post_data_json
+                fichiers[cle]['version']=str(int(fichiers[cle]['version'])+1)
+            if 'alt=media' in req.url:
+                lectures.append(cle)
+                return route.fulfill(json=contenus[cle])
+        return route.fulfill(json=fichiers[cle])
     if not url.startswith(base):
         return route.abort()
     path=url[len(base):]
@@ -83,6 +109,7 @@ with sync_playwright() as pw:
         p.on('dialog',lambda d:d.accept())
         demandes=[]
         publications=[]
+        fichiers,contenus,lectures={},{},[]
         messages={'autre':dict(id='autre',moi=False,proprietaire=True,nom='B',texte='<b>Test B</b>',etape=12,version=1,seq=1,modification=1)}
         p.context.route('**/*',repondre)
         p.goto(base+'cuisine/'+('?session=onglet' if width==320 else ''))
@@ -145,7 +172,7 @@ with sync_playwright() as pw:
         p.click('#effacerFiltres')
         p.fill('#recherchePlat','veloute')
         expect(cartes).to_have_count(1)
-        p.click('#essais article:visible button')
+        p.click('#essais article:visible > button')
         vue('favoris')
         assert p.locator('#vueCarnet svg').evaluate("e=>getComputedStyle(e).fill")=='rgb(197, 45, 63)'
         expect(cartes).to_have_count(1)
@@ -156,13 +183,15 @@ with sync_playwright() as pw:
         expect(p.locator('.cover')).to_be_visible()
         p.click('#accountButton')
         p.click('#connectDrive')
+        expect(p.locator('#driveState')).to_contain_text('Synchronisé à',timeout=12000)
+        expect(p.locator('#folderSetup')).to_be_hidden()
+        expect(p.locator('#accountPanel')).to_be_hidden(timeout=12000)
+        assert len(fichiers)==3 and not errs,errs
+        expect(p.locator('#carnetConnexion')).to_have_count(0)
         if width==1366:
-            p.wait_for_selector('#carnetConnexion')
             p.reload()
-            p.click('#accountButton[aria-controls=accountActions]')
-            p.click('#monCarnet')
-        else:
-            p.click('#carnetConnexion')
+        p.click('#accountButton[aria-controls=accountActions]')
+        p.click('#monCarnet')
         expect(p.locator('#editerCarnet [name=recettes]')).to_have_value('poires')
         p.fill('#editerCarnet [name=recettes]','crumble')
         p.click('#editerCarnet button')
@@ -307,8 +336,7 @@ with sync_playwright() as pw:
         expect(p.locator('#texteFil')).to_have_value('Essai A corrigé')
         p.click('#annulerFil')
         p.click('#discussion [data-close]')
-        # Rendu du lecteur sans créer de dossier Drive dans cette simulation.
-        p.evaluate("switchSpace('simulation:', '')")
+        # Le guide doit être actif après la première synchronisation automatique.
         p.click('#step12 .enter')
         guide=p.locator('#instructions .notesEtape')
         expect(guide.locator('p')).to_have_text(['<b>Test B</b>','Essai A corrigé'])
@@ -317,6 +345,74 @@ with sync_playwright() as pw:
         p.click('#prev')
         expect(guide).to_have_count(1)
         p.click('#exit')
+        p.click('#retourCarnet')
+        vue('publiques')
+        def essai(titre):
+            return p.locator('#essais article').filter(has_text=titre).locator('.suiviPlat')
+        soupe=essai('Velouté')
+        riz=essai('Risotto')
+        soupe.get_by_text('Commencer',exact=True).click()
+        soupe.get_by_text('Suivante').click()
+        riz.get_by_text('Commencer',exact=True).click()
+        expect(p.locator('#essais li[aria-current=step]:visible')).to_have_count(2)
+        expect(soupe).to_contain_text('Étape 2 sur 3')
+        expect(riz).to_contain_text('Étape 1 sur 3')
+        expect(p.locator('#driveState')).to_contain_text('Synchronisé à',timeout=9000)
+        cle=next(k for k,d in contenus.items() if d['format']=='mesrecettes/poire/1')
+        def suivi():
+            return {k:v[0]['value'] for k,v in contenus[cle]['fields'].items()}
+        assert suivi()['guide']['step']==12
+        assert suivi()['recette:veloute']==2 and suivi()['recette:risotto']==1
+        if width==1366:
+            lectures.clear()
+            p.reload()
+            expect(soupe).to_contain_text('Étape 2 sur 3',timeout=9000)
+            expect(riz).to_contain_text('Étape 1 sur 3')
+            assert cle in lectures
+            riz.get_by_text('Suivante').click()
+            riz.get_by_text('Suivante').click()
+            riz.get_by_role('button',name='Terminer').click()
+            expect(p.locator('#driveState')).to_contain_text('Synchronisé à',timeout=9000)
+            assert suivi()['recette:risotto']==-1 and suivi()['recette:veloute']==2
+            assert suivi()['guide']['step']==12
+            vue('toutes')
+            perso=p.locator('#autresPlats .personnelles .suiviPlat')
+            partage=p.locator('#autresPlats .recues .suiviPlat').last
+            perso.get_by_role('button',name='Commencer').click()
+            partage.get_by_role('button',name='Commencer').click()
+            partage.get_by_role('button',name='Suivante').click()
+            expect(p.locator('#driveState')).to_contain_text('Synchronisé à',timeout=9000)
+            p.reload()
+            expect(perso).to_contain_text('Étape 1',timeout=9000)
+            expect(partage).to_contain_text('Étape 2')
+            expect(soupe).to_contain_text('Étape 2 sur 3')
+            expect(riz).to_contain_text('Terminée')
+            # Appareil vierge, sans reprise de localStorage ni des cookies.
+            second=b.new_page(viewport={'width':390,'height':820},is_mobile=True,has_touch=True)
+            second.context.route('**/*',repondre)
+            second.on('pageerror',lambda e:errs.append(str(e)))
+            second.goto(base+'cuisine/')
+            lectures.clear()
+            second.click('#accountButton')
+            second.click('#connectDrive')
+            expect(second.locator('#driveState')).to_contain_text('Synchronisé à',timeout=15000)
+            expect(second.locator('#accountPanel')).to_be_hidden()
+            assert cle in lectures
+            second.click('#vueCarnet')
+            second.click('.rayons a[href="#publiques"]')
+            soupe2=second.locator('#essais article').filter(has_text='Velouté').locator('.suiviPlat')
+            riz2=second.locator('#essais article').filter(has_text='Risotto').locator('.suiviPlat')
+            expect(soupe2).to_contain_text('Étape 2 sur 3')
+            expect(riz2).to_contain_text('Terminée')
+            soupe2.get_by_role('button',name='Suivante').click()
+            expect(second.locator('#driveState')).to_contain_text('Synchronisé à',timeout=9000)
+            second.close()
+            p.reload()
+            expect(soupe).to_contain_text('Étape 3 sur 3',timeout=12000)
+            expect(riz).to_contain_text('Terminée')
+            expect(partage).to_contain_text('Étape 2')
+            expect(perso).to_contain_text('Étape 1')
+            assert suivi()['guide']['step']==12
         p.click('#accountButton')
         p.click('#menuLogout')
         expect(inline).to_have_count(0)

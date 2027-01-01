@@ -1,24 +1,26 @@
 import {ouvrirDrive,cleRecette,clePersonnelle,cheminsPartages} from './drive-personnel.js'
 import {groupesRecus} from './carnet.js'
 import {categories,recevoirClassement,choisirVue} from './categories.js'
+import {suiviRecettes} from './progression.js'
 
 const $=id=>document.getElementById(id)
 const normaliser=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim()
 const lignes=s=>s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
 const publicDev=[
  {titre:'Champagne, poire & vanille',type:'entremets'},
- {titre:'Velouté de carottes au cumin',type:'entree',categorie:'Entrée',temps:'30 min',
+ {id:'veloute',titre:'Velouté de carottes au cumin',type:'entree',categorie:'Entrée',temps:'30 min',
   ingredients:'500 g de carottes, 1 oignon, 60 cl de bouillon, 1 c. à café de cumin et 1 c. à soupe d’huile d’olive.',
   etapes:['Émince l’oignon et coupe les carottes en rondelles.','Fais revenir l’oignon dans l’huile avec le cumin. Ajoute les carottes et le bouillon.','Laisse mijoter 20 min puis mixe finement.']},
- {titre:'Risotto au citron et aux petits pois',type:'plat',categorie:'Plat',temps:'35 min',
+ {id:'risotto',titre:'Risotto au citron et aux petits pois',type:'plat',categorie:'Plat',temps:'35 min',
   ingredients:'300 g de riz arborio, 1 l de bouillon chaud, 200 g de petits pois, 1 citron, 40 g de parmesan et 20 g de beurre.',
   etapes:['Fais nacrer le riz dans le beurre.','Incorpore le bouillon louche après louche pendant 18 min. Ajoute les petits pois à mi-cuisson.','Hors du feu, ajoute le parmesan et le zeste du citron.']},
- {titre:'Crumble aux pommes et à la cannelle',type:'dessert',categorie:'Dessert',temps:'40 min',
+ {id:'crumble',titre:'Crumble aux pommes et à la cannelle',type:'dessert',categorie:'Dessert',temps:'40 min',
   ingredients:'4 pommes, 100 g de farine, 60 g de beurre froid, 50 g de sucre roux et 1 c. à café de cannelle.',
   etapes:['Préchauffe le four à 180 °C. Coupe les pommes en dés et répartis-les dans un plat.','Sable la farine avec le beurre, le sucre et la cannelle. Répartis sur les pommes.','Enfourne 30 min, jusqu’à ce que le dessus soit doré.']}
 ]
 const local='mr-accueil-dev:favoris-invite'
-export function initialiser({session,ouvrir,connecter,discussion,expire,saisie,invalider}){
+export function initialiser({session,ouvrir,connecter,discussion,expire,saisie,invalider,suivi}){
+ const installerSuivi=suiviRecettes(suivi)
  const main=$('accueil'),bloc=$('bibliotheque'),info=$('infoAccueil'),autres=$('autresPlats')
  const recherche=$('recherchePlat'),type=$('typePlat'),gerer=$('gererCarnet'),relire=$('relireAccueil')
  const liens=[...bloc.querySelectorAll('.rayons a')],titre=document.title
@@ -105,6 +107,7 @@ export function initialiser({session,ouvrir,connecter,discussion,expire,saisie,i
    carte.append(coeur)
    $('essais').append(carte)
    r.carte=carte;r.coeur=coeur
+   installerSuivi(carte,r.id,r.titre,r.etapes)
   }
   r.coeur.onclick=()=>basculer(r)
  }
@@ -240,6 +243,10 @@ export function initialiser({session,ouvrir,connecter,discussion,expire,saisie,i
     const groupe=li.closest('.recues')
     li.dataset.cle=groupe?await cleRecette('#partagees',groupe.querySelector('h3').textContent,titre):
      rayon==='#favoris'?await cleRecette('#favoris','Ingrédients',titre):await clePersonnelle(titre,index)
+    if(!signal.aborted&&rayon!=='#favoris'){
+     const id=groupe?li.dataset.cle:await cleRecette('#personnelles',null,titre)
+     if(!signal.aborted)installerSuivi(li,id,titre)
+    }
    }))
   }catch(e){if(!signal.aborted)erreur(e,s)}
   if(!signal.aborted){bouton.disabled=false;afficher()}

@@ -39,7 +39,13 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
 #essais article:nth-child(2){background:#edf4ed}
 #essais article:nth-child(3){background:#faeee9}
 #essais h2{font-size:1.75rem;margin:24px 0 10px;line-height:1.12}
-#essais article button{position:absolute;top:12px;right:12px;padding:0;width:44px;display:grid;place-items:center}
+#essais article>button{position:absolute;top:12px;right:12px;padding:0;width:44px;display:grid;place-items:center}
+#accountPanel.connexionAuto :is(#folderSetup,#folderReady,#discussionCompte,#loginDetails,#loginIntro,#importGuest){display:none!important}
+#accountPanel.connexionAuto .driveBox{padding-bottom:18px}
+.suiviPlat{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:.94rem;flex-basis:100%}
+.suiviPlat span{font-weight:700;color:var(--ink);width:100%}
+#bibliotheque .suiviPlat button{padding:9px 13px;font-size:.9rem}
+#essais li[aria-current=step]{background:#fff;border-left:3px solid var(--green);padding:8px;font-weight:700}
 #essais summary{cursor:pointer;font-weight:700;color:var(--green);padding:11px 0}
 #essais li{margin-bottom:10px}
 #essais ol{padding-left:22px}

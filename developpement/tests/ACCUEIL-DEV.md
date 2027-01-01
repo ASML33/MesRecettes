@@ -4,6 +4,18 @@
 
 ## Parcours
 
+### Progression de chaque recette
+
+La connexion Google déclenche la synchronisation de la préparation. L’application retrouve le dossier privé de préparation DEV ou le crée automatiquement au premier usage. Elle refuse de remplacer un dossier connu disparu, partagé ou ambigu. La fenêtre de connexion se ferme 500 ms après la réussite de la synchronisation. Les erreurs et les comparaisons entre versions restent accessibles. Le menu du compte conserve l’accès au carnet et à la synchronisation manuelle.
+
+Le guide de l’entremets conserve son format, ses notes, ses ingrédients et ses réglages. Les autres préparations possèdent chacune leur propre champ de progression dans la réplique privée du compte. Chaque changement d’étape est enregistré localement puis synchronisé. Une préparation terminée peut être recommencée indépendamment des autres. La progression du lecteur ne remonte pas au propriétaire du partage.
+
+Les trois fiches d’essai utilisent leurs étapes numérotées. Les entrées du carnet personnel et des partages sont pour l’instant du texte libre. Elles disposent donc d’un compteur d’étapes sans nombre d’étapes imposé par une fiche. Deux titres identiques du même auteur dans la même rubrique sont indiscernables. Renommer une ligne crée une nouvelle identité. Sans connexion, les étapes des fiches publiques restent locales au navigateur.
+
+Recharger les anciens onglets DEV avant de tester les nouveaux champs de progression. L’ancien lecteur peut refuser les champs inconnus.
+
+### Vues
+
 Le bouton rond à droite de « Toutes les catégories » ouvre les cinq vues. Seule l’icône du choix courant reste affichée une fois le menu fermé. « Mes recettes » est le choix initial. Le dernier choix explicite est enregistré avec le classement privé sur Drive et relu à l’ouverture du carnet. En mode invité, il reste dans le navigateur. Un lien direct vers une rubrique reste prioritaire sans changer la préférence.
 
 - **Toutes les recettes** réunit les fiches publiques, les recettes personnelles et les partages accessibles. Le classement d’une fiche reste le même dans chaque vue.
@@ -37,6 +49,8 @@ Quand A partage son carnet, le relais associe à chaque recette courante uniquem
 Pour un partage antérieur sans classement transmis, A peut actualiser les accès dans Partager, puis B actualise ses recettes reçues. Une lecture directe de Drive seule ne contient pas les noms des catégories.
 
 ## Vérification
+
+Le test Chrome avec Google et Drive simulés vérifie la création automatique du dossier privé, la fermeture de la fenêtre, la réouverture et la lecture sur un deuxième navigateur vierge. L’entremets reste à l’étape 12, le velouté passe de 2 à 3 depuis le second appareil, le risotto reste terminé et deux recettes personnelle et reçue restent respectivement aux étapes 1 et 2. Le premier navigateur relit le changement effectué sur le second.
 
 Depuis `developpement`, exécuter `npm test`, puis `node apercu/cuisine.mjs --accueil` et `python tests/cuisine.py` avec Playwright et Chrome ou Chromium. Le paramètre `--accueil` est activé dans la configuration Wrangler DEV uniquement.
 
