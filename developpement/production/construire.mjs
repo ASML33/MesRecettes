@@ -61,7 +61,7 @@ web('confidentialite.html',lire('../confidentialite.html').replace('31 décembre
 web('conditions.html',lire('../conditions.html')
  .replace('29 décembre 2026','1er janvier 2027')
  .replace(/Tu peux consulter et imprimer la recette,[^<]*/,'Les fiches privées nécessitent une connexion avec le compte Google autorisé. Les recettes publiques restent accessibles sans inscription.')
- .replace(/Après la première ouverture en ligne,[^<]*/,'Une connexion Internet est nécessaire pour ouvrir une fiche privée. Tu peux poursuivre une préparation déjà ouverte en cas de coupure. La synchronisation reprendra avec le réseau. Les commandes vocales dépendent de ton navigateur.')
+ .replace(/Après la première ouverture en ligne,[^<]*/,'Une connexion Internet est nécessaire pour ouvrir une fiche privée. Tu peux poursuivre une préparation déjà ouverte en cas de coupure. La synchronisation reprendra avec le réseau.')
  .replaceAll('Retour à la recette','Retour à l’accueil').replace('← La recette','← Le carnet'))
 web('confidentialite.html',lire(resolve(cible,'confidentialite.html'))
  .replace('L’inscription y conserve','La première connexion Google crée automatiquement ton compte. Le registre privé conserve')

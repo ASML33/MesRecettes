@@ -588,9 +588,9 @@ footer a{font-weight:700;text-underline-offset:4px}
  #steps p{font-size:10pt;line-height:1.3;margin:1.3mm 0 0}
  #steps .caution{font-size:9pt;padding:1.2mm 2mm}
 }
-#personalTools,.guideActions,.stepTools,.quietAction,.editStep,.noteLine,.voiceTool{display:flex;align-items:center}
+#personalTools,.guideActions,.stepTools,.quietAction,.editStep,.noteLine{display:flex;align-items:center}
 #personalTools{margin:12px 0 0;gap:4px 20px;flex-wrap:wrap}
-.quietAction,.editStep,.voiceTool{margin:0;gap:7px;background:transparent;color:var(--green);border:0;font:700 .93rem DMSans,system-ui;padding:6px 0}
+.quietAction,.editStep{margin:0;gap:7px;background:transparent;color:var(--green);border:0;font:700 .93rem DMSans,system-ui;padding:6px 0}
 [data-icon]{display:inline-flex;flex-shrink:0}
 .quietAction:hover,.editStep:hover{text-decoration:underline;text-underline-offset:4px}
 #noteCount{border-radius:1em;padding:1px 7px;background:#dcece1;font-size:.81rem}
@@ -601,7 +601,7 @@ footer a{font-weight:700;text-underline-offset:4px}
 #notebook select{margin-bottom:4px;font-weight:400;text-overflow:ellipsis}
 #noteText{font:1rem/1.5 DMSans,system-ui;max-height:37dvh;min-height:88px;resize:vertical;padding:12px;border-color:#94af9d}
 #noteText:focus{outline:2px solid #417258}
-#notebook small,#speechHelp small,#offlinePanel small{font-size:.92rem;line-height:1.55}
+#notebook small,#offlinePanel small{font-size:.92rem;line-height:1.55}
 #notebook .finePrint{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
 #eraseNote{background:none;border:0;color:#9e431f;padding-inline:0;text-decoration:underline;text-underline-offset:3px;margin:6px 0 0}
 #confirmErase{padding-top:13px}#doErase{background:#973d21;color:white;border:0}
@@ -609,11 +609,6 @@ footer a{font-weight:700;text-underline-offset:4px}
 .guideActions .enter{margin:0}
 .stepTools{justify-content:space-between;gap:12px;margin:0 0 9px;border-bottom:1px solid var(--line);padding:0 0 6px}
 #reader .stepTools button{min-height:40px;padding:4px 2px;font-size:.91rem}
-#reader .voiceTool{border:1px solid #b5c8bb;background:#fff;padding-inline:12px;border-radius:22px}
-#reader .voiceTool[aria-pressed=true]{color:white;background:#9c381f;border-color:#9c381f}
-#voiceMessage:not(:empty){background:#e5eee7;font-size:.94rem;line-height:1.4;padding:8px 11px;color:#143f36;margin:5px 0 12px;border-radius:8px}
-.commands{padding-left:22px;margin:10px 0}.commands li{margin:6px 0}
-#startVoice{width:100%;margin:16px 0 0}
 .noteLine{display:block;white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid #b27b32;background:#f6efdf;padding:10px 14px;margin-top:14px;font-size:1rem;line-height:1.52;color:#503b24}
 .noteLine::before{content:'Ma note';display:block;font-size:.84rem;font-weight:700;color:#80501a;margin-bottom:3px}
 @media(max-width:480px){
@@ -622,7 +617,7 @@ footer a{font-weight:700;text-underline-offset:4px}
  .guideActions{gap:0 16px}
 }
 @media(max-width:365px){#personalTools{justify-content:start}#reader .stepTools button{font-size:.84rem}}
-@media print{#personalTools,.guideActions,.noteLine,#notebook,#speechHelp,#offlinePanel{display:none!important}}
+@media print{#personalTools,.guideActions,.noteLine,#notebook,#offlinePanel{display:none!important}}
 .stepTools:has([aria-pressed=true]){position:sticky;top:0;z-index:2;background:var(--paper);padding-block:5px}
 
 .switch .accountButton{margin:0;justify-self:end;border:0;border-radius:30px;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 18px;color:white;background:linear-gradient(112deg,#804707,#a9321d 56%,#892020);box-shadow:0 2px 6px #672e1117;position:relative}
@@ -911,30 +906,11 @@ label.profileOption,.nickOption label{display:flex;align-items:center;gap:12px;c
  </div>
  <small class="finePrint">Enregistrement automatique sur cet appareil. La connexion facultative à Google Drive permet de retrouver tes notes ailleurs. Elles ne figurent ni sur la recette imprimée ni dans la liste des ingrédients.</small>
 </dialog>
-<dialog id="speechHelp" aria-labelledby="speechTitle">
- <div class="dlgHead"><h2 id="speechTitle">Commandes vocales</h2><button type="button" data-close>Fermer</button></div>
- <div id="speechAvailable">
-  <p>Active le micro, puis prononce une commande à la fois.</p>
-  <ul class="commands">
-   <li>« Étape suivante » ou « Étape précédente »</li>
-   <li>« Démarre le minuteur »</li>
-   <li>« Mets le minuteur en pause » ou « Reprends le minuteur »</li>
-   <li>« Coupe le micro »</li>
-  </ul>
-  <p>Pour deux minuteurs, précise « le premier minuteur » ou « le deuxième minuteur ».</p>
-  <small>Le navigateur peut transmettre ta voix à son service de reconnaissance. Une connexion peut être nécessaire. Le site ne conserve aucun enregistrement. L’écoute s’arrête quand tu quittes le pas à pas ou changes d’onglet.</small>
-  <button type="button" class="primary" id="startVoice">Activer le micro</button>
- </div>
- <div id="speechAlternative" hidden>
-  <p>Ce navigateur ne propose pas la reconnaissance vocale pour ce site. Tu peux essayer Chrome ou Samsung Internet.</p>
-  <p>Sur Android, tu peux aussi activer <a href="https://support.google.com/accessibility/android/answer/6151854?hl=fr" target="_blank" rel="noopener">Voice Access</a>. Ferme cette fenêtre, affiche les boutons et dis « Appuyer sur Suivante » ou « Appuyer sur Précédente ».</p>
- </div>
-</dialog>
 <dialog id="offlinePanel" aria-labelledby="offlineTitle">
  <div class="dlgHead"><h2 id="offlineTitle">Hors connexion</h2><button type="button" data-close>Fermer</button></div>
  <p id="offlineDetail" role="status"></p>
  <p>Retrouve cette page dans le même navigateur, par exemple depuis tes favoris. Les photos, les quantités, la liste des ingrédients, les notes et les minuteurs fonctionnent hors connexion.</p>
- <small>Les liens externes et certaines commandes vocales nécessitent Internet. Le navigateur peut supprimer sa copie locale si l’espace vient à manquer.</small>
+ <small>Les liens externes nécessitent Internet. Le navigateur peut supprimer sa copie locale si l’espace vient à manquer.</small>
  <button type="button" id="retryOffline" hidden>Réessayer</button>
 </dialog>
 <dialog id="clockPanel" aria-labelledby="clockTitle">
@@ -1264,7 +1240,6 @@ document.addEventListener('click',e=>{
  if(!button)return
  if(button.hasAttribute('data-close'))button.closest('dialog').close()
  if(button.dataset.note){
-  stopVoice()
   loadNote(button.dataset.note)
   book.showModal()
   book.scrollTop=0
@@ -1280,7 +1255,6 @@ window.addEventListener('storage',e=>{
 })
 const symbols={
  pen:'<path d="M12 20H4v-8M14 5l5 5M8 16l1-5L18 2l4 4-9 9-5 1Z"/>',
- mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>',
  download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
  check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'
 }
@@ -1468,7 +1442,7 @@ function show(i){
  $('#progress').style.width=((i+1)*100/recipe.length)+'%'
  $('#photo').src=pictures[s.pic]
  $('#photo').alt=s.title
- $('#instructions').innerHTML='<div class="stepTools">'+noteButton(s.id)+voiceButton()+'</div><div id="voiceMessage" role="status"></div>'+words(s,i)+noteLine(s.id)
+ $('#instructions').innerHTML='<div class="stepTools">'+noteButton(s.id)+'</div>'+words(s,i)+noteLine(s.id)
  refreshNotes()
  openKitchen()
  $('#stage').scrollTop=0;$('#instructions').scrollTop=0
@@ -1477,7 +1451,6 @@ function show(i){
  remember();resume();if(previous!==current)driveEdit("progress")
 }
 function leave(done=false){
- stopVoice()
  cancelGesture()
  if(immersive())toggleReadingMode()
  const target='#step'+current
@@ -1588,7 +1561,6 @@ $('#testSound').onclick=async()=>{
  else $('#soundHelp').textContent='Le navigateur bloque le son. Vérifie les autorisations audio du site.'
 }
 function announce(k){
- stopVoice()
  ringingKey=k
  $('#finishedTitle').textContent=clocks[k][1]
  $('#finishedText').textContent=clocks[k][3]
@@ -1643,7 +1615,7 @@ function buildPanel(focusKey){
  }).join('')||'<p>Aucun minuteur en cours. Les étapes chronométrées proposent une durée préréglée.</p>'
  soundState()
 }
-function openClocks(key){stopVoice();buildPanel(key);panel.showModal();panel.scrollTop=0}
+function openClocks(key){buildPanel(key);panel.showModal();panel.scrollTop=0}
 $('#clockRows').oninput=e=>{
  const input=e.target,k=input.dataset.min
  if(!k)return
@@ -1687,7 +1659,6 @@ function tick(){
 }
 // Le changement d’espace invalide aussi les vues masquées et les éditeurs.
 function switchSpace(next,user='',guide){
- stopVoice()
  if(!reader.hidden)leave()
  for(const id of ['#notebook','#resolvePanel','#clockPanel','#ring'])if($(id).open)$(id).close()
  stopSound();ringingKey=null
@@ -1767,135 +1738,6 @@ function openKitchen(){
 function closeKitchen(){wake();tick()}
 setInterval(tick,500)
 tick();screenStatus();soundState()
-
-// Écoute facultative en français, limitée au lecteur visible.
-const SpeechEngine=window.SpeechRecognition||window.webkitSpeechRecognition
-let listening=false,recognition=null,retryVoice=0,quickStops=0
-function voiceButton(){
- return '<button type="button" class="voiceTool" aria-pressed="'+listening+'">'+toolIcon('mic')+'<span>'+(listening?'Couper le micro':'Commandes vocales')+'</span></button>'
-}
-function voiceNotice(message){
- const box=$('#voiceMessage')
- if(box)box.textContent=message
-}
-function voiceState(on){
- listening=on
- const button=$('#instructions .voiceTool')
- if(button){
-  button.setAttribute('aria-pressed',String(on))
-  button.querySelector('span').textContent=on?'Couper le micro':'Commandes vocales'
- }
-}
-function stopVoice(message=''){
- clearTimeout(retryVoice)
- const previous=recognition
- recognition=null
- voiceState(false)
- if(previous)try{previous.abort()}catch{}
- voiceNotice(message)
-}
-function handleVoice(text){
- const cmd=text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()
- if(/^(coupe|arrete|desactive) (le )?(micro|microphone|commandes vocales)$/.test(cmd)){
-  stopVoice('Micro coupé.')
-  return
- }
- const next=/^(etape suivante|suivante?|passe a l etape suivante|avance)$/.test(cmd)
- const previous=/^(etape precedente|precedente?|reviens a l etape precedente|recule)$/.test(cmd)
- if(next||previous){
-  const destination=index+(next?1:-1)
-  if(destination<0||destination>=recipe.length)return voiceNotice(next?'Dernière étape.':'Première étape.')
-  show(destination)
-  return
- }
- const timer=cmd.match(/^(demarre|demarrer|lance|lancer|reprends?|reprendre|pause|mets?|mettre) (?:le )?(?:(premier|deuxieme|second|1er|1|2) )?(?:minuteur|chrono)(?: (un|deux|1|2))?( en pause)?$/)
- if(!timer)return voiceNotice('Commande non reconnue. Essaie « Étape suivante ».')
- const [,verb,before,after,paused]=timer
- const pause=verb==='pause'||!!paused, resume=/^repr/.test(verb)
- if(/^met/.test(verb)&&!paused)return voiceNotice('Dis « Mets le minuteur en pause ».')
- const keys=idsHere(),ordinal=before||after
- if(!keys.length)return voiceNotice('Aucun minuteur sur cette étape.')
- if(keys.length>1&&!ordinal)return voiceNotice('Précise « premier minuteur » ou « deuxième minuteur ».')
- const key=keys[/^(deuxieme|second|deux|2)$/.test(ordinal)?1:0]
- if(!key)return voiceNotice('Cette étape a un seul minuteur.')
- const phase=timers[key].phase
- if(phase==='done')return
- // Une reconnaissance répétée ne doit jamais inverser le dernier ordre.
- if((pause&&phase==='run')||(!pause&&resume&&phase==='pause')||(!pause&&!resume&&phase==='idle'))act(key,'toggle')
- const label={idle:'à démarrer',run:'en cours',pause:'en pause',done:'terminé'}
- voiceNotice(clocks[key][1]+' · '+label[timers[key].phase]+'.')
-}
-function voiceAllowed(){
- return !reader.hidden&&!document.hidden&&!document.querySelector('dialog[open]')
-}
-function startListening(){
- if(!listening||!voiceAllowed()){stopVoice();return}
- try{
-  const rec=new SpeechEngine()
-  recognition=rec
-  rec.lang='fr-FR'
-  rec.continuous=true
-  rec.interimResults=false
-  rec.maxAlternatives=1
-  let started=Date.now(),firstUnseen=0
-  rec.onstart=()=>{
-   if(rec!==recognition)return
-   started=Date.now()
-   voiceNotice('')
-  }
-  rec.onresult=e=>{
-   if(rec!==recognition||!voiceAllowed())return
-   for(let i=Math.max(firstUnseen,e.resultIndex||0);i<e.results.length;i++){
-    const result=e.results[i]
-    if(!result.isFinal||!result[0])continue
-    firstUnseen=i+1
-    quickStops=0
-    handleVoice(result[0].transcript)
-    if(!listening)break
-   }
-  }
-  rec.onerror=e=>{
-   if(rec!==recognition||e.error==='no-speech')return
-   const message={
-    'not-allowed':'Accès au micro refusé. Vérifie les autorisations du site.',
-    'service-not-allowed':'Le service vocal est bloqué dans ce navigateur.',
-    'audio-capture':'Micro indisponible. Vérifie ton appareil.',
-    'network':'Le service vocal est inaccessible. Vérifie ta connexion.',
-    'language-not-supported':'Le français est indisponible sur cet appareil.'
-   }
-   stopVoice(message[e.error]||'Écoute interrompue. Réactive le micro pour réessayer.')
-  }
-  rec.onend=()=>{
-   if(rec!==recognition)return
-   recognition=null
-   if(!listening||!voiceAllowed()){stopVoice();return}
-   quickStops=Date.now()-started<1800?quickStops+1:0
-   if(quickStops>=3){stopVoice('Le service vocal ne démarre pas. Réessaie dans un autre navigateur.');return}
-   retryVoice=setTimeout(startListening,400)
-  }
-  rec.start()
- }catch{stopVoice('Impossible d’activer le micro. Vérifie les autorisations du navigateur.')}
-}
-$('#instructions').addEventListener('click',e=>{
- if(!e.target.closest('.voiceTool'))return
- if(listening){stopVoice('Micro coupé.');return}
- $('#speechAvailable').hidden=!SpeechEngine
- $('#speechAlternative').hidden=!!SpeechEngine
- $('#speechHelp').showModal()
- $('#speechHelp').scrollTop=0
-})
-$('#startVoice').onclick=()=>{
- $('#speechHelp').close()
- if(!SpeechEngine||!voiceAllowed())return
- enableSound()
- quickStops=0
- voiceState(true)
- voiceNotice('Activation du micro…')
- startListening()
-}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&listening)stopVoice('Micro coupé en arrière-plan.')})
-window.addEventListener('pagehide',()=>stopVoice())
-
 
 // La vérification est effectuée par le service worker qui sert la recette.
 const offlineButton=$('#offlineInfo')
