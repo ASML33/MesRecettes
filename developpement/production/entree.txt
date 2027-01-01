@@ -1,5 +1,5 @@
 const publicSite='https://mesrecettes.rondolat.com'
-const routes=new Set(['connexion','compte','inscription','desinscription','lecteur','discussion','partages'].map(r=>'/api/'+r))
+const routes=new Set(['fiche','connexion','compte','inscription','desinscription','lecteur','discussion','partages'].map(r=>'/api/'+r))
 export default {
  async fetch(req,env){
   const u=new URL(req.url)

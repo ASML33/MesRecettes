@@ -1,3 +1,11 @@
+# Catalogue et fiche privée
+
+Construire depuis la branche dev avec `node production/construire.mjs` en indiquant le chemin de la copie de main. Le dossier ignoré `production/service/prive` est exclusivement destiné au Worker. Ne jamais le publier dans GitHub Pages. Conserver le routage de toutes les requêtes vers le Worker avant les fichiers statiques. Tester avec `node production/controle.mjs` et `python production/simulation.py CHEMIN_MAIN`.
+
+Le portail ne contient ni fiche ni illustration. Seul le propriétaire Google vérifié par le Worker obtient la fiche complète. Le fil historique est réservé au même compte. Le classement privé est initialisé sous Test → Desserts lors de la première lecture connectée du carnet de A. La fiche reste indépendante du dossier partagé et des recettes fictives DEV. Une réouverture nécessite le réseau. Les copies et l’historique de la publication antérieure ne sont pas effacés.
+
+Déployer le Worker de production avec ses variables conservées, vérifier les refus d’accès puis publier le portail. Pour un retour arrière, ne pas republier la version publique de la fiche.
+
 # Mise en production du 1er janvier 2027
 
 [Version publique 5fbb81c](https://github.com/ASML33/MesRecettes/commit/5fbb81c627d5b2fe85e8f54b7ce119328e5f2931) issue de la qualification DEV f54d17e. GitHub Pages a terminé le déploiement avec succès. La version antérieure est 100e651. Le domaine, le DNS, le client Web public, le marqueur Drive home et le service worker restent inchangés.
