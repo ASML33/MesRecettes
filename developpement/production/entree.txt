@@ -1,0 +1,23 @@
+const publicSite='https://mesrecettes.rondolat.com'
+const routes=new Set(['connexion','compte','inscription','desinscription','lecteur','discussion','partages'].map(r=>'/api/'+r))
+export default {
+ async fetch(req,env){
+  const u=new URL(req.url)
+  if(!config(env)||u.origin!==env.API_ORIGIN||u.search||!routes.has(u.pathname))return refus(404)
+  if(req.headers.get('origin')!==publicSite)return refus()
+  const headers={'Access-Control-Allow-Origin':publicSite,'Vary':'Origin','Access-Control-Allow-Methods':'POST','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Max-Age':'600','Cache-Control':'private, no-store'}
+  if(req.method==='OPTIONS')return new Response(null,{status:204,headers})
+  const cors=r=>{const out=new Response(r.body,r);for(const [k,v] of Object.entries(headers))out.headers.set(k,v);return out}
+  if(req.method!=='POST'||req.headers.get('content-type')?.split(';')[0]!=='application/json')return cors(refus())
+  if(!/^Bearer [^\s]{1,6000}$/.test(req.headers.get('authorization')||''))return cors(refus(401))
+  const n=Number(req.headers.get('content-length'))
+  if(!n||n>(u.pathname==='/api/partages'?100000:8192))return cors(refus(413,'Requête trop longue.'))
+  const ip=req.headers.get('CF-Connecting-IP')
+  const limite=u.pathname==='/api/lecteur'?env.LIMITE:env.REQUETES
+  if(!ip||!(await limite.limit({key:ip})).success)return cors(refus(429,'Réessaie dans une minute.'))
+  try{
+   const file=env.FILE_PROD.get(env.FILE_PROD.idFromName('mesrecettes-prod-v1'))
+   return cors(await file.fetch(req))
+  }catch{return cors(refus(503,'Service indisponible.'))}
+ }
+}

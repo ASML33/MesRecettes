@@ -1,0 +1,20 @@
+# Mise en production du 1er janvier 2027
+
+[Version publique 5fbb81c](https://github.com/ASML33/MesRecettes/commit/5fbb81c627d5b2fe85e8f54b7ce119328e5f2931) issue de la qualification DEV f54d17e. GitHub Pages a terminé le déploiement avec succès. La version antérieure est 100e651. Le domaine, le DNS, le client Web public, le marqueur Drive home et le service worker restent inchangés.
+
+La recette reste publique. Les fonctions connectées sont réservées au propriétaire A et au compte invité B. Le Worker mesrecettes-prod vérifie l’identité Google et utilise un Durable Object distinct pour les discussions et les copies de recettes partagées. La connexion unique revient sur /retour-google.html. Un client de bureau du projet de production permet au propriétaire d’autoriser séparément le registre privé. Aucun transfert des données DEV.
+
+## Vérifications
+
+- Simulation Chrome des parcours de production à 320, 390, 580, 720, 761 et 1 366 pixels.
+- Registre de production relu après renouvellement Google. Prérequête du site acceptée, requête sans identité refusée et origine DEV refusée.
+- Dix ressources HTTPS conformes, dont la page principale, la politique de confidentialité et le retour Google.
+- PC réel, A connecté puis synchronisé, discussion initialement vide. Session du site déconnectée. B a atteint le consentement Drive, annulé avant octroi. Aucune inscription de B en production pendant ce contrôle. Il reste à valider son premier accès et son inscription, puis le parcours mobile sur le domaine public.
+
+## Maintenance
+
+Depuis developpement, exécuter node production/construire.mjs avec le chemin absolu d’une copie de main réservée à la préparation. Vérifier le diff et exécuter python production/simulation.py avec le même chemin et CHROMIUM configuré. Le service généré utilise production/wrangler.jsonc. Les déploiements ultérieurs du Worker doivent préserver ses secrets. Ne jamais déposer d’identifiants privés dans le dépôt.
+
+Le script installer.mjs sans argument vérifie uniquement la disponibilité de la configuration locale. Pour initialiser le registre ou renouveler son autorisation, passer les adresses A et B puis, si nécessaire, le chemin du fichier OAuth de bureau. Ne pas le relancer lors d’une simple mise à jour de la recette.
+
+En cas de retour arrière, restaurer sur main les fichiers de la version précédente par un nouveau commit. Préserver le registre, les carnets et les discussions.
