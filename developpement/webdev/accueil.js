@@ -1,4 +1,5 @@
 import {ouvrirDrive,cleRecette,clePersonnelle,cheminsPartages} from './drive-personnel.js'
+import {commandes,details,signature,voir,lienPublic,actualiser} from './fiches.js'
 import {groupesRecus} from './carnet.js'
 import {categories,recevoirClassement} from './categories.js'
 import {suiviRecettes} from './progression.js'
@@ -103,6 +104,8 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   if((data.classement||'')!==avant)throw Error()
   const relu=await drive.enregistrer({...data,classement:json})
   if(session()===s)retenir(s,relu)
+  try{await actualiser(s,relu)}
+  catch{if(session()===s)alert('Classement enregistré. Dans Partage, actualise les accès pour transmettre le classement.')}
   if(drive.lecteurs.length&&JSON.stringify(await cheminsPartages(avant,data.recettes))!==
      JSON.stringify(await cheminsPartages(json,data.recettes))){
    try{
@@ -133,6 +136,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    installerSuivi(carte,r.id,r.titre,r.etapes)
   }
   r.coeur.onclick=()=>basculer(r)
+  signature(r.carte.querySelector('.textePlat')||r.carte,'MesRecettes')
  }
  const plus=$('plusAccueil'),popup=$('chargementAccueil')
  let fiches=[],limite=10,lectureActive=false,pagePrete=document.readyState==='complete'
@@ -140,7 +144,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   popup.hidden=!rayon||pagePrete&&!lectureActive&&!reprise()
  }
  addEventListener('load',()=>{pagePrete=true;chargement()},{once:true})
- addEventListener('finRepriseCuisine',chargement)
+ addEventListener('finRepriseCuisine',()=>{chargement();if(location.hash.startsWith('#fiche=')&&!$('ficheLecture').open)navigation()})
  plus.onclick=()=>{limite+=10;afficher()}
  function afficher(){
   const utilises=new Set()
@@ -169,12 +173,20 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    if(!f.li){
     f.li=document.createElement('li')
     f.li.textContent=f.titre
+    if(f.perso)commandes(f.li,session(),f)
+    if(f.discussion?.etapes){
+     const voirFiche=document.createElement('button')
+     voirFiche.textContent='Voir la fiche'
+     voirFiche.onclick=()=>voir(f.discussion,f.auteur)
+     f.li.append(voirFiche)
+    }
     if(f.discussion)f.li.append(discussion().bouton(f.discussion,true))
     if(f.id)installerSuivi(f.li,f.id,f.titre)
    }
    if(!f.li.parentNode)f.liste.insertBefore(f.li,precedent?.parentNode===f.liste?precedent.nextSibling:f.liste.firstChild)
    precedent=f.li
    classement.classer(f.li,f.cle,f.titre)
+   if((f.perso||f.auteur)&&!f.li.querySelector('.signatureFiche'))signature(f.li,f.auteur||session()?.surnom||'Moi')
   }
   for(const g of autres.children)g.hidden=!!(g.matches('ul')||g.querySelector('ul'))&&!g.querySelector('li')
   plus.hidden=nombre<=limite
@@ -195,8 +207,9 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   signal.throwIfAborted()
   if(!c.profil||c.email?.toLowerCase()!==s.email.toLowerCase()||!['membre','admin','superadmin'].includes(c.role))
    throw Error('inscription')
-  const drive=await ouvrirDrive({jeton:s.token,profil:c.profil,origine:location.origin,signal,creer,avecClassement:true,lectureImmediate})
-  return {drive,relais:(action,data={})=>api('partages',{action,...data})}
+  s.surnom=c.surnom
+  const drive=await ouvrirDrive({avecFiches:true,jeton:s.token,profil:c.profil,origine:location.origin,signal,creer,avecClassement:true,lectureImmediate})
+  return {drive,relais:(action,data={})=>action==='recues'?api('diffusion',{action}):api('partages',{action,...data})}
  }
 
  function erreur(e,s){
@@ -206,8 +219,8 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   relire.hidden=false
  }
  // Cache limité aux fiches privées de la session. Les partages sont toujours relus.
- function retenir(s,{classement,recettes,favoris}){
-  cache={s,classement,recettes,favoris}
+ function retenir(s,{classement,recettes,favoris,fiches}){
+  cache={s,classement,recettes,favoris,fiches}
  }
  function remplir(data){
   classement.charger(data.classement)
@@ -220,8 +233,9 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   const liste=document.createElement('ul')
   if(!favorisSeuls)liste.className='personnelles'
   const index=new Map(data.classement?JSON.parse(data.classement).choix:[])
+  const privees=details(data)
   const lignesPrivees=await Promise.all(titres.map(async titre=>({
-   titre,liste,cle:favorisSeuls?await cleRecette('#favoris','Ingrédients',titre):await clePersonnelle(titre,index),
+   titre,liste,perso:!favorisSeuls,secrete:privees.some(r=>r.titre===titre&&r.secrete),cle:favorisSeuls?await cleRecette('#favoris','Ingrédients',titre):await clePersonnelle(titre,index),
    id:favorisSeuls?null:await cleRecette('#personnelles',null,titre)
   })))
   signal.throwIfAborted()
@@ -271,7 +285,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    let drive,relais,data,partages
    if(rapide)data=cache
    else{
-    const espaceLu=await espace(s,signal,!restaurer&&rayon!=='#publiques',true)
+    const espaceLu=await espace(s,signal,['#personnelles','#toutes','#partagees'].includes(rayon)||!restaurer&&rayon!=='#publiques',true)
     drive=espaceLu.drive
     relais=espaceLu.relais
     if(!drive){lecture='';classement.charger();afficher();return}
@@ -360,7 +374,8 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
  function navigation(){
   const hash=location.hash||defaut,avant=rayon
   bascule(false)
-  rayon=liens.find(a=>a.hash===hash)?.hash
+  rayon=hash.startsWith('#fiche=')?defaut:liens.find(a=>a.hash===hash)?.hash
+  if(hash.startsWith('#fiche=')&&!reprise())lienPublic(hash.slice(7),session(),connecter)
   if(rayon&& !$('reader').hidden)$('exit').click()
   main.classList.toggle('enAccueil',!!rayon)
   bloc.hidden=!rayon
@@ -383,6 +398,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
  addEventListener('hashchange',navigation)
  addEventListener('compteCuisine',()=>{
   cache=null;attente=null;restauration=false
+  if(location.hash.startsWith('#fiche='))lienPublic(location.hash.slice(7),session(),connecter)
   classement.fermer();reset()
   if(rayon)montrer(connue(location.hash)?location.hash:defaut)
   charger(null,!location.hash)

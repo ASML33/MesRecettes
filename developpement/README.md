@@ -1,5 +1,18 @@
 # MesRecettes · Plan de travail DEV
 
+## Compte, fiches et partage sur DEV
+
+Cette section et [la règle de désinscription](DESINSCRIPTION-DEV.md) remplacent les consignes antérieures sur ces points. Version réservée à l’interface /cuisine/ du Worker DEV.
+
+- Connexion Google puis, à la première inscription ou en l’absence de surnom, choix obligatoire d’un surnom unique. Le surnom signe les fiches et permet les invitations sans afficher l’adresse du destinataire. Un rappel rouge indique la case Drive si Google la propose.
+- Tableau de bord pour les titres, le carnet privé et les fiches reçues. « Ma fiche » sur la carte personnelle permet de compléter les ingrédients et la préparation, une ligne par étape. Les fiches sont identifiées par leur titre dans le carnet actuel. Changer un titre dans le tableau de bord crée une autre entrée. Les titres doivent être distincts.
+- « Nouvelle fiche secrète » crée une fiche exclue de la diffusion dès le départ. Passer une fiche partagée en secret coupe ses liens et sa diffusion. Retirer d’abord les anciens accès Drive directs. Les détails sont conservés dans le dossier privé Profil. Le stockage actuel limite ces détails à 48 000 caractères au total et 100 étapes par fiche.
+- Partage → Accès accordés ou Donner accès. Un accès au carnet couvre les recettes actuelles et futures hors secrets. Les nouveaux accès passent par le relais DEV qui diffuse les versions courantes filtrées. Les anciens partages Drive restent listés séparément. La croix retire l’accès indiqué. En cas d’échec de synchronisation, utiliser « Actualiser les partages ».
+- Le symbole sur une carte personnelle propose une invitation nominative ou un lien révocable. Un visiteur ayant ce lien peut lire une fiche et le surnom, sans accès aux notes. Le menu natif de l’appareil propose les applications disponibles. Les boutons externes ouvrent une rédaction, sans envoi automatique.
+- Seuls les membres autorisés à lire la recette peuvent participer à la discussion générale ou par étape. Tous ces membres, y compris les futurs lecteurs, peuvent lire les contributions. Seul leur auteur peut les modifier. Le masquage par l’œil reste individuel.
+- Qualification locale avec Worker simulé et Chrome aux largeurs 320, 390 et 1366 pixels. À vérifier sur appareils réels avec deux comptes avant toute adaptation en production. La production nécessite ses propres routes, ressources et contrôles d’accès. Ne pas promouvoir le générateur DEV tel quel.
+
+
 ## Interface principale sur DEV
 
 [Ouvrir la recette DEV](https://mesrecettes-dev.laurent-068.workers.dev/cuisine/) · **Mon compte → Mes recettes et partages**. Voir le [parcours et les résultats des deux comptes](tests/CUISINE-DEV.md) et l’[étude des notes partagées](tests/NOTES-PARTAGEES.md). Le tableau de test reste à la racine du Worker.

@@ -16,6 +16,11 @@ export function inscription(liste,identite,demande) {
   verifier(demande.confirmer===true,400,'Confirme ton inscription.')
   return inscrireCompte(liste,identite,demande.surnom,demande.visible)
 }
+const cleNom=s=>s.trim().normalize('NFC').toLowerCase()
+function verifierNom(liste,sub,nom){
+  verifier(typeof nom==='string'&&nom.trim().length&&nom.length<=32&&!/[@\x00-\x1f\x7f]/.test(nom),400,'Choisis un surnom de 1 à 32 caractères, sans @.')
+  verifier(!liste.some(m=>m.sub!==sub&&cleNom(m.surnom)===cleNom(nom)),409,'Ce surnom est déjà pris.')
+}
 export function inscrireCompte(liste,identite,nom='',visible=false) {
   const {sub,email}=identite
   verifier(typeof sub==='string' && sub.length && typeof email==='string' &&
@@ -23,7 +28,10 @@ export function inscrireCompte(liste,identite,nom='',visible=false) {
   verifier(typeof nom==='string' && nom.length<=32 && !/[\x00-\x1f\x7f]/.test(nom))
   const actuel=liste.find(m=>m.sub===sub)
   verifier(!actuel?.suspendu,403,'Compte suspendu.')
-  if(actuel)return liste
+  if(actuel?.surnom?.trim())return liste
+  verifier(nom.trim(),428,'Choisis ton surnom MesRecettes.')
+  verifierNom(liste,sub,nom)
+  if(actuel)return liste.map(m=>m===actuel?{...m,surnom:nom.trim(),version:m.version+1}:m)
   return [...liste,{id:crypto.randomUUID(),sub,email,surnom:nom.trim(),inscrit:new Date().toISOString(),
     ...(visible?{visible:true}:{}),admin:false,suspendu:false,version:1}]
 }
@@ -34,7 +42,7 @@ export function preferences(liste,sub,demande){
   verifier(m.version===demande.version,409,'Profil modifié. Recharge la page.')
   const {surnom,visible}=demande
   verifier(typeof surnom==='string'&&surnom.length<=32&&!/[\x00-\x1f\x7f]/.test(surnom)&&typeof visible==='boolean')
-  verifier(!visible||surnom.trim(),400,'Choisis un surnom avant d’activer la recherche.')
+  verifierNom(liste,sub,surnom)
   if(m.surnom===surnom.trim()&&!!m.visible===visible)return liste
   return liste.map(x=>x===m?{...m,surnom:surnom.trim(),visible,version:m.version+1}:x)
 }

@@ -23,7 +23,7 @@ function labo(){
   }
 }
 async function creer(api){
-  await api('chef','inscription',accord)
+  await api('chef','inscription',{...accord,surnom:'Chef'})
   await api('alice','inscription',accord)
   return (await api('chef','membres')).membres[1]
 }

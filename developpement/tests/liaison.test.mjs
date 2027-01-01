@@ -87,7 +87,7 @@ test('Moteur Cloudflare local, jetons signés de test, deux comptes et modificat
   const appel=async(j,route,body={})=>{
     const contenu=JSON.stringify(body)
     const r=await mf.dispatchFetch(origine+'/api/'+route,{method:'POST',headers:{Origin:origine,
-      'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.3',Authorization:'Bearer '+j},body:contenu})
+      'Content-Type':'application/json','CF-Connecting-IP':j===b||j===preuveB?'192.0.2.4':'192.0.2.3',Authorization:'Bearer '+j},body:contenu})
     const resultat=await r.text()
     assert.ok(resultat.startsWith('{'),resultat.slice(0,200))
     return {code:r.status,...JSON.parse(resultat)}
@@ -101,18 +101,20 @@ test('Moteur Cloudflare local, jetons signés de test, deux comptes et modificat
   assert.equal((await appel(b,'connexion',{nonce})).code,401)
   assert.equal((await appel(await token('test',{nonce}),'connexion',{nonce})).code,401)
   assert.equal(registre().length,0)
-  assert.equal((await appel(preuve,'connexion',{nonce})).email,'chef@example.invalid')
+  assert.equal((await appel(preuve,'connexion',{nonce})).code,428)
+  assert.equal(registre().length,0)
+  assert.equal((await appel(preuve,'connexion',{nonce,surnom:'Cuisine A'})).email,'chef@example.invalid')
   assert.equal((await appel(a,'compte')).inscrit,true)
   assert.equal(registre().length,1)
-  const connexions=await Promise.all([appel(preuveB,'connexion',{nonce}),appel(preuveB,'connexion',{nonce})])
+  const connexions=await Promise.all([appel(preuveB,'connexion',{nonce,surnom:'Cuisine B'}),appel(preuveB,'connexion',{nonce,surnom:'Cuisine B'})])
   assert.deepEqual(connexions.map(r=>r.code),[200,200])
   assert.equal(registre().length,2)
   const ficheB=registre().find(m=>m.sub==='test')
   assert.equal(ficheB.admin,false)
-  assert.equal(ficheB.surnom,'')
+  assert.equal(ficheB.surnom,'Cuisine B')
   assert.ok(!ficheB.visible)
   const versionRegistre=liste.get(ids.registre.id).version
-  await appel(preuveB,'connexion',{nonce})
+  await appel(preuveB,'connexion',{nonce,surnom:'Cuisine B'})
   assert.equal(liste.get(ids.registre.id).version,versionRegistre)
   assert.equal((await appel(preuve,'connexion',{nonce:crypto.randomUUID()})).code,401)
   assert.equal((await appel(preuve,'connexion',{})).code,400)
@@ -134,8 +136,9 @@ test('Moteur Cloudflare local, jetons signés de test, deux comptes et modificat
   assert.equal(second.role,'membre')
   assert.equal(second.inscrit,true)
   assert.equal(second.visible,false)
-  for(const j of [a,b])assert.equal((await appel(j,'inscription',{action:'preferences',surnom:'Démo',visible:false,version:1})).code,200)
-  assert.equal((await appel(a,'lecteur',{surnom:'Démo'})).code,404)
+  assert.equal((await appel(a,'inscription',{action:'preferences',surnom:'Cuisine B',visible:false,version:1})).code,409)
+  assert.equal((await appel(b,'inscription',{action:'preferences',surnom:'Démo',visible:false,version:1})).code,200)
+  assert.equal((await appel(a,'lecteur',{surnom:'Absent'})).code,404)
   assert.equal((await appel(b,'desinscription',{confirmer:true})).code,200)
   assert.equal((await appel(b,'compte')).role,'visiteur')
   assert.equal((await appel(b,'lecteur',{surnom:'Démo'})).code,403)
@@ -155,6 +158,36 @@ test('Moteur Cloudflare local, jetons signés de test, deux comptes et modificat
   const {fil,chemin}=(await appel(b,'partages',lecture)).recettes[0]
   assert.deepEqual(chemin,['Entrées','Froides'])
   const poster={action:'ecrire',fil,id:crypto.randomUUID(),requete:crypto.randomUUID(),texte:'Essai',version:0,etape:0}
+  const fiche={titre:'Crème',ingredients:'Lait',etapes:['Chauffer','Servir'],chemin:['Dessert']}
+  const partager=(j,d)=>appel(j,'diffusion',d)
+  const publicLien=async code=>{
+    const r=await mf.dispatchFetch(origine+'/api/lien',{method:'POST',headers:{Origin:origine,
+      'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.3'},body:JSON.stringify({code})})
+    return {status:r.status,...await r.json()}
+  }
+  const individuel=await partager(a,{action:'lien',fiches:[fiche]})
+  assert.equal(individuel.code,200,JSON.stringify(individuel))
+  const lien=individuel.items[0].code
+  const prive=individuel.items[0].fil
+  const lu=await publicLien(lien)
+  assert.deepEqual(lu,{status:200,titre:fiche.titre,ingredients:'Lait',etapes:fiche.etapes,auteur:'Cuisine A'})
+  assert.equal((await partager(b,{action:'fermer',code:lien})).code,404)
+  const ecriture={...poster,fil:prive,etape:2}
+  assert.equal((await appel(b,'discussion',ecriture)).code,403)
+  assert.equal((await appel(b,'discussion',{...ecriture,code:lien})).code,200)
+  assert.equal((await appel(b,'discussion',{...ecriture,code:lien,etape:3})).code,400)
+  assert.equal((await appel(a,'discussion',{...ecriture,version:1})).code,403)
+  assert.equal((await partager(a,{action:'fermer',code:lien})).code,200)
+  assert.equal((await publicLien(lien)).status,404)
+  assert.equal((await appel(b,'discussion',{...ecriture,code:lien})).code,403)
+  const acces=await partager(a,{action:'inviter',dest:'Atelier B',fiches:[fiche]})
+  assert.equal(acces.code,200)
+  assert.ok(!JSON.stringify(acces).includes(second.email))
+  assert.equal((await partager(b,{action:'recues'})).groupes[0].recettes[0].titre,'Crème')
+  await partager(a,{action:'priver',titre:fiche.titre})
+  assert.deepEqual((await partager(b,{action:'recues'})).groupes,[])
+  await partager(a,{action:'retirer',id:acces.acces[0].id})
+  const lienB=(await partager(b,{action:'lien',fiches:[fiche]})).items[0].code
   const filB=()=>appel(b,'discussion',{action:'lire',fil,depuis:0,vue:0})
   assert.equal((await appel(b,'discussion',poster)).code,200)
   assert.equal((await filB()).notes[0].moi,true)
@@ -164,8 +197,10 @@ test('Moteur Cloudflare local, jetons signés de test, deux comptes et modificat
   assert.equal((await appel(b,'partages',lecture)).valeur,'Tarte')
   assert.equal((await appel(a,'desinscription',{confirmer:true})).code,403)
   assert.equal((await appel(b,'desinscription',{confirmer:true})).code,200)
+  assert.equal((await publicLien(lienB)).status,404)
+  assert.ok(!registre().some(m=>m.surnom==='Atelier B'))
   assert.equal((await appel(b,'compte')).role,'visiteur')
-  assert.equal((await appel(preuveB,'connexion',{nonce})).code,200)
+  assert.equal((await appel(preuveB,'connexion',{nonce,surnom:'Cuisine B'})).code,200)
   assert.equal((await appel(b,'partages',lecture)).code,403)
   assert.equal((await appel(a,'partages',{action:'effacer'})).efface,true)
   assert.equal((await appel(b,'partages',lecture)).code,403)
@@ -173,7 +208,7 @@ test('Moteur Cloudflare local, jetons signés de test, deux comptes et modificat
   assert.equal((await appel(b,'discussion',{...poster,version:1})).code,403)
   const cible=(await appel(a,'membres')).membres.find(m=>m.role==='membre')
   assert.equal((await appel(a,'gestion',{id:cible.id,version:cible.version,action:'nommer'})).code,200)
-  assert.equal((await appel(preuveB,'connexion',{nonce})).code,200)
+  assert.equal((await appel(preuveB,'connexion',{nonce,surnom:'Cuisine B'})).code,200)
   assert.equal((await appel(b,'compte')).role,'admin')
   assert.equal((await appel(b,'membres')).code,403)
   const r=await appel(b,'edition',{action:'ajouter',titre:'Test',resume:'Brouillon DEV'})
@@ -184,7 +219,7 @@ test('Moteur Cloudflare local, jetons signés de test, deux comptes et modificat
   assert.deepEqual(resultats.map(r=>r.code).sort(),[200,409])
   assert.equal(data.get(ids.catalogue.id).liste[0].version,2)
   assert.equal((await appel(a,'gestion',{id:cible.id,version:cible.version+1,action:'suspendre'})).code,200)
-  assert.equal((await appel(preuveB,'connexion',{nonce})).code,403)
+  assert.equal((await appel(preuveB,'connexion',{nonce,surnom:'Cuisine B'})).code,403)
   assert.equal((await appel(b,'compte')).role,'suspendu')
   liste.get(ids.registre.id).shared=true
   assert.equal((await appel(preuve,'connexion',{nonce})).code,503)

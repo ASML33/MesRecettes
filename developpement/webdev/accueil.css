@@ -107,7 +107,27 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
  .textePlat{padding:21px}.textePlat h2{margin:12px 0}.textePlat p{font-size:1rem}
  .voirPlat{display:flex}
 }
+.aideGoogle{color:#aa1d2c;font-weight:650;line-height:1.45}
+.aideGoogle:has(+ #connectDrive[hidden]){display:none}
+#accountActions #showSync{color:#126040;background:#e6f4e9;font-weight:700}
+.partageUI{padding:1.3rem;overflow-wrap:anywhere;max-height:88dvh}
+.partageUI h2{font-size:1.65rem;line-height:1.15}
+.partageUI :is(button,input:not([type=checkbox]),textarea){border:1px solid #becdc3;border-radius:16px;padding:11px 14px;max-width:100%;margin:5px 0}
+.partageUI :is(input:not([type=checkbox]),textarea,form button){width:100%;display:block}
+.partageUI textarea{resize:vertical;font:inherit}
+.partageUI nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+.partageUI [aria-pressed=true],.partageUI .primary{background:#164f40;color:white}
+.partageUI [hidden]{display:none!important}
+.partageUI [role=status]:not(:empty){padding:12px;background:#edf4ee;border-radius:14px}
+.ligneAcces{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #dfe5dc;padding:6px 0}
+.ligneAcces button{color:#ab1a32;font-size:1.5rem;line-height:1;min-width:44px;background:white}
+.signatureFiche{display:block;flex-basis:100%;width:100%;text-align:right;font-size:.81rem;color:#48675d;margin-top:12px;order:12}
+#contenuLecture p{white-space:pre-line}
+#autresPlats .partagerFiche{padding:10px;border-radius:50%;display:inline-grid;place-items:center}
 #accountActions #menuQuitter,#depart #confirmerDepart{color:#a51628;border:1px solid #ca7781;background:#fff6f5;justify-content:center;margin-top:8px}
+#ficheLecture:has(#editionFiche:not([hidden])){flex-direction:column}
+#ficheLecture[open]:has(#editionFiche:not([hidden])){display:flex}
+#ficheLecture:has(#editionFiche:not([hidden])) #contenuLecture{display:contents}
 #depart{padding:1.2rem;max-width:min(92vw,29rem)}
 #depart button{padding:.75rem 1rem;border-radius:1.5rem}
 #depart button[hidden]{display:none}

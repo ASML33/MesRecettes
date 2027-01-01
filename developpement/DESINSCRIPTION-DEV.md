@@ -1,17 +1,17 @@
 # Désinscription du carnet DEV
 
-Dans le menu du compte, « Me désinscrire de MesRecettes » présente l’adresse et les dossiers avant toute mutation. Annuler laisse la session et les données intactes. Le propriétaire du registre est protégé.
+## Règle actuelle
 
-Les deux dossiers DEV peuvent être déplacés dans un emplacement privé de Mon Drive. La recherche utilise les marqueurs de l’application et les identifiants. Conserver les sous-dossiers internes ensemble. Un accès partagé hérité sur la racine est refusé pour protéger les données.
+Dans **Profil → Désinscription de MesRecettes**, vérifier l’adresse et confirmer. Le propriétaire du registre est protégé. L’annulation conserve la session.
 
-La confirmation contrôle à nouveau le compte, les dossiers et les lecteurs. Elle retire les lecteurs du dossier de recettes personnel, met les racines à la corbeille avec leur contenu, relit leur état, retire l’inscription et les partages du relais, puis révoque l’autorisation Google du projet DEV et déconnecte le navigateur. Les discussions déjà publiées restent conservées. Les permissions Drive accordées par des tiers sur leurs propres dossiers restent sous leur contrôle. Une nouvelle connexion explicite recrée une inscription.
+Les deux dossiers Drive restent en place, avec progression, fiches, notes privées et favoris. Le navigateur retire les anciens lecteurs Drive du sous-dossier de recettes. Le Worker retire l’inscription et son surnom, révoque les liens et accès MesRecettes, retire le compte des destinataires et anonymise ses contributions publiées. Les copies déjà effectuées par les destinataires ne peuvent pas être reprises. Les autorisations accordées par des tiers sur leur propre Drive restent gérées par ces tiers.
 
-En cas d’erreur avant confirmation du registre, le navigateur tente de restaurer les dossiers déjà mis à la corbeille. Les accès retirés ne sont pas automatiquement rétablis. Vérifier la corbeille et le compte Google en cas d’interruption. Le projet OAuth et les marqueurs de ce parcours sont réservés à DEV.
+Le navigateur demande ensuite à Google la révocation des autorisations DEV et vérifie le refus de l’ancien accès. Si cette vérification est indisponible, le message final le précise. Une nouvelle inscription requiert le choix d’un surnom. Aucun dossier précédemment mis à la corbeille n’est restauré automatiquement.
 
-## Qualification
+Les racines de progression et du carnet peuvent être déplacées dans un emplacement privé de Mon Drive. Garder les sous-dossiers internes ensemble.
 
-- 40 tests Node réussis, avec refus du propriétaire, panne simulée du second déplacement à la corbeille, restauration, contrôle des droits et refus de lecture du relais après réinscription.
-- Parcours simulés sous Chrome aux largeurs 320, 390 et 1366 pixels.
-- Compte réel B sur PC, Worker DEV 6352ca79-8a3e-4e26-a169-792633794d17. Annulation puis synchronisation vérifiées. Déplacement depuis Drive de l’espace personnel dans Cuisine DEV, rechargement sans réglage et progressions conservées à 2/3 et 1/3. Retour à l’emplacement initial avant la désinscription.
-- Après confirmation, les deux dossiers sont visibles séparément dans la corbeille Drive. Le registre relu indique un visiteur sans inscription. Google a accepté la révocation et refusé l’ancien accès (401). Session fermée après rechargement. B laissé désinscrit sur DEV.
-- Aucun test sur appareil Android physique pour ce lot. Aucun déploiement de production.
+## Historique de qualification
+
+La version précédente plaçait les deux dossiers à la corbeille. Après le contrôle PC, l’utilisateur a confirmé sur Android avec B la réinscription automatique, la désinscription avec ses cinq contrôles et la déconnexion persistante après actualisation. Ces essais concernent uniquement l’ancienne règle.
+
+Le nouveau parcours a été testé en simulation avec vérification de l’intégrité du contenu Drive avant et après désinscription. Refaire le cycle réel avec des données d’essai, vérifier le retour de la progression et de la fiche après une nouvelle inscription, puis vérifier que les anciens liens restent refusés.

@@ -4,6 +4,7 @@ import {Refus} from '../api/catalogue.mjs'
 import {inscrireCompte} from '../api/membres.mjs'
 import {partages} from '../api/partages.mjs'
 import {discussion} from '../api/discussions.mjs'
+import {diffusion,chercher,consulter,depart} from '../api/diffusion.mjs'
 import {clientDev,origineDev,stockage,oauth} from './drive.mjs'
 
 const repondre=(data,status=200)=>Response.json(data,{status,headers:{
@@ -20,14 +21,18 @@ export class CoordinationDev extends DurableObject {
     const env=this.env
     if(!config(env) || new URL(req.url).origin!==env.DEV_ORIGIN)return refus()
     const jeton=req.headers.get('authorization')?.match(/^Bearer ([^\s]+)$/)?.[1]
-    if(!jeton)return refus(401,'Connecte-toi avec ton compte de test.')
+    const publicLien=new URL(req.url).pathname==='/api/lien'
+    if(!jeton&&!publicLien)return refus(401,'Connecte-toi avec ton compte de test.')
     try{
       const chemin=new URL(req.url).pathname
-      const nonce=chemin==='/api/connexion'?(await req.json().catch(()=>null))?.nonce:undefined
+      const connexion=chemin==='/api/connexion'?await req.json().catch(()=>null):null
+      const nonce=connexion?.nonce
       if(chemin==='/api/connexion'&&(typeof nonce!=='string'||!/^[a-f0-9-]{36}$/.test(nonce)))return refus(400)
-      const identite=await identiteGoogle(jeton,env.GOOGLE_CLIENT_ID,undefined,nonce)
-      if(!identite.email || (identite.sub!==env.OWNER_SUB &&
-        identite.email.toLowerCase()!==env.TEST_EMAIL?.toLowerCase()))return refus(403,'Compte hors du groupe de test.')
+      const code=publicLien?(await req.json().catch(()=>null))?.code:null
+      if(publicLien)await chercher(this.ctx.storage,code)
+      const identite=publicLien?null:await identiteGoogle(jeton,env.GOOGLE_CLIENT_ID,undefined,nonce)
+      if(!publicLien&&(!identite.email || (identite.sub!==env.OWNER_SUB &&
+        identite.email.toLowerCase()!==env.TEST_EMAIL?.toLowerCase())))return refus(403,'Compte hors du groupe de test.')
       if(chemin==='/api/connexion'&&!identite.at_hash)return refus(401)
       if(chemin==='/api/verification'){
         if(!env.TURNSTILE_SECRET || !env.TURNSTILE_SITE)return refus(503,'Turnstile non configuré.')
@@ -49,9 +54,15 @@ export class CoordinationDev extends DurableObject {
           const outils={STAGE:'dev',OWNER_SUB:env.OWNER_SUB,DEV_ORIGIN:env.DEV_ORIGIN,
             GOOGLE_CLIENT_ID:env.GOOGLE_CLIENT_ID,REGISTRE:stockage(this.token,ids,'registre',send),
             CATALOGUE:stockage(this.token,ids,'catalogue',send)}
+          if(publicLien)return repondre(await consulter(this.ctx.storage,code,await outils.REGISTRE.lire(),env.OWNER_SUB))
+          if(chemin==='/api/diffusion'){
+            const demande=await req.json().catch(()=>null)
+            if(!demande?.action)return refus(400)
+            return repondre(await diffusion(this.ctx.storage,identite,env.OWNER_SUB,await outils.REGISTRE.lire(),demande))
+          }
           if(chemin==='/api/connexion'){
             // Une authentification Google explicite uniquement. Une simple lecture ne réinscrit personne.
-            await outils.REGISTRE.transaction(liste=>inscrireCompte(liste,identite))
+            await outils.REGISTRE.transaction(liste=>inscrireCompte(liste,identite,connexion.surnom))
             const {email,at_hash,exp}=identite
             return repondre({email,at_hash,exp})
           }
@@ -70,6 +81,7 @@ export class CoordinationDev extends DurableObject {
           const resultat=await serveur(async()=>identite)(req,outils)
           if(chemin==='/api/desinscription' && resultat.ok){
             const stock=this.ctx.storage
+            await depart(stock,identite)
             await stock.delete('carnet:'+identite.sub)
             for(const [cle,c] of await stock.list({prefix:'carnet:'})){
               const lecteurs=c.lecteurs.filter(x=>x.toLowerCase()!==identite.email.toLowerCase())
@@ -110,9 +122,9 @@ export default {
     if(!u.pathname.startsWith('/api/'))return env.ASSETS.fetch(req)
     if(req.method!=='POST' || req.headers.get('origin')!==u.origin || u.search ||
       req.headers.get('content-type')?.split(';')[0]!=='application/json')return refus()
-    if(!/^Bearer [^\s]{1,6000}$/.test(req.headers.get('authorization')||''))return refus(401)
+    if(u.pathname!=='/api/lien'&&!/^Bearer [^\s]{1,6000}$/.test(req.headers.get('authorization')||''))return refus(401)
     const n=req.headers.get('content-length')
-    if(!n || Number(n)>(u.pathname==='/api/partages'?100000:8192))return refus(413,'Requête trop longue.')
+    if(!n || Number(n)>(['/api/partages','/api/diffusion'].includes(u.pathname)?100000:8192))return refus(413,'Requête trop longue.')
     if(u.pathname==='/api/contact')return refus(404,'Messagerie désactivée en DEV.')
     const ip=req.headers.get('CF-Connecting-IP')
     const limite=['/api/verification','/api/lecteur'].includes(u.pathname)?env.LIMITE:env.REQUETES

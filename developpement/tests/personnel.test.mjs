@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {ouvrirDrive,cleRecette,clePersonnelle,cheminsPartages} from '../webdev/drive-personnel.js'
+import {selection,ouvrirDrive,cleRecette,clePersonnelle,cheminsPartages} from '../webdev/drive-personnel.js'
 import {preparer} from '../webdev/depart.js'
 import {choisirVue,recevoirClassement,retraitCategorie} from '../webdev/categories.js'
 
@@ -290,20 +290,37 @@ test('Concurrence, relecture et anciennes versions sans écrasement',async()=>{
   disques.A.push({...f[1],id:crypto.randomUUID()})
   await assert.rejects(a.lire(),/concurrentes/)
 })
-test('Départ B après déplacement, annulation, refus propriétaire, restauration sur panne et révocation finale',async()=>{
+test('La fiche secrète reste dans le profil Drive privé et ne passe ni dans les liens ni dans le carnet diffusé',async()=>{
+  const {ouvrir,disques,envoyer}=simulation()
+  const prive=()=>ouvrirDrive({profil:id('B'),jeton:'B',origine,envoyer,avecFiches:true,signal:new AbortController().signal})
+  const drive=await prive()
+  await drive.lire()
+  const data={...exemple('B'),recettes:'Crème\nTarte',fiches:JSON.stringify([
+    {titre:'Crème',secrete:true,ingredients:'secret',etapes:['secret']},
+    {titre:'Tarte',secrete:false,ingredients:'Fruits',etapes:['Cuire']}
+  ])}
+  await drive.enregistrer(data)
+  assert.deepEqual(await (await prive()).lire(),data)
+  assert.equal((await (await ouvrir('B')).lire()).fiches,undefined)
+  const fichier=disques.B.find(f=>f.appProperties.rubrique==='fiches')
+  assert.equal(fichier.parents[0],disques.B.find(f=>f.appProperties.rubrique==='profil'&&f.name==='Profil').id)
+  assert.deepEqual(await selection(data),[{titre:'Tarte',ingredients:'Fruits',etapes:['Cuire'],chemin:[]}])
+  await assert.rejects(selection(data,'Crème'))
+  assert.deepEqual(await selection(data,null,{acces:[],items:[{titre:'Crème'}]}),[])
+})
+test('Départ B après déplacement sans supprimer les dossiers ni la progression',async()=>{
   const {ouvrir,disques,envoyer}=simulation()
   const b=await ouvrir('B')
-  const perso=disques.B.find(f=>f.id===b.racine)
-  perso.parents=['ailleurs']
-  const cuisine={...perso,id:'cuisine-123',name:'Cuisine',appProperties:{mesrecettes:'cuisine-test-v1'}}
-  const s={abort:new AbortController(),token:'B',identite:'preuve',folder:cuisine.id,email:'b@example.invalid',ready:true}
+  await b.lire()
+  await b.enregistrer(exemple('B'))
+  disques.B[0].parents=['ailleurs']
+  const avant=structuredClone(disques.B)
+  const s={abort:new AbortController(),token:'B',identite:'preuve',folder:'cuisine-123',email:'b@example.invalid',ready:true}
   const compte={email:s.email,profil:id('B'),role:'superadmin',inscrit:true}
-  let panne=true
   const actions=[]
   const service=async(url,o)=>{
     if(url==='/api/compte')return Response.json(compte)
     if(url==='/api/desinscription'){
-      assert.equal(perso.trashed&&cuisine.trashed,true)
       actions.push('registre')
       Object.assign(compte,{role:'visiteur',inscrit:false})
       return Response.json(compte)
@@ -313,28 +330,18 @@ test('Départ B après déplacement, annulation, refus propriétaire, restaurati
       actions.push('google')
       return new Response()
     }
-    const u=new URL(url)
-    if(!compte.inscrit&&u.pathname==='/oauth2/v3/userinfo')return new Response(null,{status:401})
-    if(u.searchParams.get('q')?.includes('cuisine-test-v1'))return Response.json({files:[cuisine]})
-    const f=[perso,cuisine].find(x=>u.pathname.endsWith('/'+x.id))
-    if(!f)return envoyer(url,o)
-    if(o.method==='PATCH'){
-      if(f===cuisine&&panne)return new Response(null,{status:503})
-      f.trashed=JSON.parse(o.body).trashed
-      actions.push(f.trashed)
-    }
-    return Response.json(f)
+    assert.ok(!o.method||o.method==='GET')
+    if(!compte.inscrit)return new Response(null,{status:401})
+    return envoyer(url,o)
   }
   const plan=()=>preparer(s,'461961548322-simulation',()=>{},service,origine)
   await assert.rejects(plan(),/propriétaire/)
   compte.role='membre'
   const p=await plan()
   assert.deepEqual(actions,[])
-  await assert.rejects(p.executer(()=>assert.fail()))
-  assert.deepEqual(actions,[true,false])
-  panne=false
-  assert.match(await (await plan()).executer(()=>actions.push('fin')),/Ancien accès refusé/)
-  assert.deepEqual(actions,[true,false,true,true,'registre','google','fin'])
+  assert.match(await p.executer(()=>actions.push('fin')),/Ancien accès refusé/)
+  assert.deepEqual(actions,['registre','google','fin'])
+  assert.deepEqual(avant,disques.B)
 })
 test('Déplacer le dossier personnel privé conserve les identifiants et les données',async()=>{
   const {ouvrir,disques}=simulation()

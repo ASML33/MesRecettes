@@ -27,7 +27,14 @@ change('Créer le dossier</button>','Créer le dossier</button></details>')
 change('<dialog class="accountDialog" id="accountPanel"',(await readFile(new URL('./carnet.html',import.meta.url),'utf8'))+'<dialog class="accountDialog" id="accountPanel"')
 const accueil=process.argv.includes('--accueil')
 if(accueil){
- change('<button type="button" id="menuLogout">Déconnexion</button>','<button type="button" id="menuLogout">Déconnexion</button><button type="button" id="menuQuitter" aria-haspopup="dialog">Me désinscrire de MesRecettes</button>')
+ change('<button id="monCarnet" type="button" aria-haspopup="dialog">Mes recettes et partages</button>','<button id="monCarnet" type="button" aria-haspopup="dialog">Tableau de bord</button><button id="menuPartage" type="button" aria-haspopup="dialog">Partage</button>')
+ const sync=html.match(/<button type="button" id="showSync".*?<\/button>/)[0]
+ change(sync,'<button type="button" id="menuQuitter" aria-haspopup="dialog">Désinscription de MesRecettes</button>')
+ change('<button type="button" id="menuLogout">',sync.replace('Synchroniser','Synchronisation')+'<button type="button" id="menuLogout">')
+ html=html.replaceAll('Profil et synchronisation','Profil')
+ change('<button id="connectDrive"', `<p class="aideGoogle">Première connexion ? Si Google affiche une case pour accéder aux fichiers Google Drive que tu utilises avec MesRecettes, pense à la cocher.</p><button id="connectDrive"`)
+ change('Ta première connexion Google crée automatiquement ton compte MesRecettes.', 'À ta première connexion, choisis ton surnom MesRecettes. Il signera tes recettes et tes notes partagées et permettra de partager avec toi.')
+ change('</body>',(await readFile(new URL('./fiches.html',import.meta.url),'utf8'))+'</body>')
  change('<dialog id="notebook"',`<dialog class="accountDialog" id="depart" aria-labelledby="titreDepart">
  <div class="dlgHead"><h2 id="titreDepart">Me désinscrire</h2></div>
  <p id="etatDepart" role="status"></p>
@@ -50,7 +57,14 @@ if(accueil){
   if(parties[2].split(ancre).length!==2)throw Error('Ancre accueil inconnue '+ancre)
   parties[2]=parties[2].replace(ancre,()=>ancre+'\n '+suite)
  }
- injecter("$('#monCarnet').onclick=ouvrir",`import('/accueil.js?v=catalogue2').then(({initialiser})=>initialiser({
+ injecter("$('#monCarnet').onclick=ouvrir",`$('#menuPartage').onclick=async()=>{
+   returnToBadge()
+   const s=session
+   if(!s?.ready)return
+   try{const module=await import('/fiches.js');same(s);module.partagerCarnet(s)}
+   catch{alert('Partage indisponible.')}
+ }
+ import('/accueil.js?v=catalogue2').then(({initialiser})=>initialiser({
    session:()=>session?.ready?session:null,reprise:()=>restoring,connecter:openAccount,suivi,
    discussion:()=>config.discussion,expire:s=>{if(session===s)pauseDrive()},
    saisie:()=>carnet?.saisie()||carnet?.dialog.open,
@@ -94,3 +108,11 @@ await writeFile(new URL('recette.js',sortie),parties[2].replace(invitation,'').r
  'main > :not(.switch,#spaceNotice,.method'+(accueil?',#bibliotheque,#retourCarnet,#typesDialog':'')+'),.method > :not(#steps),#steps .guideActions,.recipeNav .print'))
 for(const f of ['favicon.ico','mesrecettes-192.png','confidentialite.html','conditions.html'])
  await copyFile(new URL(f,site),new URL(f,sortie))
+if(accueil){
+ const url=new URL('confidentialite.html',sortie)
+ const texte=await readFile(url,'utf8')
+ await writeFile(url,texte.replace('<section id="drive">',`<section><h2>Comptes et partages DEV</h2>
+ <p>Ton surnom obligatoire signe tes fiches et tes contributions. Un membre peut te donner accès avec ce surnom. Le registre privé contient ton identifiant Google, ton adresse vérifiée, ton surnom, la date et tes droits.</p>
+ <p>Le partage de carnet diffuse les fiches non secrètes et leur classement aux destinataires. Le service Cloudflare DEV conserve une copie des fiches partagées. Un lien de fiche donne à toute personne qui le possède accès au titre, aux ingrédients, aux étapes et au surnom, sans compte. Tu peux révoquer un accès ou un lien depuis Partage. Les copies déjà effectuées ne sont pas effacées.</p>
+ <p>Les notes privées restent privées. Les notes de discussion sont visibles par les membres ayant accès à la fiche, y compris les futurs lecteurs. La désinscription conserve les dossiers Drive, retire ton surnom du registre, anonymise les contributions et révoque tes partages et tes autorisations Google DEV.</p></section><section id="drive">`))
+}

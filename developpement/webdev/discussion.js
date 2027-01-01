@@ -4,6 +4,8 @@ const texte=$('texteFil'),etape=$('etapeFil'),etat=$('etatFil')
 const principal='poire-vanille-1', titre='Champagne, poire & vanille'
 const brouillons=new Map()
 let session,expiration,libelle,etapes,fil=principal,controle,minuterie,lecture,envoi,notes=[],seq=0,vue=0,lu=0,edition,requete,echecs=0
+let ficheActive=null
+const libelleNote=i=>fil===principal?libelle(String(i)):Number(i)?'Étape '+i:'Toute la recette'
 const cle=()=>session.owner+'|'+fil
 const elem=(tag,t)=>{const n=document.createElement(tag);n.textContent=t;return n}
 function sauver(){
@@ -72,7 +74,7 @@ async function api(action,params={}){
   const r=await fetch('/api/discussion',{method:'POST',redirect:'error',cache:'no-store',
     signal:AbortSignal.any([signal,AbortSignal.timeout(20000)]),
     headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.identite},
-    body:JSON.stringify({action,fil,...params})})
+    body:JSON.stringify({action,fil,...params,...(fil!==principal&&ficheActive?.code?{code:ficheActive.code}:{})})})
   const data=await r.json()
   signal.throwIfAborted()
   if(r.status===401){expiration();signal.throwIfAborted()}
@@ -169,7 +171,7 @@ function dessiner(){
       modifier.onclick=()=>modifierNote(n)
       ligne.append(modifier)
     }else ligne.append(oeil(n))
-    bloc.append(ligne,elem('small',dateNote(n)+(n.etape?' · '+libelle(String(n.etape)):'')))
+    bloc.append(ligne,elem('small',dateNote(n)+(n.etape?' · '+libelleNote(n.etape):'')))
     if(!n.reduite)bloc.append(elem('p',n.texte))
     liste.append(bloc)
   }
@@ -205,7 +207,7 @@ export async function actualiser(){
       }else if(autres.length){
         const n=autres.at(-1)
         const message=(autres.length===1?'Nouvelle note de '+n.nom:autres.length+' nouvelles notes')+
-          (n.etape?' · '+libelle(String(n.etape)).split(' · ')[0]:'')+' · Voir'
+          (n.etape?' · '+libelleNote(n.etape).split(' · ')[0]:'')+' · Voir'
         if(alerte.textContent!==message)alerte.textContent=message
         alerte.hidden=false
       }else alerte.hidden=true
@@ -218,10 +220,10 @@ export async function actualiser(){
   return lecture
 }
 function options(id){
-  const ids=fil===principal?[...new Set([0,...etapes().map(Number),Number(id)])]:[0]
-  etape.replaceChildren(...ids.map(i=>new Option(libelle(String(i)),String(i))))
+  const ids=fil===principal?[...new Set([0,...etapes().map(Number),Number(id)])]:[0,...(ficheActive?.etapes||[]).map((_,i)=>i+1)]
+  etape.replaceChildren(...ids.map(i=>new Option(libelleNote(i),String(i))))
   etape.value=String(id)
-  etape.hidden=etape.labels[0].hidden=fil!==principal
+  etape.hidden=etape.labels[0].hidden=ids.length===1
 }
 function ouvrir(id=principal,nom=titre,cible=0,copie=''){
   if(!session||fenetre.open)return
@@ -229,7 +231,7 @@ function ouvrir(id=principal,nom=titre,cible=0,copie=''){
   fil=id
   const b=brouillons.get(cle())
   $('recetteFil').textContent=nom
-  $('publicFil').textContent=fil===principal?'Visible par tous les membres DEV autorisés, y compris les futurs membres.':'Visible par le propriétaire et tous les lecteurs autorisés de cette recette, y compris les nouveaux lecteurs.'
+  $('publicFil').textContent=fil===principal?'Visible par tous les membres DEV autorisés, y compris les futurs membres.':'Visible par le créateur et tous les membres ayant accès à cette recette, y compris via son lien. Les visiteurs sans compte ne voient pas les notes.'
   options(b?.etape??cible)
   mode(b?.edition)
   requete=b?.requete
@@ -250,7 +252,7 @@ function ouvrir(id=principal,nom=titre,cible=0,copie=''){
 export function bouton(r,court=false){
   const b=elem('button',court?'Discussion':'Discussion · '+r.titre)
   b.type='button'
-  b.onclick=()=>ouvrir(r.fil,r.titre)
+  b.onclick=()=>{ficheActive=r;ouvrir(r.fil,r.titre)}
   return b
 }
 fenetre.onclose=()=>{

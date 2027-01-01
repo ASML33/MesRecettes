@@ -56,6 +56,9 @@ def repondre(route):
     path=url[len(base):]
     if path=='configuration':
         return route.fulfill(json={'client':'dev'})
+    if path=='api/lien':
+        assert 'authorization' not in route.request.headers
+        return route.fulfill(json={'titre':'Tarte publique','ingredients':'Poires','etapes':['Peler','Cuire'],'auteur':'Atelier A'})
     if path.startswith('api/'):
         assert route.request.headers['authorization']=='Bearer identite'
         if path=='api/discussion':
@@ -68,9 +71,21 @@ def repondre(route):
                 messages[d['id']]={**d,'modification':1,'version':d['version']+1,'moi':True,'seq':2}
             return route.fulfill(json={'lu':1})
         if path=='api/connexion':
-            assert route.request.post_data_json=={'nonce':demandes[-1]}
+            req=route.request.post_data_json
+            assert req['nonce']==demandes[-1]
+            if width==320 and len(demandes)==1 and web.name=='webdev':
+                if not req.get('surnom'):return route.fulfill(status=428,json={'erreur':'Choisis un surnom'})
+                assert req['surnom']=='Atelier A'
             empreinte=base64.urlsafe_b64encode(hashlib.sha256(b'essai').digest()[:16]).decode().rstrip('=')
             return route.fulfill(json={'email':'a@example.org','exp':time.time()+3600,'at_hash':empreinte})
+        if path=='api/diffusion':
+            d=route.request.post_data_json
+            if d['action']=='inviter':
+                publications.append(d['fiches'])
+                return route.fulfill(json={'acces':[{'nom':d['dest'],'id':'b'}],'items':[]})
+            if d['action']=='lien':
+                return route.fulfill(json={'acces':[],'items':[{'titre':d['fiches'][0]['titre'],'code':'1234'}]})
+            return route.fulfill(json={'acces':[],'items':[],'groupes':[]})
         if path=='api/partages':
             data=route.request.post_data_json
             if data['action']=='publier':
@@ -84,7 +99,7 @@ def repondre(route):
                     {'titre':'Crumble','fil':'def','chemin':['Desserts','Glace']}]})
             return route.fulfill(json={'versions':[],'id':None})
         return route.fulfill(json={'email':'b@example.org'} if path=='api/lecteur' else
-            {'email':'a@example.org','profil':'A','role':'superadmin'})
+            {'email':'a@example.org','profil':'A','role':'superadmin','surnom':'Atelier A'})
     if path=='drive-personnel.js':
         source=(web/'drive-personnel.js').read_text(encoding='utf8')
         return js(source[:source.index('export async function ouvrirDrive')]+"""
@@ -188,13 +203,20 @@ with sync_playwright() as pw:
         p.click('.voirPlat')
         expect(p.locator('.cover')).to_be_visible()
         p.click('#accountButton')
+        expect(p.locator('.aideGoogle')).to_be_visible()
         p.click('#connectDrive')
+        if width==320 and len(demandes)<=1:
+            p.fill('#choisirNom input','Atelier A')
+            p.click('#choisirNom button[type=submit]')
         expect(p.locator('#driveState')).to_contain_text('Synchronisé à',timeout=12000)
         expect(p.locator('#folderSetup')).to_be_hidden()
         expect(p.locator('#accountPanel')).to_be_hidden(timeout=12000)
         assert len(fichiers)==3 and not errs,errs
         expect(p.locator('#carnetConnexion')).to_have_count(0)
         p.click('#accountButton')
+        expect(p.locator('#mainMenu button')).to_have_text(['Tableau de bord','Partage','Profil','Synchronisation','Déconnexion'])
+        p.click('#menuProfile')
+        expect(p.locator('#profileMenu button:not(.backMenu)')).to_have_text(['Affichage du compte','Désinscription de MesRecettes','Informations légales'])
         p.click('#menuQuitter')
         expect(p.locator('#depart')).to_be_visible()
         expect(p.locator('#confirmerDepart')).to_be_hidden()
@@ -206,16 +228,23 @@ with sync_playwright() as pw:
         p.click('#monCarnet')
         expect(p.locator('#editerCarnet [name=recettes]')).to_have_value('poires')
         p.fill('#editerCarnet [name=recettes]','crumble')
-        p.click('#editerCarnet button')
+        p.click('#editerCarnet .primary')
         expect(p.locator('#etatEdition')).to_contain_text('vérifié')
+        p.click('#carnet [data-close]')
         for dest in ['Atelier B','b@example.org']:
-            p.click('[data-page=partager]')
-            p.fill('[name=dest]',dest)
-            p.click('#inviterCarnet button')
-            expect(p.locator('#etatPartageCarnet')).to_contain_text('Lecture seule confirmée')
-            assert p.locator('#carnet').evaluate('e=>e.scrollWidth<=e.clientWidth')
-            p.click('#listeCarnet button')
-            expect(p.locator('#etatPartageCarnet')).to_contain_text('Accès retiré')
+            p.click('#accountButton')
+            p.click('#menuPartage')
+            p.click('#donnerAcces')
+            p.fill('#destinataire [name=dest]',dest)
+            p.click('#destinataire button')
+            expect(p.locator('#etatDiffusion')).to_contain_text('Lecture seule confirmée')
+            p.click('#voirAcces')
+            assert p.locator('#diffusion').evaluate('e=>e.scrollWidth<=e.clientWidth')
+            p.click('#droitsActifs .ligneAcces button')
+            expect(p.locator('#etatDiffusion')).to_contain_text('Accès retiré')
+            p.click('#diffusion [data-fermer]')
+        p.click('#accountButton')
+        p.click('#monCarnet')
         p.click('[data-page=recu]')
         expect(p.locator('#lectures h3')).to_have_text(['b@example.org','c@example.org'])
         expect(p.locator('#lectures li')).to_have_count(3)
@@ -239,14 +268,22 @@ with sync_playwright() as pw:
         expect(p.locator('#gererCarnet')).to_be_hidden()
         expect(p.locator('#relireAccueil')).to_have_attribute('title','Actualiser')
         assert p.evaluate("Math.abs(vueCarnet.getBoundingClientRect().top-relireAccueil.getBoundingClientRect().top)<2 && relireAccueil.getBoundingClientRect().left>vueCarnet.getBoundingClientRect().left")
-        p.click('#accountButton')
-        p.click('#monCarnet')
-        p.click('[data-page=partager]')
-        p.fill('[name=dest]','b@example.org')
-        p.click('#inviterCarnet button')
-        expect(p.locator('#etatPartageCarnet')).to_contain_text('Lecture seule confirmée')
-        assert publications[-1]=={'0':['Desserts','Glace']},publications
-        p.click('#carnet [data-close]')
+        expect(p.locator('#autresPlats .signatureFiche')).to_contain_text('Atelier A')
+        p.get_by_role('button',name='Ma fiche',exact=True).click()
+        p.fill('#editionFiche [name=ingredients]','Pommes')
+        p.fill('#editionFiche [name=etapes]','Peler\nCuire')
+        p.click('#editionFiche button')
+        expect(p.locator('#ficheLecture')).to_be_hidden()
+        p.click('#autresPlats .partagerFiche')
+        p.fill('#destinataire [name=dest]','b@example.org')
+        p.click('#destinataire button')
+        expect(p.locator('#etatDiffusion')).to_contain_text('Lecture seule confirmée')
+        assert publications[-1][0]['etapes']==['Peler','Cuire']
+        assert publications[-1][0]['chemin']==['Desserts','Glace'],publications
+        assert p.locator('#diffusion').evaluate('e=>e.scrollWidth<=e.clientWidth')
+        p.click('#creerLien')
+        expect(p.locator('#urlFiche')).to_have_value(base+'cuisine/#fiche=1234')
+        p.click('#diffusion [data-fermer]')
         expect(p.locator('#autresPlats .classer')).to_have_value('glace')
         icone=p.locator('#autresPlats li').evaluate("e=>getComputedStyle(e,'::before').backgroundImage")
         # Changer de filtre ne doit plus attendre une lecture de Drive.
@@ -476,6 +513,12 @@ with sync_playwright() as pw:
         p.click('#menuLogout')
         expect(inline).to_have_count(0)
         expect(p.locator('#editerCarnet [name=notes]')).to_have_value('')
+        assert not errs,errs
+        p.goto(base+'cuisine/#fiche=1234')
+        expect(p.locator('#contenuLecture')).to_contain_text('Atelier A')
+        expect(p.locator('#contenuLecture li')).to_have_count(2)
+        expect(p.locator('#contenuLecture')).not_to_contain_text('Discussion')
+        expect(p.locator('#editionFiche')).to_be_hidden()
         assert not errs,errs
         print(width,'OK')
         p.close()

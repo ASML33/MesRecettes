@@ -1,7 +1,5 @@
 import {ouvrirDrive} from './drive-personnel.js'
 
-const google='https://www.googleapis.com/drive/v3/files'
-const type='application/vnd.google-apps.folder'
 function exiger(ok,message='Vérification impossible. Aucun autre changement ne sera effectué.'){
   if(!ok)throw Error(message)
 }
@@ -25,40 +23,13 @@ export async function preparer(s,client,meme,envoyer=fetch,origine=location.orig
   exiger(c.inscrit&&['membre','admin'].includes(c.role)&&c.email.toLowerCase()===s.email.toLowerCase())
   const perso=await ouvrirDrive({jeton:s.token,profil:c.profil,origine,signal:s.abort.signal,
     creer:false,avecClassement:true,envoyer})
-  const champs='id,name,ownedByMe,shared,trashed,mimeType,appProperties'
-  const q="trashed=false and mimeType='"+type+"' and appProperties has { key='mesrecettes' and value='cuisine-test-v1' }"
-  const liste=await appeler(google+'?'+new URLSearchParams({q,fields:'nextPageToken,incompleteSearch,files(id)'}),s.token)
-  exiger(!liste.incompleteSearch&&!liste.nextPageToken&&liste.files.length===1&&liste.files[0].id===s.folder,
-    'Impossible de reconnaître un dossier de progression unique.')
-  const dossiers=[]
-  for(const id of [perso?.racine,s.folder].filter(Boolean)){
-    const url=google+'/'+id+'?fields='+champs
-    const f=await appeler(url,s.token)
-    exiger(f.id===id&&f.ownedByMe===true&&f.trashed===false&&f.shared===false&&f.mimeType===type&&
-      (id===s.folder?f.appProperties?.mesrecettes==='cuisine-test-v1':
-        f.appProperties?.mrPersoDev1===c.profil&&f.appProperties.rubrique==='racine'))
-    dossiers.push({id,url,nom:f.name})
-  }
   const lecteurs=perso?await perso.actualiserAcces():[]
-  const signature=JSON.stringify([c.profil,c.version,dossiers,lecteurs])
-  return {signature,dossiers,lecteurs,async executer(fin){
+  const signature=JSON.stringify([c.profil,c.version,perso?.racine,lecteurs])
+  return {signature,lecteurs,async executer(fin){
     const frais=await preparer(s,client,meme,envoyer,origine)
     exiger(signature===frais.signature,'Le compte ou ses partages ont changé. Recommence la vérification.')
     for(const p of lecteurs)await perso.retirer(p.id)
-    const faits=[]
-    try{
-      for(const d of dossiers){
-        const f=await appeler(d.url,s.token,'PATCH',{trashed:true})
-        faits.push(d)
-        exiger(f.id===d.id&&f.trashed===true)
-        const relu=await appeler(d.url,s.token)
-        exiger(relu.id===d.id&&relu.trashed===true)
-      }
-      exiger((await api('desinscription',{confirmer:true})).inscrit===false)
-    }catch{
-      for(const d of faits.reverse())await appeler(d.url,s.token,'PATCH',{trashed:false}).catch(()=>{})
-      throw Error('Opération interrompue. Vérifie la corbeille et les partages avant de réessayer. Les accès déjà retirés restent retirés.')
-    }
+    exiger((await api('desinscription',{confirmer:true})).inscrit===false)
     const controle=await api('compte').catch(()=>null)
     let revoque=false,invalide=false
     try{
@@ -74,7 +45,7 @@ export async function preparer(s,client,meme,envoyer=fetch,origine=location.orig
       }
     }catch{}
     fin()
-    return 'Mise à la corbeille vérifiée pour '+dossiers.length+' dossier(s).\n'+
+    return 'Dossiers Drive et progression conservés.\n'+
       (controle?.inscrit===false&&controle.role==='visiteur'?'Inscription supprimée et vérifiée.':'Suppression acceptée, relecture du registre indisponible.')+'\n'+
       (invalide?'Google a confirmé la révocation DEV. Ancien accès refusé.':
         revoque?'Révocation acceptée par Google, invalidation non vérifiée.':
@@ -97,8 +68,7 @@ export async function ouvrirDepart(s,client,meme,fin){
   try{
     const plan=await preparer(s,client,meme)
     if(!dialog.open||dialog.tour!==tour)return
-    texte.textContent=s.email+'\n\nCes dossiers et tout leur contenu seront placés dans la corbeille de Drive, y compris les fichiers que tu y as ajoutés.\n'+
-      plan.dossiers.map(d=>'• '+d.nom).join('\n')+'\n\nTon inscription, tes partages MesRecettes et tes autorisations Google DEV seront supprimés. Tu seras déconnecté. Tes notes déjà publiées resteront dans les discussions. Une nouvelle connexion recréera ton compte.'
+    texte.textContent=s.email+'\n\nTes deux dossiers Drive, tes fiches personnelles et ta progression seront conservés.\n\nTon surnom, ton inscription, tes partages et liens, ainsi que les autorisations Google DEV seront supprimés. Les notes publiées resteront dans les discussions sous un nom anonyme. Tu seras déconnecté.'
     ok.hidden=false
     ok.onclick=async()=>{
       ok.hidden=non.disabled=true

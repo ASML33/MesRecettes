@@ -1,0 +1,40 @@
+<dialog class="accountDialog partageUI" id="choisirNom" aria-labelledby="titreNom">
+ <h2 id="titreNom">Ton surnom MesRecettes</h2>
+ <p>Il signe tes fiches et tes notes partagées. Les autres membres pourront te partager des recettes avec ce surnom. Évite ton adresse et ton nom complet.</p>
+ <form><label>Surnom<input name="surnom" required maxlength="32" autocomplete="nickname" autocapitalize="none" autofocus></label>
+ <p role="status"></p><button class="primary" type="submit">Continuer</button>
+ <button type="button" data-fermer>Annuler</button></form>
+</dialog>
+<dialog class="accountDialog partageUI" id="diffusion" aria-labelledby="titreDiffusion">
+ <div class="dlgHead"><h2 id="titreDiffusion">Partage</h2><button data-fermer aria-label="Fermer">×</button></div>
+ <nav aria-label="Partage"><button id="voirAcces" aria-pressed="true">Accès accordés</button><button id="donnerAcces" aria-pressed="false">Donner accès</button></nav>
+ <div id="droitsActifs"></div>
+ <section id="nouvelAcces" hidden>
+  <p id="porteeAcces"></p>
+  <form id="destinataire"><label>Surnom MesRecettes ou adresse e-mail<input required name="dest" maxlength="254" autocapitalize="none" spellcheck="false"></label>
+  <button class="primary">Donner accès en lecture seule</button></form>
+  <section id="lienFiche" hidden>
+   <h3>Lien de lecture seule</h3>
+   <p>Toute personne ayant le lien pourra lire cette fiche et ton surnom. Les notes partagées sont réservées aux membres qui ont accès à la recette.</p>
+   <button id="creerLien">Créer le lien</button>
+   <div id="actionsLien" hidden><input readonly aria-label="Lien de la recette" id="urlFiche">
+   <button id="partageNatif">Partager avec une application…</button>
+   <button id="copierLien">Copier le lien</button>
+   <a id="courriel">E-mail</a> · <a id="whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a> · <a id="facebook" target="_blank" rel="noopener noreferrer">Facebook</a>
+   </div>
+  </section>
+ </section>
+ <p role="status" id="etatDiffusion"></p>
+</dialog>
+<dialog class="accountDialog partageUI" id="ficheLecture" aria-labelledby="titreLecture">
+ <div class="dlgHead"><h2 id="titreLecture">Recette</h2><button data-fermer aria-label="Fermer">×</button></div>
+ <section id="contenuLecture"></section>
+ <form id="editionFiche" hidden>
+  <label>Ingrédients<textarea name="ingredients" maxlength="6000" rows="4"></textarea></label>
+  <label>Préparation · une étape par ligne<textarea name="etapes" maxlength="12000" rows="6"></textarea></label>
+  <label><input type="checkbox" name="secrete"> Recette secrète</label>
+  <small>Une fiche secrète reste dans ton Drive. Ses liens et ses accès seront retirés.</small>
+  <button class="primary">Enregistrer la fiche</button>
+ </form>
+ <p role="status" id="etatFiche"></p>
+</dialog>

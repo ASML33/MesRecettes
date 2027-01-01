@@ -1,5 +1,6 @@
 import {verifier,champs} from './catalogue.mjs'
 import {rolePour} from './membres.mjs'
+import {autorisation} from './diffusion.mjs'
 
 const guid=x=>typeof x==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(x)
 const entier=n=>Number.isSafeInteger(n)&&n>=0
@@ -24,13 +25,18 @@ export async function discussion(stock,identite,owner,membres,d){
   const {action,fil}=d
   verifier(sub&&email&&actif(sub),403,'Inscription active requise pour la discussion.')
   verifier(fil===principal||guid(fil))
-  let revision=1
+  let revision=1,limite=36,createur=owner
+  const {code,...demande}=d
+  d=demande
   if(fil!==principal){
     const partages=await stock.list({prefix:'carnet:'})
     const acces=[...partages.values()].find(c=>actif(c.sub)&&(c.sub===sub||
       c.lecteurs.includes(email.toLowerCase()))&&c.recettes?.some(r=>r.fil===fil))
-    verifier(acces,403,'Cette recette ne fait plus partie de tes partages.')
-    revision=acces.recettes.find(r=>r.fil===fil).revision
+    const fiche=await autorisation(stock,identite,membres,owner,fil,code)
+    verifier(acces||fiche,403,'Cette recette ne fait plus partie de tes partages.')
+    revision=fiche?.revision||acces.recettes.find(r=>r.fil===fil).revision
+    createur=fiche?.sub||acces.sub
+    limite=fiche?.etapes.length||0
   }
   const prefix='discussion:'+fil+':',compteur=prefix+'seq',vue=prefix+'vue:'+sub
   let seq=await stock.get(compteur)||0
@@ -48,7 +54,7 @@ export async function discussion(stock,identite,owner,membres,d){
     if(d.depuis===seq&&d.vue===pref.version)return meta
     const notes=[...(await stock.list({prefix:prefix+'note:'})).values()]
       .sort((a,b)=>a.creation-b.creation)
-      .map(({auteur,requete,...note})=>({...note,moi:auteur===sub,proprietaire:auteur===owner,reduite:pref.reduites.includes(note.id)}))
+      .map(({auteur,requete,...note})=>({...note,moi:auteur===sub,proprietaire:auteur===createur,reduite:pref.reduites.includes(note.id)}))
     return {...meta,notes}
   }
   if(action==='vu'){
@@ -72,13 +78,13 @@ export async function discussion(stock,identite,owner,membres,d){
   champs(d,['action','fil','id','requete','version','texte','etape'])
   verifier(action==='ecrire'&&guid(d.requete)&&entier(d.version))
   verifier(typeof d.texte==='string'&&d.texte.trim()&&d.texte.length<=1500,400,'Note vide ou trop longue.')
-  verifier(entier(d.etape)&&d.etape<=(fil===principal?36:0))
+  verifier(entier(d.etape)&&d.etape<=limite)
   if(n){
     verifier(n.auteur===sub,403,'Seul l’auteur peut modifier sa note.')
     if(n.requete===d.requete)return {ok:true}
     verifier(n.version===d.version&&d.etape===n.etape,409,'Note modifiée ailleurs. Ta saisie est conservée. Relis la correction.')
   }else verifier(d.version===0,409,'Note introuvable.')
-  const nom=sub===owner?'Propriétaire':membres.find(m=>m.sub===sub)?.surnom||'Membre'
+  const nom=membres.find(m=>m.sub===sub)?.surnom||'Membre'
   const note={id:d.id,auteur:sub,nom,etape:d.etape,creation:n?.creation||maintenant,revision:n?.revision||revision,
     texte:d.texte.trim(),modification:maintenant,version:d.version+1,requete:d.requete,seq:++seq}
   await stock.put({[cle(d.id)]:note,[compteur]:seq})

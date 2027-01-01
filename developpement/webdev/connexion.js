@@ -28,9 +28,36 @@ export function connecter(client_id,scope,hint){
     }
     window.addEventListener('message',reception)
   }).then(async r=>{
-    const reponse=await fetch('/api/connexion',{method:'POST',redirect:'error',cache:'no-store',
+    const verifier=surnom=>fetch('/api/connexion',{method:'POST',redirect:'error',cache:'no-store',
       signal:AbortSignal.timeout(20000),headers:{'Content-Type':'application/json',Authorization:'Bearer '+r.id_token},
-      body:JSON.stringify({nonce})})
+      body:JSON.stringify({nonce,surnom})})
+    let reponse=await verifier()
+    if(reponse.status===428){
+      const d=document.getElementById('choisirNom')
+      if(!d)throw Error('Ouvre le tableau de bord pour choisir ton surnom.')
+      const f=d.querySelector('form'),etat=d.querySelector('[role=status]')
+      f.reset()
+      d.querySelector('[data-fermer]').onclick=()=>d.close()
+      etat.textContent=''
+      reponse=await new Promise((ok,non)=>{
+        d.onclose=()=>{d.oncancel=null;non(Error('Inscription annulée.'))}
+        d.oncancel=e=>{if(f.querySelector('button[type=submit]').disabled)e.preventDefault()}
+        f.onsubmit=async e=>{
+          e.preventDefault()
+          const bouton=f.querySelector('button[type=submit]')
+          bouton.disabled=d.querySelector('[data-fermer]').disabled=true
+          try{
+            const r=await verifier(f.elements.surnom.value.trim())
+            if(!d.open)return
+            if([400,409,428].includes(r.status)){etat.textContent=(await r.json()).erreur;return}
+            ok(r)
+            d.close()
+          }catch{etat.textContent='Connexion interrompue. Réessaie.'}
+          finally{bouton.disabled=d.querySelector('[data-fermer]').disabled=false}
+        }
+        d.showModal()
+      })
+    }
     if(!reponse.ok)throw Error('Connexion Google non validée. Vérifie le compte DEV.')
     const {email,exp,at_hash}=await reponse.json()
     // Vérification OIDC du lien entre les deux justificatifs, signature RS256 vérifiée par le Worker.
