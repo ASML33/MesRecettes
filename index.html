@@ -105,6 +105,17 @@ dialog::backdrop{background:#102e2be0}
 .minChoice input:invalid{color:#921a16;background:#fff0eb}
 .clockActions,.soundControls{display:flex;gap:6px;flex-wrap:wrap}
 .clockActions button,.soundControls button{flex:auto;font-size:15px}
+#alarmPanel fieldset{margin:0;padding:0;border:0;display:grid;gap:8px;min-width:0}
+#alarmPanel legend,.levelLabel{font-weight:700;margin-bottom:8px}
+#alarmPanel label:has(input){display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:white;cursor:pointer}
+#alarmPanel label:has(:checked){background:#e8f2ec;border-color:var(--green)}
+#alarmPanel input{accent-color:var(--green);cursor:pointer}
+#alarmPanel input[type=radio]{flex:none;width:19px;height:19px;margin:0}
+#alarmPanel small{display:block}
+.levelLabel{display:flex;justify-content:space-between;margin:18px 0 0}
+#alarmVolume{width:100%;margin:0;height:40px}
+#previewAlarm{width:100%;margin:14px 0 6px}
+#alarmStatus{font-size:.9rem;margin:5px 0 0}
 #tools h3{margin:20px 0 3px}
 #tools small,#tools p{font-size:14px;margin:6px 0}
 #ring{padding-top:24px;text-align:center;border-top:6px solid #bf8d43}
@@ -730,6 +741,7 @@ label.profileOption,.nickOption label{display:flex;align-items:center;gap:12px;c
  <div id="profileMenu" hidden>
   <button type="button" class="backMenu" data-back="mainMenu" aria-label="Profil et synchronisation, retour au menu du compte"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Profil et synchronisation</button>
   <button type="button" id="showProfile" aria-haspopup="dialog" aria-controls="profilePanel"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg><span>Affichage du compte</span></button>
+  <button type="button" id="showAlarm" aria-haspopup="dialog" aria-controls="alarmPanel"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 6 2 7H3c0-1 2-2 2-7ZM10 20a2.5 2.5 0 0 0 4 0M12 2v1"/></svg>Sonnerie des minuteurs</button>
   <button type="button" id="showSync" aria-haspopup="dialog" aria-controls="accountPanel"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5v6h-6M3 19v-6h6M5 8a8.3 8.3 0 0 1 15.5 2M19 16a8.3 8.3 0 0 1-15.5-2"/></svg><span>Synchroniser</span></button>
   <button type="button" id="showLegal" aria-controls="legalMenu" aria-expanded="false"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H5V2h1m8 0v6h5M9 12h6m-6 5h6"/></svg><span>Informations légales</span><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
  </div>
@@ -913,12 +925,26 @@ label.profileOption,.nickOption label{display:flex;align-items:center;gap:12px;c
  <small>Les liens externes nécessitent Internet. Le navigateur peut supprimer sa copie locale si l’espace vient à manquer.</small>
  <button type="button" id="retryOffline" hidden>Réessayer</button>
 </dialog>
+<dialog class="accountDialog" id="alarmPanel" aria-labelledby="alarmTitle">
+ <div class="dlgHead"><h2 id="alarmTitle">Sonnerie des minuteurs</h2><button type="button" data-close aria-label="Fermer">×</button></div>
+ <fieldset>
+  <legend>Sonnerie</legend>
+  <label><input type="radio" name="alarmTone" value="alternate" checked><span><b>Alternée</b><small>Deux hauteurs de son, quatre signaux soutenus</small></span></label>
+  <label><input type="radio" name="alarmTone" value="bell"><span><b>Cloche</b><small>Deux coups espacés qui résonnent</small></span></label>
+  <label><input type="radio" name="alarmTone" value="classic"><span><b>Classique</b><small>Trois bips courts</small></span></label>
+ </fieldset>
+ <label class="levelLabel" for="alarmVolume">Volume de la sonnerie <output id="alarmLevel" for="alarmVolume">80 %</output></label>
+ <input id="alarmVolume" type="range" min="5" max="100" step="5" value="80">
+ <small>Si le son est faible, augmente aussi le volume multimédia de cet appareil.</small>
+ <button class="primary" type="button" id="previewAlarm">Tester la sonnerie</button>
+ <p id="alarmStatus" role="status"></p>
+</dialog>
 <dialog id="clockPanel" aria-labelledby="clockTitle">
  <div class="dlgHead"><h2 id="clockTitle">Minuteurs</h2><button id="closeClock">Fermer</button></div>
  <div id="clockRows"></div>
  <div id="tools">
   <h3>Écran et son</h3>
-  <div class="soundControls"><button id="testSound">Tester la sonnerie</button><button id="wakeToggle">Garder l’écran allumé</button></div>
+  <div class="soundControls"><button id="setAlarm" aria-haspopup="dialog">Régler la sonnerie</button><button id="testSound">Tester la sonnerie</button><button id="wakeToggle">Garder l’écran allumé</button></div>
   <p id="wakeHelp"></p><p id="soundHelp" role="status"></p>
   <small>Garde cette page visible et monte le volume multimédia. Si le téléphone se verrouille ou si tu quittes le navigateur, la sonnerie peut être retardée. Pour une prise de nuit, règle aussi un réveil sur ton téléphone.</small>
  </div>
@@ -1538,29 +1564,103 @@ async function enableSound(){
  soundState()
  return audioCtx?.state==='running'
 }
+const alarmPanel=$('#alarmPanel'),alarmVolume=$('#alarmVolume')
+const alarmKey='mesrecettes:sonnerie:v1'
+const alarmTones=[...alarmPanel.querySelectorAll('input[name=alarmTone]')]
+const alarmMode=()=>alarmTones.find(r=>r.checked).value
+let previewId=0
+function loadAlarm(){
+ try{
+  const prefs=JSON.parse(localStorage.getItem(alarmKey))
+  const radio=alarmTones.find(r=>r.value===prefs?.tone)
+  if(radio&&Number.isInteger(prefs.volume)&&prefs.volume>=5&&prefs.volume<=100){
+   radio.checked=true
+   alarmVolume.value=prefs.volume
+  }
+ }catch{}
+ $('#alarmLevel').textContent=alarmVolume.value+' %'
+}
+loadAlarm()
+function stopNotes(){
+ for(const node of playing)try{node.stop()}catch{}
+ playing=[]
+}
+function stopPreview(){
+ previewId++
+ if(!ringingKey)stopNotes()
+}
+function saveAlarm(){
+ stopPreview()
+ $('#alarmLevel').textContent=alarmVolume.value+' %'
+ try{
+  localStorage.setItem(alarmKey,JSON.stringify({tone:alarmMode(),volume:alarmVolume.valueAsNumber}))
+  $('#alarmStatus').textContent='Réglages enregistrés sur cet appareil.'
+ }catch{$('#alarmStatus').textContent='Réglages actifs uniquement sur cette page. Le stockage est indisponible.'}
+}
+alarmVolume.oninput=saveAlarm
+for(const radio of alarmTones)radio.onchange=saveAlarm
+alarmPanel.onclose=stopPreview
+panel.addEventListener('close',stopPreview)
+function openAlarm(){
+ loadAlarm()
+ $('#alarmStatus').textContent='Ces réglages sont propres à cet appareil.'
+ alarmPanel.showModal()
+ alarmPanel.scrollTop=0
+}
+$('#setAlarm').onclick=openAlarm
+window.addEventListener('storage',e=>{if(e.key===alarmKey)loadAlarm()})
 function ping(){
  if(audioCtx?.state!=='running')return
- for(let i=0;i<3;i++){
-  const t=audioCtx.currentTime+.015+i*.31
+ stopNotes()
+ const start=audioCtx.currentTime+.02,level=.9*alarmVolume.valueAsNumber/100
+ // Les harmoniques simultanées se partagent le niveau maximal.
+ function pulse(offset,hz,length,part=1,decay=false){
+  const t=start+offset,peak=level*part
   const o=audioCtx.createOscillator(),v=audioCtx.createGain()
-  o.type='sine';o.frequency.value=960
-  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.32,t+.012);v.gain.setValueAtTime(.32,t+.16);v.gain.linearRampToValueAtTime(0,t+.225)
+  o.frequency.value=hz
+  v.gain.setValueAtTime(0,t)
+  v.gain.linearRampToValueAtTime(peak,t+.012)
+  if(decay)v.gain.exponentialRampToValueAtTime(peak*.005,t+length-.01)
+  else v.gain.setValueAtTime(peak,t+length-.045)
+  v.gain.linearRampToValueAtTime(0,t+length)
   o.connect(v);v.connect(audioCtx.destination)
   playing.push(o)
   o.onended=()=>{playing=playing.filter(n=>n!==o);o.disconnect();v.disconnect()}
-  o.start(t);o.stop(t+.23)
+  o.start(t);o.stop(t+length+.005)
+ }
+ switch(alarmMode()){
+  case 'alternate':
+   for(let i=0;i<4;i++){
+    const hz=i%2?1350:900
+    pulse(i*.46,hz,.36,.78)
+    pulse(i*.46,2*hz,.36,.22)
+   }
+   break
+  case 'bell':
+   for(const at of [0,1.1]){
+    pulse(at,1040,1.06,.65,true)
+    pulse(at,2130,.68,.35,true)
+   }
+   break
+  case 'classic':
+   for(let i=0;i<3;i++)pulse(i*.31,960,.225)
  }
 }
 function stopSound(){
  clearInterval(repeatAlarm)
- for(const node of playing)try{node.stop()}catch{}
- playing=[]
+ previewId++
+ stopNotes()
 }
-$('#testSound').onclick=async()=>{
- if(await enableSound())ping()
- else $('#soundHelp').textContent='Le navigateur bloque le son. Vérifie les autorisations audio du site.'
+$('#previewAlarm').onclick=$('#testSound').onclick=async()=>{
+ if(ringingKey)return
+ const id=++previewId
+ const ok=await enableSound()
+ if(id!==previewId||ringingKey)return
+ if(ok)ping()
+ else $(alarmPanel.open?'#alarmStatus':'#soundHelp').textContent='Le navigateur bloque le son. Vérifie les autorisations audio du site.'
 }
 function announce(k){
+ stopPreview()
  ringingKey=k
  $('#finishedTitle').textContent=clocks[k][1]
  $('#finishedText').textContent=clocks[k][3]
@@ -1660,7 +1760,7 @@ function tick(){
 // Le changement d’espace invalide aussi les vues masquées et les éditeurs.
 function switchSpace(next,user='',guide){
  if(!reader.hidden)leave()
- for(const id of ['#notebook','#resolvePanel','#clockPanel','#ring'])if($(id).open)$(id).close()
+ for(const id of ['#notebook','#resolvePanel','#clockPanel','#alarmPanel','#ring'])if($(id).open)$(id).close()
  stopSound();ringingKey=null
  noteText.value=''
  noteTarget.replaceChildren()
@@ -2549,6 +2649,8 @@ if(cuisineDev){
  $('#monCarnet').onclick=ouvrir
  $('#carnetConnexion').onclick=()=>{panel.close();ouvrir()}
 }
+if($('#alarmPanel'))$('#showAlarm').onclick=()=>{returnToBadge();openAlarm()}
+else $('#showAlarm').hidden=true
 $('#showProfile').onclick=()=>{if(session?.owner&&owner===session.owner)showWindow(profileDialog)}
 $('#showSync').onclick=()=>{returnToBadge();openAccount()}
 $('#showInfo').onclick=()=>showWindow(infoDialog)
