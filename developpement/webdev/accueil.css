@@ -11,7 +11,17 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
 .filtres label,.filtres select{background:white;border:1px solid #cfcfc3;border-radius:28px;padding:0 16px;min-height:48px;font:inherit;color:var(--ink);min-width:0}
 .filtres label:focus-within{outline:2px solid var(--green)}
 #recherchePlat{min-width:0;width:210px;border:none;background:none;outline:none;font:inherit;color:inherit;padding:0}
-.rayons{display:grid;grid-template-columns:1fr .85fr 1.44fr .8fr;gap:10px}
+.choixType{position:relative}
+#rubriques{position:absolute;z-index:6;top:calc(100% + 8px);right:0;display:grid;grid-template-columns:1fr;gap:3px;background:#fff;padding:7px;border-radius:20px;border:1px solid var(--line);box-shadow:0 12px 32px #143f3326;width:min(310px,88vw)}
+#rubriques a{justify-content:flex-start;text-align:left;border:none;padding:12px 13px;border-radius:13px;font-size:1rem;text-wrap:wrap;gap:13px}
+#rubriques a[aria-current]{background:#edf4ee;color:var(--ink)}
+#bibliotheque #vueCarnet{padding:0;display:grid;place-items:center;min-width:46px;height:46px}
+#vueCarnet[aria-expanded=true]{outline:2px solid var(--green)}
+#bibliotheque #vueCarnet svg{width:24px;height:24px}
+#vueCarnet[data-vue=toutes] svg,.rayons a[href="#toutes"] svg{color:#985207;fill:#ffdf9a}
+#vueCarnet[data-vue=favoris] svg,.rayons a[href="#favoris"] svg{color:#c52d3f;fill:currentColor}
+#vueCarnet[data-vue=publiques] svg,.rayons a[href="#publiques"] svg{color:#2662a3;fill:#e2efff}
+#vueCarnet[data-vue=partagees] svg,.rayons a[href="#partagees"] svg{color:#087659;fill:#a5e5ce}
 .rayons a,#bibliotheque button,.voirPlat{justify-content:center;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:16px;color:var(--green);font:700 1rem/1.26 DMSans,system-ui;padding:14px 10px;text-align:center;margin:0}
 .rayons a:hover,#bibliotheque button:hover{border-color:var(--green);background:#eff4ed}
 .rayons a[aria-current],.voirPlat{background:var(--green);color:white;border-color:var(--green)}
@@ -45,12 +55,12 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
 .voirPlat:hover{background:#0b352c}
 #autresPlats{overflow-wrap:anywhere}
 #autresPlats ul{list-style:none;padding:0}
-#autresPlats:is(.personnelles,.recues) li,#lectures li{position:relative;padding-left:66px;min-height:64px}
-#autresPlats:is(.personnelles,.recues) li::before,#lectures li::before{
+#autresPlats :is(.personnelles,.recues) li,#lectures li{position:relative;padding-left:66px;min-height:64px}
+#autresPlats :is(.personnelles,.recues) li::before,#lectures li::before{
  content:"";position:absolute;left:13px;top:11px;width:40px;height:40px;border-radius:50%;
  background:#fff0d6 center/24px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23824b08' stroke-width='1.8' fill='none'%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3Cpath d='M4 21a8 7 0 0 1 16 0Z'/%3E%3C/svg%3E")
 }
-#autresPlats.recues li::before,#lectures li::before{
+#autresPlats .recues li::before,#lectures li::before{
  background-color:#dcefe6;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23164b3c' stroke-width='1.8' stroke-linecap='round' fill='none'%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M2 21a7 7 0 0 1 14 0ZM16 3a4 4 0 0 1 0 8m1 3q5 1 5 7h-3'/%3E%3C/svg%3E")
 }
@@ -59,7 +69,7 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
 #bibliotheque footer{margin:36px 0;text-align:center;font-size:.88rem}
 #bibliotheque footer a{color:inherit}
 .choixType{display:flex;gap:6px;align-items:center;min-width:0}
-#bibliotheque #gererTypes{padding:0;display:grid;place-items:center;min-width:44px}
+#titreTypes{overflow-wrap:anywhere}
 #typePlat{width:218px;margin:0}
 #typesDialog{width:min(440px,94%);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:24px}
 #typesDialog::backdrop{background:#102e2bcc}
@@ -70,7 +80,6 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
 #essais .famille{padding-right:36px;overflow-wrap:anywhere}
 .famille{overflow-wrap:anywhere}
 @media(max-width:1080px){
- .rayons{grid-template-columns:1fr 1fr}
  .filtres{width:100%}.filtres label,#recherchePlat{flex:1}
  #vedette{grid-template-columns:44% 1fr}
 }
@@ -78,7 +87,6 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
  .choixType{width:100%}#typePlat{flex:1}
  .catalogueEntete{margin:20px 0 14px;gap:14px}
  .filtres{flex-wrap:wrap;gap:8px}.filtres label,.filtres select{width:100%;min-height:44px}
- .rayons{gap:7px}.rayons a{font-size:.88rem;padding:10px 5px;gap:6px;border-radius:13px;text-wrap:balance}
  .catalogueOutils{margin:14px 0}
  #vedette{display:block;border-radius:19px}
  .photoPlat{min-height:0;aspect-ratio:1.62}

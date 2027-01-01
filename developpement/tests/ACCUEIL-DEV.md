@@ -4,6 +4,10 @@
 
 ## Parcours
 
+Le bouton rond à droite de « Toutes les catégories » ouvre les cinq vues. Seule l’icône du choix courant reste affichée une fois le menu fermé. « Mes recettes » est le choix initial. Le dernier choix explicite est enregistré avec le classement privé sur Drive et relu à l’ouverture du carnet. En mode invité, il reste dans le navigateur. Un lien direct vers une rubrique reste prioritaire sans changer la préférence.
+
+- **Toutes les recettes** réunit les fiches publiques, les recettes personnelles et les partages accessibles. Le classement d’une fiche reste le même dans chaque vue.
+
 - **Recettes publiques** présente la recette complète Champagne, poire & vanille et trois fiches fictives avec ingrédients et préparation. Le velouté est une entrée, le risotto un plat et le crumble un dessert. Les fiches d’essai se déplient sur place. Seule la recette originale dispose du guide complet.
 - **Mes recettes** reprend les lignes enregistrées dans le carnet personnel. Utiliser « Mes recettes et partages » pour les modifier ou inviter un lecteur.
 - **Recettes partagées avec moi** regroupe les lignes en lecture seule par auteur. Une seule révision par auteur est retenue. Le bouton Actualiser relit les droits et les données.
@@ -14,9 +18,9 @@
 
 ## Classer une recette
 
-Le bouton à curseurs près du filtre ouvre « Mes catégories ». Choisir « Nouvelle catégorie », saisir son nom et éventuellement choisir un parent. Pour renommer, déplacer ou supprimer un élément, le sélectionner dans cette fenêtre. Il existe deux niveaux. Une catégorie qui possède des enfants reste au premier niveau. Les doublons au même niveau sont refusés.
+Le filtre propose uniquement les catégories et sous-catégories utilisées dans la vue courante. Une catégorie parente reste visible si une de ses sous-catégories contient une recette. « Sans catégorie » apparaît seulement pour des recettes non classées.
 
-Le sélecteur sur chaque fiche attribue un classement personnel, y compris pour les recettes en lecture seule. La suppression confirmée d’une catégorie retire aussi ses sous-catégories. Les fiches concernées restent consultables sous « Sans catégorie ».
+Pour classer une recette, utiliser le sélecteur de sa fiche. Choisir « ＋ Nouvelle catégorie… », saisir son nom et éventuellement choisir une catégorie parente. « Créer et classer » affecte aussitôt la recette. Une catégorie vide reste réutilisable dans le sélecteur de la fiche. Aucune suppression manuelle n’est nécessaire. Le classement des recettes reçues est personnel.
 
 Sans connexion, favoris et classement restent dans le navigateur. Avec un compte actif, ils utilisent l’espace privé DEV. Le classement est une révision indépendante dans Profil, jamais dans le dossier partagé. Les lignes libres sont identifiées par une empreinte de la rubrique, de l’auteur éventuel et du texte. Deux lignes identiques chez le même auteur ont le même classement. Une ligne renommée doit être reclassée. Le classement est limité à 14 000 caractères. Une modification concurrente impose une relecture. Le passage du mode invité au compte ne fusionne aucune donnée.
 
@@ -32,12 +36,12 @@ Pour un partage antérieur sans classement transmis, A peut actualiser les accè
 
 Depuis `developpement`, exécuter `npm test`, puis `node apercu/cuisine.mjs --accueil` et `python tests/cuisine.py` avec Playwright et Chrome ou Chromium. Le paramètre `--accueil` est activé dans la configuration Wrangler DEV uniquement.
 
-- 35 tests Node réussis avec identités, Drive et Worker simulés. Le test de réception vérifie les noms transmis, la création des deux niveaux, la réutilisation sans doublon et la conservation du classement de A après déplacement chez B.
+- 36 tests Node réussis avec identités, Drive et Worker simulés. Le choix de vue est relu entre deux ouvertures du même compte, absent du partage et séparé du compte B.
 - Premier essai réel sur PC et Android. A a classé la tarte dans Buffet DEV → Froid DEV et conservé le crumble sans catégorie. B a vu les deux icônes vertes, mais les deux recettes étaient sans catégorie. Le premier titre « Ingrédients » de l’accueil entrait à tort dans la clé du classement personnel. La correction conserve les anciens classements et le test Chrome contrôle désormais les catégories effectivement envoyées lors d’une invitation. Nouvelle lecture Android à confirmer.
 - Chrome à 320, 390 et 1 366 px avec services simulés. Les pictogrammes sont distincts. Une tarte reçue dans Douceurs → Fruits est déplacée dans Plats → Viande et reste à cet emplacement après actualisation.
 - Chrome à 320, 390 (tactile) et 1 366 px avec services simulés. Recherche, filtres, classement, rechargement, favoris, listes, partage, retrait, notes de l’étape 12, guide et déconnexion vérifiés.
 - Accueil initial du Worker DEV vérifié dans Chrome sur PC et en émulation Pixel 7 sans compte. Quatre fiches au départ, deux desserts, ouverture de la recette, accès à Mesures et retour au catalogue.
-- Android physique à confirmer. Dans Chrome en navigation privée, créer une sous-catégorie Essai dans Desserts, y classer le crumble et filtrer sur Essai. Vérifier qu’il apparaît seul. Renommer puis supprimer Essai et vérifier que le crumble reste accessible sous Sans catégorie.
-- La synchronisation du nouveau classement entre deux appareils avec un compte réel reste à qualifier. Les essais de cette version n’ont utilisé aucun compte réel pour écrire dans Drive.
+- Après correction, B a confirmé sur Android la réception de la tarte dans Buffet DEV → Froid DEV et du crumble sans catégorie. Le déplacement dans Plats → Viande a persisté après actualisation chez B. A a conservé le classement original sur PC. Retrait du partage confirmé sur PC et Android.
+- Nouveau menu sur Android physique à confirmer. Choisir Mes favoris, rouvrir l’accueil sur un autre appareil avec le même compte et vérifier le cœur rouge. Créer une sous-catégorie depuis une fiche, puis en déplacer la dernière recette et vérifier la disparition du filtre.
 
 Aucune modification de la production.

@@ -27,17 +27,22 @@ export function recevoirClassement(json,entrees){
  }
  return change?JSON.stringify(modele):json
 }
+export function choisirVue(json,vue){
+ const modele=json?JSON.parse(json):parDefaut()
+ return JSON.stringify({...modele,vue})
+}
 export function categories({session,enregistrer,rafraichir}){
  const filtre=$('typePlat'),dialog=$('typesDialog'),form=$('typesForm'),select=$('typeChoisi')
- const nom=$('nomType'),parent=$('parentType'),etat=$('etatTypes'),gestion=$('gererTypes')
+ const nom=$('nomType'),parent=$('parentType'),etat=$('etatTypes')
+ let cible
  let modele,source,occupe=false,pret=false,tour=0
  const trouver=id=>modele.types.find(c=>c.id===id)
- function options(liste,premier,avecEnfants=true,sauf=''){
+ function options(liste,premier,avecEnfants=true,sauf='',utilises=null){
   const avant=liste.value
   liste.replaceChildren(new Option(premier,''))
-  for(const c of modele.types.filter(c=>!c.parent&&c.id!==sauf)){
+  for(const c of modele.types.filter(c=>!c.parent&&c.id!==sauf&&(!utilises||utilises.has(c.id)))){
    liste.add(new Option(c.nom,c.id))
-   if(avecEnfants)for(const e of modele.types.filter(e=>e.parent===c.id))
+   if(avecEnfants)for(const e of modele.types.filter(e=>e.parent===c.id&&(!utilises||utilises.has(e.id))))
     liste.add(new Option('↳ '+e.nom,e.id))
   }
   if([...liste.options].some(o=>o.value===avant))liste.value=avant
@@ -48,18 +53,18 @@ export function categories({session,enregistrer,rafraichir}){
   parent.disabled=!!courant&&modele.types.some(c=>c.parent===courant.id)
   parent.value=courant?.parent||''
   nom.value=courant?.nom||''
-  $('supprimerType').hidden=!courant
-  $('sauverType').textContent=courant?'Modifier':'Créer'
+  $('sauverType').textContent=courant?'Modifier et classer':'Créer et classer'
   etat.textContent=''
  }
- function afficher(){
+ function filtrer(utilises){
+  const avant=filtre.value
   const libre=filtre.value==='libre'
-  options(filtre,'Toutes les catégories')
-  filtre.add(new Option('Sans catégorie','libre'))
-  if(libre)filtre.value='libre'
-  options(select,'＋ Nouvelle catégorie')
-  gestion.disabled=!pret||occupe
-  if(dialog.open)remplir()
+  options(filtre,'Toutes les catégories',true,'',utilises)
+  if(utilises.has('libre')){
+   filtre.add(new Option('Sans catégorie','libre'))
+   if(libre)filtre.value='libre'
+  }
+  return avant!==filtre.value
  }
  function charger(valeur='',dispo=true){
   tour++
@@ -71,12 +76,12 @@ export function categories({session,enregistrer,rafraichir}){
   modele=candidat
   pret=dispo
   occupe=false
-  afficher()
  }
  async function sauver(prochain){
   if(occupe||!pret)return
   const t=tour
   occupe=true
+  rafraichir()
   etat.textContent='Enregistrement…'
   for(const e of form.elements)e.disabled=true
   try{
@@ -95,13 +100,16 @@ export function categories({session,enregistrer,rafraichir}){
    if(t===tour){
     occupe=false
     for(const e of form.elements)e.disabled=false
-    if(source===JSON.stringify(prochain)){afficher();etat.textContent='Classement enregistré.'}
+    if(source===JSON.stringify(prochain))dialog.close()
     else parent.disabled=!!select.value&&modele.types.some(c=>c.parent===select.value)
     rafraichir()
    }
   }
  }
- gestion.onclick=()=>{
+ function creer(cle,titre){
+  cible=cle
+  $('titreTypes').textContent='Classer « '+titre+' »'
+  options(select,'＋ Nouvelle catégorie')
   $('porteeTypes').textContent=session()?'Classement privé de ton compte.':'Classement enregistré sur cet appareil, sans compte.'
   select.value=''
   remplir()
@@ -121,13 +129,8 @@ export function categories({session,enregistrer,rafraichir}){
   const ajout={id,nom:libelle,parent:parent.value}
   if(c)Object.assign(c,ajout)
   else prochain.types.push(ajout)
-  sauver(prochain)
- }
- $('supprimerType').onclick=()=>{
-  const id=select.value
-  if(!id||!confirm('Supprimer « '+trouver(id).nom+' » et ses éventuelles sous-catégories ? Les recettes resteront disponibles sans catégorie.'))return
-  const prochain=structuredClone(modele)
-  prochain.types=prochain.types.filter(c=>c.id!==id&&c.parent!==id)
+  prochain.choix=prochain.choix.filter(([k])=>k!==cible)
+  prochain.choix.push([cible,id])
   sauver(prochain)
  }
  function classer(conteneur,cle,titre,defaut='libre'){
@@ -139,19 +142,25 @@ export function categories({session,enregistrer,rafraichir}){
    liste.className='classer'
    liste.setAttribute('aria-label','Classer '+titre)
    conteneur.append(liste)
-   liste.onchange=()=>{
+  }
+  liste.onchange=()=>{
+    if(liste.value==='nouveau'){
+     liste.value=c?.id||''
+     creer(cle,titre)
+     return
+    }
     const prochain=structuredClone(modele)
     prochain.choix=prochain.choix.filter(([k])=>k!==cle)
     prochain.choix.push([cle,liste.value||'libre'])
     sauver(prochain)
    }
-  }
   options(liste,'Sans catégorie')
+  liste.add(new Option('＋ Nouvelle catégorie…','nouveau'))
   liste.value=c?.id||''
   liste.disabled=occupe||!pret||!cle
   return {id:c?.id||'libre',parent:c?.parent,nom:c?[trouver(c.parent)?.nom,c.nom].filter(Boolean).join(' · '):'Sans catégorie'}
  }
- return {charger,classer,fermer(){
+ return {charger,classer,filtrer,fermer(){
   dialog.close()
   form.reset()
   parent.replaceChildren()

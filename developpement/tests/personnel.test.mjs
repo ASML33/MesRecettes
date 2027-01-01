@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {ouvrirDrive,cleRecette,clePersonnelle,cheminsPartages} from '../webdev/drive-personnel.js'
-import {recevoirClassement} from '../webdev/categories.js'
+import {choisirVue,recevoirClassement} from '../webdev/categories.js'
 
 const origine='https://mesrecettes-dev.simulation.workers.dev'
 const id=k=>createHash('sha256').update(origine+'|'+k).digest('hex')
@@ -104,6 +104,23 @@ test('Classement privé par compte, compatible avec le carnet et absent du parta
   assert.deepEqual(await frais.lire(),donnees)
   await frais.enregistrer({...donnees,classement:'{}'})
   await assert.rejects(a.enregistrer({...donnees,classement:'concurrent'}),/Drive a changé/)
+})
+test('La vue du carnet suit le compte Drive entre deux ouvertures et reste privée',async()=>{
+  const {envoyer}=simulation()
+  const ouvrir=k=>ouvrirDrive({profil:id(k),jeton:k,origine,envoyer,
+    signal:new AbortController().signal,avecClassement:true})
+  const pc=await ouvrir('A')
+  await pc.lire()
+  const initial=recevoirClassement('',[{cle:'recue',chemin:['Buffet','Froid']}])
+  await pc.enregistrer({...exemple('A'),classement:choisirVue(initial,'#favoris')})
+  const mobile=await ouvrir('A')
+  const relu=await mobile.lire()
+  assert.deepEqual(JSON.parse(relu.classement),{...JSON.parse(initial),vue:'#favoris'})
+  await mobile.enregistrer({...relu,classement:choisirVue(relu.classement,'#toutes')})
+  assert.equal(JSON.parse((await pc.lire()).classement).vue,'#toutes')
+  await pc.inviter('b@example.invalid')
+  assert.ok(!JSON.stringify(await pc.partage(true)).includes('#toutes'))
+  assert.equal((await (await ouvrir('B')).lire()).classement,'')
 })
 test('Compatibilité du classement initial de la tarte et priorité au choix actuel',async()=>{
   const titre='A · Tarte aux poires'
