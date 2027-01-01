@@ -31,10 +31,14 @@
 <h2 id="titreTypes">Mes catégories</h2>
 <p id="porteeTypes"></p>
 <label>Catégorie ou sous-catégorie<select id="typeChoisi"></select></label>
+<div id="editionType">
 <label>Nom<input id="nomType" maxlength="40" required placeholder="Ex. Pizza"></label>
 <label>Classer sous<select id="parentType"></select></label>
+</div>
+<p id="impactType" hidden aria-live="polite"></p>
 <div role="status" id="etatTypes"></div>
 <button class="primary" id="sauverType">Créer</button>
+<button type="button" id="supprimerType" hidden>Confirmer la suppression</button>
 <button type="button" id="finTypes">Fermer</button>
 </form></dialog>
 <a href="#publiques" id="retourCarnet">← Retour au carnet</a>

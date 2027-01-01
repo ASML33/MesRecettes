@@ -76,6 +76,10 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
 #typesForm label{display:block;font-weight:700;margin:14px 0}
 #typesForm select,#typesForm input,.classer{display:block;box-sizing:border-box;width:100%;font:inherit;font-weight:400;border-radius:14px;min-height:44px;padding:8px 12px;color:var(--ink);background:white;border:1px solid #ccc}
 #typesForm button{padding:10px 14px;margin:8px 3px 0;border-radius:25px}
+#typesForm [hidden]{display:none!important}
+#impactType{white-space:pre-line;overflow-wrap:anywhere;line-height:1.5;padding:14px;border-radius:14px;background:#fff0df}
+#typesForm #supprimerType{background:#973327;color:white;border:1px solid #973327}
+#typesForm #supprimerType:disabled{opacity:.55}
 .classer{width:auto;max-width:100%;font-size:.92rem;margin:14px 0 0}
 #essais .famille{padding-right:36px;overflow-wrap:anywhere}
 .famille{overflow-wrap:anywhere}

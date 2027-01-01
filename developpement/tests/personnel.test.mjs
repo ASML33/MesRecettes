@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {ouvrirDrive,cleRecette,clePersonnelle,cheminsPartages} from '../webdev/drive-personnel.js'
-import {choisirVue,recevoirClassement} from '../webdev/categories.js'
+import {choisirVue,recevoirClassement,retraitCategorie} from '../webdev/categories.js'
 
 const origine='https://mesrecettes-dev.simulation.workers.dev'
 const id=k=>createHash('sha256').update(origine+'|'+k).digest('hex')
@@ -104,6 +104,27 @@ test('Classement privé par compte, compatible avec le carnet et absent du parta
   assert.deepEqual(await frais.lire(),donnees)
   await frais.enregistrer({...donnees,classement:'{}'})
   await assert.rejects(a.enregistrer({...donnees,classement:'concurrent'}),/Drive a changé/)
+})
+test('Supprimer une sous-catégorie conserve les autres et empêche le reclassement à la relecture',async()=>{
+  const {envoyer}=simulation()
+  const ouvrir=()=>ouvrirDrive({profil:id('A'),jeton:'A',origine,envoyer,
+    signal:new AbortController().signal,avecClassement:true})
+  const d=await ouvrir()
+  await d.lire()
+  const entrees=[{cle:'une',chemin:['Plats','Viande']},{cle:'deux',chemin:['Plats','Pizza']}]
+  const source=JSON.parse(recevoirClassement(choisirVue('','#toutes'),entrees))
+  const {prochain,nombre}=retraitCategorie(source,'viande')
+  assert.equal(nombre,1)
+  assert.ok(source.types.some(c=>c.id==='viande'))
+  assert.ok(prochain.types.some(c=>c.id==='plat'))
+  assert.ok(!prochain.types.some(c=>c.id==='viande'))
+  assert.deepEqual(prochain.choix,[['une','libre'],['deux','pizza']])
+  assert.equal(retraitCategorie(prochain,'libre'),null)
+  const data={...exemple('A'),classement:JSON.stringify(prochain)}
+  await d.enregistrer(data)
+  const relu=await (await ouvrir()).lire()
+  assert.deepEqual(relu,data)
+  assert.equal(recevoirClassement(relu.classement,entrees),relu.classement)
 })
 test('La vue du carnet suit le compte Drive entre deux ouvertures et reste privée',async()=>{
   const {envoyer}=simulation()

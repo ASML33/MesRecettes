@@ -20,7 +20,11 @@ Le bouton rond à droite de « Toutes les catégories » ouvre les cinq vues. Se
 
 Le filtre propose uniquement les catégories et sous-catégories utilisées dans la vue courante. Une catégorie parente reste visible si une de ses sous-catégories contient une recette. « Sans catégorie » apparaît seulement pour des recettes non classées.
 
-Pour classer une recette, utiliser le sélecteur de sa fiche. Choisir « ＋ Nouvelle catégorie… », saisir son nom et éventuellement choisir une catégorie parente. « Créer et classer » affecte aussitôt la recette. Une catégorie vide reste réutilisable dans le sélecteur de la fiche. Aucune suppression manuelle n’est nécessaire. Le classement des recettes reçues est personnel.
+Pour classer une recette, utiliser le sélecteur de sa fiche. Choisir « ＋ Nouvelle catégorie… », saisir son nom et éventuellement choisir une catégorie parente. « Créer et classer » affecte aussitôt la recette. Une catégorie vide reste réutilisable dans le sélecteur de la fiche. Le classement des recettes reçues est personnel.
+
+Dans le même sélecteur, choisir « Supprimer une catégorie… », puis sélectionner la catégorie ou sous-catégorie, même vide. Avant confirmation, la fenêtre indique les sous-catégories incluses et le nombre de classements concernés dans le carnet, toutes vues confondues. Ce décompte inclut les classements mémorisés des partages devenus inaccessibles. Supprimer une catégorie principale retire ses sous-catégories. Supprimer uniquement une sous-catégorie conserve son parent et les autres sous-catégories.
+
+Les recettes concernées passent dans « Sans catégorie ». Ce choix reste enregistré même après relecture du partage. La suppression ne retire ni recette ni accès et ne modifie pas le classement personnel des autres utilisateurs.
 
 Sans connexion, favoris et classement restent dans le navigateur. Avec un compte actif, ils utilisent l’espace privé DEV. Le classement est une révision indépendante dans Profil, jamais dans le dossier partagé. Les lignes libres sont identifiées par une empreinte de la rubrique, de l’auteur éventuel et du texte. Deux lignes identiques chez le même auteur ont le même classement. Une ligne renommée doit être reclassée. Le classement est limité à 14 000 caractères. Une modification concurrente impose une relecture. Le passage du mode invité au compte ne fusionne aucune donnée.
 
@@ -36,7 +40,8 @@ Pour un partage antérieur sans classement transmis, A peut actualiser les accè
 
 Depuis `developpement`, exécuter `npm test`, puis `node apercu/cuisine.mjs --accueil` et `python tests/cuisine.py` avec Playwright et Chrome ou Chromium. Le paramètre `--accueil` est activé dans la configuration Wrangler DEV uniquement.
 
-- 36 tests Node réussis avec identités, Drive et Worker simulés. Le choix de vue est relu entre deux ouvertures du même compte, absent du partage et séparé du compte B.
+- 37 tests Node réussis avec identités, Drive et Worker simulés. Le choix de vue est relu entre deux ouvertures du même compte, absent du partage et séparé du compte B. Le retrait d’une sous-catégorie reste effectif après relecture Drive et réception du partage.
+- Chrome à 320, 390 et 1 366 px avec services simulés. Annulation, suppression d’une catégorie vide et suppression de Desserts avec ses deux sous-catégories et quatre recettes. Les fiches sont conservées sous Sans catégorie et le classement Viande reste intact.
 - Premier essai réel sur PC et Android. A a classé la tarte dans Buffet DEV → Froid DEV et conservé le crumble sans catégorie. B a vu les deux icônes vertes, mais les deux recettes étaient sans catégorie. Le premier titre « Ingrédients » de l’accueil entrait à tort dans la clé du classement personnel. La correction conserve les anciens classements et le test Chrome contrôle désormais les catégories effectivement envoyées lors d’une invitation. Nouvelle lecture Android à confirmer.
 - Chrome à 320, 390 et 1 366 px avec services simulés. Les pictogrammes sont distincts. Une tarte reçue dans Douceurs → Fruits est déplacée dans Plats → Viande et reste à cet emplacement après actualisation.
 - Chrome à 320, 390 (tactile) et 1 366 px avec services simulés. Recherche, filtres, classement, rechargement, favoris, listes, partage, retrait, notes de l’étape 12, guide et déconnexion vérifiés.
