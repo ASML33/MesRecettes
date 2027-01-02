@@ -544,6 +544,9 @@ test('Deux appareils de B relisent les mêmes six photos après le déplacement 
  const mouvements=ordre.map((k,i)=>({titre,id:r.photos[k].id,etape:Math.floor(i/2)}))
  const fin=await pc.enregistrer(depart,mouvements,{titre,etapeIds:r.etapeIds})
  await assert.rejects(bilan(ancien),/Actualise/)
+ const auto=await ancien.nouveautes()
+ assert.equal(await auto.nouveautes(),null)
+ assert.equal(await bilan(auto),await bilan(fin))
  const apres=await bilan(fin)
  assert.equal(await bilan(await mobile.lire()),apres)
  assert.match(apres,/2 \/ 2 \/ 2/)
@@ -551,6 +554,14 @@ test('Deux appareils de B relisent les mêmes six photos après le déplacement 
  assert.equal(new Set(codes(avant)).size,6)
  assert.deepEqual(codes(apres),ordre.map(i=>codes(avant)[i]))
  assert.equal(apres.split('\n').at(-1),'2.2.webp · '+codes(avant)[2])
+ const actuel=await mobile.lire()
+ const retour=r.photos.map((p,i)=>({titre,id:p.id,etape:lot[i].etape}))
+ await mobile.enregistrer(actuel,retour,{titre,etapeIds:r.etapeIds})
+ const autoPC=await fin.nouveautes()
+ assert.deepEqual((await bilan(autoPC)).split('\n').slice(1),avant.split('\n').slice(1))
+ assert.equal(await autoPC.nouveautes(),null)
+ // Une lecture de fond ne doit pas autoriser un ancien formulaire à écraser la nouvelle version.
+ await assert.rejects(pc.enregistrer(fin,mouvements,{titre,etapeIds:r.etapeIds}),/changé/)
 })
 
 test('Le bilan photo survit à une actualisation du carnet mais cesse à la déconnexion',async()=>{

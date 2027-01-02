@@ -171,7 +171,8 @@ export async function ouvrirDrive({jeton,profil,origine,signal,sessionSignal=sig
     return valeur
   }
   async function lire(){return lireFichiers(await verifier())}
-  async function lireFichiers(a,leger=false){
+  // Un seul inventaire de métadonnées, sans les photos ni les textes privés.
+  async function lireFichiers(a,leger=false,fond=false){
     const v=await depot.ouvrir(a)
     const valeurs={}
     await Promise.all(Object.keys(schema).map(async k=>{
@@ -182,13 +183,28 @@ export async function ouvrirDrive({jeton,profil,origine,signal,sessionSignal=sig
       }
       const f=a.derniers[k]
       if(!f){valeurs[k]='';return}
-      const doc=await appel(api+'/'+f.id+'?alt=media')
+      const doc=await appel(api+'/'+f.id+'?alt=media',{},false,fond?sessionSignal:signal)
       valider(doc?.format==='mr-perso-dev/1'&&doc.rubrique===k&&doc.revision===f.revision&&
         doc.profil===profil&&Object.keys(doc).length===5)
       valeurs[k]=texte(k,doc.valeur)
     }))
-    base={valeurs,derniers:a.derniers,acces:a.acces,v,leger}
+    if(!fond)base={valeurs,derniers:a.derniers,acces:a.acces,v,leger}
     const data={...valeurs}
+    if(avecFiches)Object.defineProperty(data,'nouveautes',{value:async()=>{
+      const suivis=v?['classement','favoris']:['classement','favoris','recettes','fiches']
+      const condition=(k,val)=>"appProperties has { key='"+k+"' and value='"+val+"' }"
+      const termes=[condition('mr2','catalogue'),...suivis.map(k=>condition('rubrique',k))]
+      const objets=await lister(filtre+' and trashed=false and ('+termes.join(' or ')+')','id,appProperties,trashed',sessionSignal)
+      const ids=new Set(objets.filter(f=>!f.trashed).map(f=>f.id))
+      const changement=objets.some(f=>{
+        if(f.trashed)return false
+        const m=f.appProperties
+        if(m.mr2==='catalogue')return !v||Number(m.rev)>v.cat.revision||Number(m.rev)===v.cat.revision&&f.id!==v.tete.id
+        return suivis.includes(m.rubrique)&&Number(m.revision)>(a.derniers[m.rubrique]?.revision||0)
+      })
+      if(!changement&&(!v||ids.has(v.tete.id))&&suivis.every(k=>!a.derniers[k]||ids.has(a.derniers[k].id)))return null
+      return lireFichiers(await verifier(sessionSignal),true,true)
+    }})
     if(v){
       Object.defineProperty(data,'stockage',{value:v})
       if(leger)Object.defineProperty(data,'leger',{value:true})

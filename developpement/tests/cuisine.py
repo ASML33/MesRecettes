@@ -113,6 +113,7 @@ def repondre(route):
         return js(source[:source.index('export async function ouvrirDrive')]+"""
           let data=JSON.parse(localStorage.getItem('mock-drive'))||{profil:'A',notes:'privé',recettes:'poires',recues:'',favoris:'Ancien favori'}
           export const ouvrirDrive=async()=>({lecteurs:[],lire:async()=>{
+            data.nouveautes=async()=>window.changementCarnet||null
             window.lecturesCarnet=(window.lecturesCarnet||0)+1
             await window.pauseLecture
             if(window.testIA)Object.defineProperty(data,'stockage',{configurable:true,value:{parTitre:new Map()}})
@@ -145,7 +146,7 @@ with sync_playwright() as pw:
         expect(p.locator('#bibliotheque')).to_be_visible()
         def vue(nom):
             p.click('#vueCarnet')
-            expect(p.locator('#rubriques a')).to_have_text(['Toutes les recettes','Mes recettes','Mes favoris','Recettes publiques','Recettes partagées avec moi'])
+            expect(p.locator('#rubriques a')).to_have_text(['Toutes les recettes','Mes recettes','Recettes secrètes','Mes favoris','Recettes publiques','Recettes partagées avec moi'])
             if os.getenv('CAPTURE') and nom=='publiques' and not demandes:
                 p.screenshot(path=Path(os.environ['CAPTURE'])/('menu-'+str(width)+'.png'))
             p.click('.rayons a[href="#'+nom+'"]')
@@ -733,8 +734,23 @@ with sync_playwright() as pw:
         p.click('#relireAccueil')
         expect(p.locator('#autresPlats .titreLigne')).to_have_text(['crumble','Soupe du soir'])
         assert p.evaluate("JSON.parse(JSON.parse(localStorage.getItem('mock-drive')).fiches).find(r=>r.titre==='Soupe du soir').secrete")
+        expect(p.locator('#autresPlats .cadenas')).to_have_count(1)
+        vue('secretes')
+        expect(p.locator('#autresPlats .titreLigne')).to_have_text(['Soupe du soir'])
+        expect(p.locator('#autresPlats .cadenas')).to_be_visible()
         p.locator('#autresPlats .ouvrirLigne').last.click()
         expect(p.locator('#contenuLecture')).to_contain_text('Mélanger')
+        p.evaluate('''() => {
+          const d=JSON.parse(localStorage.getItem('mock-drive'))
+          d.fiches=d.fiches.replace('Mélanger','Retour Android')
+          window.changementCarnet=d
+          document.dispatchEvent(new Event('visibilitychange'))
+        }''')
+        expect(p.locator('#contenuLecture')).to_contain_text('Retour Android')
+        p.evaluate('window.changementCarnet=null')
+        p.click('#ficheLecture [data-fermer]')
+        vue('personnelles')
+        p.locator('#autresPlats .ouvrirLigne').last.click()
         p.click('#ficheLecture [data-fermer]')
         if web.name=='webdev':
             p.evaluate('window.testIA=true')

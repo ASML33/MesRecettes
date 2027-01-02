@@ -75,7 +75,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    }else a.removeAttribute('aria-current')
   }
   for(const a of main.querySelectorAll('.brandIcon,.logo,#retourCarnet'))a.hash=rayon
-  gerer.hidden=!!session()||!['#personnelles','#partagees'].includes(rayon)
+  gerer.hidden=!!session()||!['#personnelles','#secretes','#partagees'].includes(rayon)
   relire.hidden=!session()
  }
  bouton.onclick=()=>bascule(menu.hidden)
@@ -118,6 +118,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   const pages={
    '#toutes':['Ton carnet est vide','Tu retrouveras ici tes recettes, les recettes publiques et celles que les autres membres partagent avec toi.'],
    '#personnelles':['Ta première recette',session()?'Crée une fiche pour retrouver tes ingrédients et tes étapes sur tous tes appareils.':'Connecte-toi avec Google pour créer une recette ou retrouver tes fiches personnelles.'],
+   '#secretes':['Aucune recette secrète',session()?'Coche « Recette secrète » dans une fiche personnelle pour la garder privée.':'Connecte-toi pour retrouver tes recettes secrètes.'],
    '#favoris':['Aucun favori','Ouvre le menu ⋯ d’une recette et touche le cœur pour la retrouver ici.'],
    '#publiques':['Aucune recette publique','Les recettes publiées ici seront accessibles à tous, même sans compte.'],
    '#partagees':['Aucune recette reçue',session()?'Donne ton surnom MesRecettes ou ton adresse e-mail à un autre membre pour qu’il puisse partager ses recettes avec toi.':'Connecte-toi pour retrouver les recettes que d’autres membres ont partagées avec toi.']
@@ -192,6 +193,13 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    return el
   }
   const corps=texte(lien,'corpsLigne')
+  if(infos?.secrete){
+   const badge=texte(corps,'cadenas')
+   badge.title='Recette secrète'
+   badge.setAttribute('role','img')
+   badge.setAttribute('aria-label',badge.title)
+   badge.append(menu.querySelector('[href="#secretes"] svg').cloneNode(true))
+  }
   const vignette=texte(corps,'vignette',photo)
   if(!photo)vignette.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19h20M3 16a9 9 0 0 1 18 0ZM12 7V4m-2 0h4"/></svg>'
   const libelle=texte(corps,'libelleLigne')
@@ -236,6 +244,29 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
  addEventListener('load',()=>{pagePrete=true;chargement()},{once:true})
  addEventListener('finRepriseCuisine',()=>{chargement();if(location.hash.startsWith('#fiche=')&&!$('ficheLecture').open)navigation()})
  plus.onclick=()=>{limite+=10;afficher()}
+ let ouverte=null
+ const dialogue=$('ficheLecture')
+ dialogue.addEventListener('close',()=>{if(!dialogue.open)ouverte=null})
+ async function presenter(f,detail,compte,item,photo){
+  const position=dialogue.open?dialogue.scrollTop:0
+  lire(detail,f.auteur||compte?.surnom,f.id,photo,f.perso?compte:null)
+  dialogue.scrollTop=position
+  ouverte=f.perso||f.stockage?{titre:f.titre,tour:dialogue.tour,compte}:null
+  if(f.perso&&item&&location.hostname==='mesrecettes-dev.laurent-068.workers.dev'&&new URLSearchParams(location.search).get('controlePhotos')==='1'){
+   const bilan=document.createElement('p')
+   bilan.setAttribute('role','status')
+   bilan.style.whiteSpace='pre-line'
+   bilan.textContent='Contrôle des photos dans Drive…'
+   $('contenuLecture').prepend(bilan)
+   try{
+    const resultat=await f.stockage.controlerPhotos(item)
+    if(compte===session()&&bilan.isConnected)bilan.textContent=resultat
+   }catch(e){
+    if(compte===session()&&bilan.isConnected)bilan.textContent=['AbortError','TimeoutError'].includes(e.name)
+     ?'Contrôle interrompu. Ferme la fiche, actualise le carnet puis rouvre la fiche.':e.message
+   }
+  }
+ }
  function afficher(){
   const utilises=new Set()
   function compter(c){utilises.add(c.id);if(c.parent)utilises.add(c.parent)}
@@ -271,24 +302,11 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
      try{
       const detail=await f.charger()
       if(f.li?.isConnected&&compte===session()){
-       lire(detail,f.auteur||compte?.surnom,f.id,photo,f.perso?compte:null)
-       if(f.perso&&item&&location.hostname==='mesrecettes-dev.laurent-068.workers.dev'&&new URLSearchParams(location.search).get('controlePhotos')==='1'){
-        const bilan=document.createElement('p')
-        bilan.setAttribute('role','status')
-        bilan.style.whiteSpace='pre-line'
-        bilan.textContent='Contrôle des photos dans Drive…'
-        $('contenuLecture').prepend(bilan)
-        try{
-         const resultat=await f.stockage.controlerPhotos(item)
-         if(compte===session()&&bilan.isConnected)bilan.textContent=resultat
-        }catch(e){
-         if(compte===session()&&bilan.isConnected)bilan.textContent=['AbortError','TimeoutError'].includes(e.name)
-          ?'Contrôle interrompu. Ferme la fiche, actualise le carnet puis rouvre la fiche.':e.message
-        }
-       }
+       presenter(f,detail,compte,item,photo)
       }
      }catch(e){if(compte===session())alert(e.message)}
     },{
+     secrete:f.secrete,
      personnes:recette.infos?.personnes?recette.infos.personnes+' pers.':null,
      temps:recette.infos?.minutes?recette.infos.minutes+' min':null,
      difficulte:recette.infos?.difficulte
@@ -324,7 +342,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   const filtre=!!(recherche.value||type.value)
   $('effacerFiltres').hidden=!filtre
   creer.hidden=rayon!=='#personnelles'
-  const acces=!session()&&['#personnelles','#partagees'].includes(rayon)
+  const acces=!session()&&['#personnelles','#secretes','#partagees'].includes(rayon)
   vide.hidden=!rayon||!!nombre||!!lecture
   if(!vide.hidden)expliquer(filtre&&!acces)
   info.textContent=lecture||(nombre&&filtre?nombre+' résultat'+(nombre>1?'s':''):'')
@@ -353,37 +371,94 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   relire.hidden=false
  }
  // Cache limité aux fiches privées de la session. Les partages sont toujours relus.
- function retenir(s,{classement,recettes,favoris,fiches,stockage,leger}){
-  cache={s,classement,recettes,favoris,fiches,stockage,leger}
+ function retenir(s,{classement,recettes,favoris,fiches,stockage,leger,nouveautes}){
+  cache={s,classement,recettes,favoris,fiches,stockage,leger,nouveautes}
  }
  function remplir(data){
   classement.charger(data.classement)
   favoris=lignes(data.favoris)
  }
- async function preparerLignes(data,signal){
-  if(!['#favoris','#personnelles','#toutes'].includes(rayon))return
+ async function lignesPourVue(data,signal){
+  if(!['#favoris','#personnelles','#secretes','#toutes'].includes(rayon))return
   const favorisSeuls=rayon==='#favoris'
-  const titres=favorisSeuls?favoris.filter(t=>!publicDev.some(r=>r.titre===t)):lignes(data.recettes)
+  const privees=details(data)
+  const secrets=new Set(privees.filter(r=>r.secrete).map(r=>r.titre))
+  const titres=rayon==='#secretes'?lignes(data.recettes).filter(t=>secrets.has(t)):favorisSeuls?lignes(data.favoris).filter(t=>!publicDev.some(r=>r.titre===t)):lignes(data.recettes)
   const liste=document.createElement('ul')
+  liste.dataset.privees=''
   if(!favorisSeuls)liste.className='personnelles'
   const index=new Map(data.classement?JSON.parse(data.classement).choix:[])
-  const privees=details(data)
   const lignesPrivees=await Promise.all(titres.map(async titre=>({
-   titre,liste,stockage:data.stockage,leger:data.leger,perso:!favorisSeuls,contenu:privees.find(r=>r.titre===titre),secrete:privees.some(r=>r.titre===titre&&r.secrete),cle:favorisSeuls?await cleRecette('#favoris','Ingrédients',titre):await clePersonnelle(titre,index),
+   titre,liste,stockage:data.stockage,leger:data.leger,perso:!favorisSeuls,contenu:privees.find(r=>r.titre===titre),secrete:secrets.has(titre),cle:favorisSeuls?await cleRecette('#favoris','Ingrédients',titre):await clePersonnelle(titre,index),
    id:favorisSeuls?null:await cleRecette('#personnelles',null,titre)
   })))
   signal.throwIfAborted()
-  fiches=lignesPrivees
-  autres.append(liste)
+  return {liste,lignesPrivees}
  }
+ async function preparerLignes(data,signal){
+  const lot=await lignesPourVue(data,signal)
+  signal.throwIfAborted()
+  if(!lot)return
+  fiches=lot.lignesPrivees
+  autres.append(lot.liste)
+ }
+ let surveillance=false,chargementCarnet=false
+ function disponible(){
+  if(document.hidden||!navigator.onLine||!rayon||chargementCarnet||enCours||saisie()||classement.occupe)return false
+  if(document.querySelector('dialog[open]:not(#ficheLecture)')||autres.querySelector('select:focus'))return false
+  return !dialogue.open||ouverte?.tour===dialogue.tour&&ouverte.compte===session()&&$('editionFiche').hidden
+ }
+ async function surveiller(){
+  const avant=cache,s=session(),tour=requete
+  if(surveillance||!s||avant?.s!==s||!avant.nouveautes||!disponible())return
+  const valide=()=>session()===s&&cache===avant&&tour===requete&&disponible()
+  surveillance=true
+  try{
+   const data=await avant.nouveautes()
+   if(!valide())return
+   if(!data){
+    if(info.textContent==='Actualisation différée. Nouvel essai automatique.')afficher()
+    return
+   }
+   const vue=dialogue.open?ouverte:null
+   const lot=await lignesPourVue(data,tour.signal)
+   const f=vue&&lot?.lignesPrivees.find(x=>x.titre===vue.titre)
+   const item=f?.stockage?.parTitre.get(f.titre)
+   const detail=f&&(item?await f.stockage.fiche(item):f.contenu||{titre:f.titre})
+   if(!valide()||(dialogue.open?ouverte:null)!==vue)return
+   const options=new Set(fiches.filter(x=>x.li?.querySelector('.actionsLigne:not([hidden])')).map(x=>x.cle))
+   remplir(data)
+   if(lot){
+    autres.querySelector('ul[data-privees]')?.remove()
+    autres.prepend(lot.liste)
+    fiches=[...lot.lignesPrivees,...fiches.filter(x=>!x.liste.hasAttribute('data-privees'))]
+   }
+   retenir(s,data)
+   afficher()
+   for(const x of lot?.lignesPrivees||[]){
+    if(options.has(x.cle))x.li?.querySelector('.optionsLigne')?.click()
+   }
+   if(vue){
+    if(f)await presenter(f,detail,s,item,item?p=>f.stockage.photo(item,p):null)
+    else dialogue.close()
+   }
+  }catch(e){
+   if(valide()&&e.name!=='AbortError')info.textContent='Actualisation différée. Nouvel essai automatique.'
+  }finally{surveillance=false}
+ }
+ setInterval(surveiller,30000)
+ document.addEventListener('visibilitychange',surveiller)
+ addEventListener('online',surveiller)
+ addEventListener('focus',surveiller)
  async function charger(choix=null,restaurer=false,reutiliser=false){
+  chargementCarnet=true
   requete?.abort()
   requete=new AbortController()
   const {signal}=requete,s=session()
   lectureActive=!choix&&(!reutiliser||!cache)
   chargement()
   try{await lireCatalogue(choix,restaurer,reutiliser,signal,s)}
-  finally{if(!signal.aborted){lectureActive=false;chargement()}}
+  finally{if(!signal.aborted){chargementCarnet=false;lectureActive=false;chargement()}}
  }
  async function lireCatalogue(choix,restaurer,reutiliser,signal,s){
   autres.replaceChildren()
@@ -398,7 +473,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
     if(restaurer)montrer(localStorage.getItem(local+':vue'))
     classement.charger(localStorage.getItem(cleTypes)||'')
    }catch{classement.charger()}
-   if(!['#personnelles','#partagees'].includes(rayon)){
+   if(!['#personnelles','#secretes','#partagees'].includes(rayon)){
     try{favoris=lignes(localStorage.getItem(local)||'')}catch{}
     if(rayon==='#favoris'&&favoris.length)lecture='Favoris de cet appareil, sans compte.'
    }

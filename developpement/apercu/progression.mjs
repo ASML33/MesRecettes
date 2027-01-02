@@ -118,7 +118,7 @@ function presentFolder(s,folder){`)
  remplacer("config.connecter(config.clientId,scope,hint)","config.connecter(config.clientId,scope,paused?'':hint)")
  // Les étapes supplémentaires participent à la même fusion par champ que le guide original.
  remplacer('function valid(key,v){',`function valid(key,v){
- if(key==='filtre')return ['#toutes','#personnelles','#favoris','#publiques','#partagees'].includes(v)
+ if(key==='filtre')return ['#toutes','#personnelles','#secretes','#favoris','#publiques','#partagees'].includes(v)
  if(key.startsWith('recette:'))return /^recette:(?:veloute|risotto|crumble|[a-zA-Z0-9+/]{43}=)$/.test(key)&&Number.isInteger(v)&&v>=-1&&v<=9999`)
  remplacer('function fieldValue(key,versions=[]){',`function fieldValue(key,versions=[]){
  if(key==='filtre')return versions[0]?.value??null

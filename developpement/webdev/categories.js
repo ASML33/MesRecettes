@@ -209,7 +209,7 @@ export function categories({session,enregistrer,rafraichir}){
   liste.disabled=occupe||!pret||!cle
   return categorieActuelle
  }
- return {charger,categorie,classer,filtrer,fermer(){
+ return {charger,categorie,classer,filtrer,get occupe(){return occupe},fermer(){
   dialog.close()
   form.reset()
   parent.replaceChildren()
