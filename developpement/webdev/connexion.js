@@ -8,22 +8,37 @@ export function connecter(client_id,scope,hint){
   const popup=window.open(url.href,'_blank','popup,width=520,height=720')
   if(!popup)throw Error('Autorise les fenêtres Google puis réessaie.')
   return new Promise((ok,non)=>{
-    let ferme=0
+    let ferme=0,canal
+    // Le nom aléatoire est propre à cette tentative et à cette origine.
+    try{
+      canal=new BroadcastChannel('mr-retour-'+state)
+      canal.onmessage=e=>{
+        if(e.origin!==location.origin||e.data?.state!==state)return
+        canal.postMessage({recu:true})
+        accepter(e.data)
+      }
+    }catch{ /* Le retour direct reste disponible. */ }
     const minuterie=setInterval(()=>{
-      if(popup.closed&&++ferme>3)fin(null)
+      if(document.hidden||!popup.closed){ferme=0;return}
+      if(++ferme>12)fin(null)
     },400)
     const limite=setTimeout(()=>fin(null),180000)
-    function fin(resultat){
+    function fin(resultat,message){
+      canal?.close()
       clearInterval(minuterie)
       clearTimeout(limite)
       window.removeEventListener('message',reception)
       if(resultat)ok(resultat)
-      else non(Error('Connexion interrompue. Réessaie avec Google.'))
+      else non(Error(message||'Retour Google interrompu. Ouvre MesRecettes directement dans Firefox ou Chrome et réessaie.'))
     }
     function reception(e){
       if(e.origin!==location.origin||e.source!==popup||e.data?.state!==state)return
-      const {id_token,access_token,expires_in,scope:accord}=e.data
-      if(!id_token||!access_token||!accord?.split(' ').includes(scope)){fin(null);return}
+      accepter(e.data)
+    }
+    function accepter(d){
+      const {id_token,access_token,expires_in,scope:accord}=d
+      if(!id_token||!access_token){fin(null,'Connexion Google annulée ou incomplète. Réessaie avec le même compte.');return}
+      if(!accord?.split(' ').includes(scope)){fin(null,'Accès Drive manquant. Coche la case des fichiers Google Drive lors de la connexion.');return}
       fin({id_token,access_token,expires_in})
     }
     window.addEventListener('message',reception)

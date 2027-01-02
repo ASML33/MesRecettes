@@ -47,6 +47,14 @@ export function progression(script){
     },500)
    }
   }`)
+ // Garder le diagnostic de reprise au lieu de réinitialiser immédiatement le panneau.
+ remplacer("if(panel.open&&!window.google?.accounts?.oauth2&&!resumePending&&!session)prepare()",
+  "if(panel.open&&!config&&!resumePending&&!session)prepare()")
+ remplacer("display(message,expired?'expired':'idle')","display(message,keepLocal?'error':expired?'expired':'idle')")
+ remplacer("if(e.code===401){pauseDrive();return}","if(e.code===401){pauseDrive('Autorisation Drive refusée ou expirée. Confirme à nouveau le même compte Google.');return}")
+ remplacer("if(s.resuming&&!s.ready){pauseDrive(e.userText||'Drive indisponible. Réessaie avec le même compte.');return}",
+  "if(s.resuming&&!s.ready){pauseDrive(e.userText||(e.code===403?'Google Drive refuse cet accès. Vérifie la case Drive et les autorisations du compte.':'Drive indisponible. Réessaie avec le même compte.'));return}")
+ remplacer("config.connecter(config.clientId,scope,hint)","config.connecter(config.clientId,scope,paused?'':hint)")
  // Les étapes supplémentaires participent à la même fusion par champ que le guide original.
  remplacer('function valid(key,v){',`function valid(key,v){
  if(key==='filtre')return ['#toutes','#personnelles','#favoris','#publiques','#partagees'].includes(v)

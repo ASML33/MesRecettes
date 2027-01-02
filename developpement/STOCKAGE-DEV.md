@@ -123,3 +123,9 @@ Sur un exemple de six JPEG, Chrome a mesuré 404 036 octets avant conversion, 25
 La fiche personnelle non secrète ouverte depuis le carnet donne accès aux mêmes commandes de partage que sa ligne. Les invitations et liens portent sur la dernière version enregistrée. Une fiche secrète reste protégée et une fiche reçue sans lien ne peut pas être rediffusée par son lecteur. Les fiches avec lien disposent de la copie, de l’e-mail, de WhatsApp, de Facebook et du partage système si disponible. La démonstration partage uniquement sa propre adresse.
 
 L’imprimante et le contour du bouton sont rouges. La case « Description de la recette » apparaît si le texte existe. Elle est cochée à l’ouverture. Sur PC aux trois largeurs, tests avec et sans description sur l’entremets et la démonstration, contrôle des liens et du menu du propriétaire en simulation, sans envoi externe.
+
+### Reprise Google sur navigateur mobile
+
+Sur DEV, en cas de perte de la fenêtre d’origine, le retour utilise un canal temporaire de même origine propre à la tentative de connexion. Il conserve les contrôles du compte Drive et de la réponse Google. Un navigateur intégré dont le stockage est isolé peut nécessiter de recommencer directement dans Firefox ou Chrome. Le bouton de reprise permet de choisir le compte. Une erreur de reprise ne doit plus être effacée par la préparation automatique du panneau.
+
+Chrome et Firefox sur PC ont réussi le retour sans fenêtre parente, une expiration simulée (401), un refus simulé (403) avec message persistant et la reconnexion. Le parcours du carnet passe aux trois largeurs. À 390 pixels, la progression est restée à l’étape 12. Vérification sur Firefox Android physique à distinguer de ces essais simulés.

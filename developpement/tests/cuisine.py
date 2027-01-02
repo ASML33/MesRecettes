@@ -16,9 +16,9 @@ def repondre(route):
         assert q['response_type']==['id_token token']
         demandes.append(q['nonce'][0])
         rep=urlencode(dict(state=q['state'][0],scope=q['scope'][0],access_token='essai',id_token='identite',expires_in=3600))
-        return route.fulfill(content_type='text/html',body='<script>location.replace("'+base+'retour-google#'+rep+'")</script>')
+        return route.fulfill(content_type='text/html',body='<script>'+("window.opener=null;" if width==390 and web.name=="webdev" else "")+'location.replace("'+base+'retour-google#'+rep+'")</script>')
     if url==base+'retour-google':
-        return route.fulfill(content_type='text/html',body='<script src="/retour-google.js"></script>')
+        return route.fulfill(content_type='text/html',body='<body><script src="/retour-google.js"></script>')
     if url=='https://www.googleapis.com/drive/v3/about':
         assert route.request.headers['authorization']=='Bearer essai'
         return route.fulfill(json={'user':{'permissionId':'12345678901234567','emailAddress':'a@example.org'}})
@@ -651,6 +651,25 @@ with sync_playwright() as pw:
             vue('toutes')
             expect(partage).to_contain_text('Étape 2')
             expect(perso).to_contain_text('Étape 1')
+            assert suivi()['guide']['step']==12
+        if width==390 and web.name=='webdev':
+            # Google revient dans une fenêtre sans opener. Un refus lors de la
+            # reprise doit rester visible sans effacer la progression locale.
+            about='https://www.googleapis.com/drive/v3/about*'
+            p.context.route(about,lambda r:r.fulfill(status=401,json={}))
+            p.reload()
+            expect(p.locator('#accountButton')).to_contain_text('Relancer Drive')
+            p.click('#accountButton')
+            p.context.unroute(about)
+            p.context.route(about,lambda r:r.fulfill(status=403,json={}))
+            p.click('#connectDrive')
+            expect(p.locator('#driveState')).to_contain_text('Google Drive refuse')
+            p.wait_for_timeout(800)
+            expect(p.locator('#driveState')).to_contain_text('Google Drive refuse')
+            p.context.unroute(about)
+            p.click('#connectDrive')
+            expect(p.locator('#driveState')).to_contain_text('Synchronisé à',timeout=12000)
+            expect(p.locator('#accountPanel')).to_be_hidden()
             assert suivi()['guide']['step']==12
         vue('personnelles')
         p.evaluate("window.lotTest=''")
