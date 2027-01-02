@@ -17,7 +17,7 @@ MesRecettes · Espace personnel DEV/
     Catalogue.json
 ```
 
-Le dossier porte le titre de la fiche. Les photos sont facultatives. Dans l’éditeur, choisir Présentation ou une étape, puis une ou plusieurs images JPEG, PNG ou WebP de 25 Mo au maximum chacune. Enregistrer avant de choisir un autre emplacement. Le navigateur produit des WebP de 1 600 pixels au plus sur le grand côté et une miniature de 224 pixels à partir de la première présentation. Conserver les originaux haute définition à part.
+Le dossier porte le titre de la fiche. Les photos sont facultatives. Dans l’éditeur, choisir Présentation ou une étape, puis une ou plusieurs images JPEG, PNG, GIF, WebP, AVIF ou HEIC/HEIF de 25 Mo au maximum chacune. Enregistrer avant de choisir un autre emplacement. Le navigateur produit des WebP de 1 600 pixels au plus sur le grand côté et une miniature de 224 pixels à partir de la première présentation. Conserver les originaux haute définition à part.
 
 Le premier numéro désigne la présentation (0) ou le rang de l’étape. Le second commence à 1. La fiche conserve les identifiants des étapes et des photos. Un déplacement d’étape à texte inchangé conserve ses images. Éviter de réécrire et déplacer plusieurs étapes simultanément ou de permuter des textes identiques, car la saisie se fait encore ligne par ligne. Une étape illustrée dont la suppression laisserait une photo orpheline bloque l’enregistrement.
 
@@ -39,7 +39,7 @@ Les 48 tests automatisés passent, dont la migration avec secrets et titres seul
 - User A avait deux titres. Le premier passage a créé le catalogue 1 et vérifié les deux fiches. Le second a relu la même version. Les deux titres sont restés identiques. La tarte a conservé son classement Buffet DEV / Froid DEV et sa signature a changé après modification du surnom.
 - User B avait un carnet vide. Le catalogue 1 a été vérifié vide, sans les fiches privées de A. La fiche secrète « DEV · Granité de citron B » reste dans son Drive pour les prochains essais. Le logo public du projet a servi d’image témoin pour la présentation puis pour l’étape 2. Le catalogue 3 relu contient une fiche, deux images et une miniature.
 - Le premier affichage des images était bloqué par la politique du site. La correction utilise des WebP intégrés à la page sans changer les permissions. Après rechargement, les trois images ont été décodées, avec une largeur naturelle de 192 pixels chacune. Le placement dans l’étape 2 et les deux textes ont été vérifiés.
-- L’essai réel a porté sur un PNG. Les formats acceptés sont JPEG, PNG et WebP. Les GIF ne sont pas acceptés. La conversion par canevas produit des images fixes. Les fichiers sources de l’utilisateur restent inchangés.
+- L’essai réel a porté sur un PNG. Cet essai précède la prise en charge des GIF animés décrite ci-dessous. Les fichiers sources de l’utilisateur restent inchangés.
 
 ### Identité et signatures
 
@@ -48,3 +48,28 @@ Dans **Profil → Affichage du compte**, le surnom vient du registre. Le modifie
 Le registre attribue à chaque inscription un UUID immuable dont il vérifie l’unicité. Un changement de surnom conserve cet identifiant. Une nouvelle inscription après désinscription reçoit un nouvel identifiant. Les nouvelles invitations aux membres enregistrés suivent leur UUID. Les anciennes invitations et celles envoyées avant inscription restent liées à l’adresse. Les auteurs de fiches et de notes restent associés côté serveur à leur identité Google vérifiée. Le surnom est résolu à la lecture des fiches, liens et notes, sans modification des droits ni des versions. Les lecteurs voient les signatures actualisées à la prochaine lecture ou actualisation des notes. Les copies exportées ne changent pas.
 
 Le changement de signature d’une ancienne note, le lien existant, la reprise d’un surnom par un tiers, l’unicité à l’inscription et les changements d’adresse ont été testés en simulation. Aucun nouveau partage réel, aucune modification de production et aucun essai sur appareil Android physique pour ce lot.
+
+## Importation automatique des images sur DEV
+
+Dans une fiche personnelle organisée, ouvrir **Ma fiche** ou **Fiche secrète**, puis **Ajouter des photos privées**. Choisir la présentation ou une étape et sélectionner les fichiers originaux. Une fois la conversion terminée, MesRecettes enregistre le résultat dans Drive et en vérifie les octets. Les originaux restent sur l’appareil.
+
+| Entrée | Rendu dans la fiche |
+| --- | --- |
+| JPEG, JPG, PNG, WebP, AVIF | WebP fixe, avec correction de l’orientation par le navigateur |
+| HEIC, HEIF | Photo principale fixe pour les variantes compatibles. Décodage local de secours si nécessaire |
+| GIF fixe ou animé | WebP fixe ou animé. Les durées, boucles et zones transparentes sont reprises |
+
+Seul le GIF est prévu pour importer une animation. Les autres formats passent par une image fixe. La miniature est toujours fixe, y compris pour un GIF. Aucun agrandissement. Le grand côté est limité à 1 600 pixels dans la fiche et à 224 pixels dans le carnet. Le réglage de qualité de l’encodeur est de 0,87. Le navigateur traite chaque fichier séparément dans un worker, sans service de conversion externe.
+
+Limites par fichier de 25 Mo à l’entrée, 50 mégapixels et 20 000 pixels par côté, moins de 8 Mo après conversion. Une sélection ne peut pas dépasser 32 Mo de médias convertis hors miniatures. Pour une animation, la limite est de 500 images, 10 mégapixels par image et 180 millions de pixels cumulés. La conversion s’arrête après 90 secondes par fichier. En cas d’échec, le formulaire reste ouvert. Réduire la taille, raccourcir l’animation ou importer en plusieurs fois. Une animation trop volumineuse est refusée au lieu de perdre son mouvement.
+
+### Vérifications
+
+- PC, site DEV et Drive réel de User B. Le GIF du disque a été ajouté à l’étape 1 du granité secret. Après rechargement, la fiche a affiché le WebP de 280 × 96 pixels dans les trois positions successives. La présentation, la miniature et l’étape 2 ont conservé leurs images. Cette fiche fictive reste disponible pour la qualification.
+- Chrome sur PC et simulation Pixel 7. Les six familles ont été converties et décodées par Pillow. Un JPEG orienté a été redressé. Le GIF de 2 400 × 1 200 a conservé deux images à 1 600 × 800. Contrôles supplémentaires sur les durées, la transparence, la restauration, l’effacement, la lecture unique et les boucles finies et infinies. Les entrées invalides et trop grosses ont été refusées.
+- Les 48 tests Node et le parcours du carnet à 320, 390 et 1 366 pixels passent.
+- Sur Android physique, ouvrir [Essai des images](https://mesrecettes-dev.laurent-068.workers.dev/essai-images) dans Chrome sans connexion. Vérifier « 4 sur 4 réussis », puis le disque rouge à gauche, orange au centre et vert à droite en boucle. Le sélecteur permet aussi d’essayer une image locale sans enregistrement. Pour la relecture depuis Drive, ouvrir le granité avec B et vérifier les deux étapes. Confirmation sur appareil physique en attente.
+
+### Reproduction technique
+
+Dans developpement, exécuter npm ci puis node apercu/cuisine.mjs --accueil. Les dépendances locales omggif 1.0.10 (MIT) et libheif-js 1.23.7 (LGPL) sont copiées au moment de la construction avec les mentions de licence. Les sources sont disponibles dans [omggif](https://github.com/deanm/omggif) et [libheif-js](https://github.com/catdad-experiments/libheif-js). Le décodeur HEIF est chargé uniquement en cas de besoin. Pour les tests, installer Playwright Python, Pillow avec WebP animé et AVIF, et pillow-heif. Définir CHROMIUM sur le chemin du navigateur Chrome. Exécuter npm test, python tests/images.py et python tests/cuisine.py. Les tests Python utilisent des données synthétiques sans accès à Google.

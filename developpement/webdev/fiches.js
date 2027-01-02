@@ -72,22 +72,19 @@ function ouvrirLecture(titre){
 async function convertirPhotos(titre){
  const medias=[]
  const etape=Number($('destinationPhoto').value)
- for(const fichier of $('fichiersPhoto').files){
-  if(!['image/jpeg','image/png','image/webp'].includes(fichier.type)||fichier.size>25000000)
-   throw Error('Choisis une image JPEG, PNG ou WebP de 25 Mo maximum.')
-  const source=await createImageBitmap(fichier)
-  async function reduire(taille){
-   const c=document.createElement('canvas'),ratio=Math.min(1,taille/Math.max(source.width,source.height))
-   c.width=Math.max(1,Math.round(source.width*ratio))
-   c.height=Math.max(1,Math.round(source.height*ratio))
-   c.getContext('2d').drawImage(source,0,0,c.width,c.height)
-   const blob=await new Promise(ok=>c.toBlob(ok,'image/webp',0.87))
-   if(blob?.type!=='image/webp'||blob.size>=8000000)throw Error('Conversion WebP impossible.')
-   return blob
-  }
-  try{medias.push({titre,etape,blob:await reduire(1600),mini:etape?null:await reduire(224)})}
-  finally{source.close()}
+ const fichiers=Array.from($('fichiersPhoto').files)
+ if(!fichiers.length)return medias
+ const {convertir}=await import('./images.js')
+ let total=0
+ for(const [i,fichier] of fichiers.entries()){
+  const etat=t=>message('etatFiche','Image '+(i+1)+' sur '+fichiers.length+' · '+t)
+  etat('Conversion en cours…')
+  const resultat=await convertir(fichier,!etape&&!i,etat)
+  total+=resultat.blob.size
+  if(total>32000000)throw Error('Ajoute ces images en plusieurs fois (32 Mo après conversion).')
+  medias.push({titre,etape,...resultat})
  }
+ message('etatFiche','Enregistrement et vérification dans Drive…')
  return medias
 }
 // Utiliser uniquement des images WebP embarquées autorisées par la politique du site.

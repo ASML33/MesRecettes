@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MesRecettes DEV · Essai des images</title>
+<style>
+body{margin:0 auto;padding:24px;max-width:36rem;color:#153f35;background:#faf9f5;font:1rem/1.5 system-ui}
+h1{font:2rem Georgia}strong{color:#995012}img{max-width:100%;border-radius:1rem}
+section{padding:18px;border:1px solid #d5ddd3;border-radius:20px;background:white}
+button{color:white;background:#154d3b;border:0;padding:14px 20px;font:inherit;border-radius:30px}
+#bilan{font-weight:bold}input{max-width:100%}li{margin-bottom:5px}
+</style></head>
+<body><strong>MesRecettes · DEV</strong><h1>Essai des images</h1>
+<p>Ce test reste sur ton appareil. Aucun envoi vers Drive et aucune connexion nécessaire.</p>
+<section><img id="image" alt="Animation de test" hidden><p id="bilan" role="status">Conversion en cours…</p>
+<ul id="tests"></ul><button id="relancer">Recommencer</button></section>
+<p><label>Essayer aussi une de tes images<br><input type="file" id="essai" accept="image/*,.heic,.heif,.avif"></label></p>
+<p id="info" role="status"></p><img id="apercu" hidden alt="Aperçu de ton image convertie">
+<script src="/cuisine/gif.js"></script><script type="module" src="/essai-images.js"></script></body></html>

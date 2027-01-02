@@ -56,7 +56,8 @@
   <label>Préparation · une étape par ligne<textarea name="etapes" maxlength="12000" rows="6"></textarea></label>
   <fieldset id="photosDrive" hidden><legend>Ajouter des photos privées</legend>
    <label>Emplacement<select id="destinationPhoto"></select></label>
-   <input aria-label="Photos à ajouter" id="fichiersPhoto" type="file" multiple accept="image/jpeg,image/png,image/webp">
+   <input aria-label="Photos à ajouter" id="fichiersPhoto" type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/heic,image/heif,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif">
+   <small>JPG, PNG, GIF animé, WebP, AVIF, HEIC ou HEIF · 25 Mo par fichier. Conversion automatique en WebP.</small>
    <small>Les photos restent dans ton Drive et ne sont pas diffusées aux lecteurs.</small>
   </fieldset>
   <label><input type="checkbox" name="secrete"> Recette secrète</label>

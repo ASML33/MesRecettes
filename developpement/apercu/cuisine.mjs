@@ -3,6 +3,10 @@ import {readFile,writeFile,copyFile,mkdir} from 'node:fs/promises'
 import {progression} from './progression.mjs'
 const site=new URL('../../',import.meta.url), sortie=new URL('../webdev/cuisine/',import.meta.url)
 await mkdir(sortie,{recursive:true})
+// Codecs locaux chargés uniquement pour les formats concernés.
+for(const [dep,nom] of [['omggif/omggif.js','gif.js'],['libheif-js/libheif/libheif.js','heif.js'],
+ ['libheif-js/libheif/LICENSE','licence-heif.txt'],['libheif-js/LICENSE','licence-libheif-js.txt']])
+ await copyFile(new URL('../node_modules/'+dep,import.meta.url),new URL(nom,sortie))
 const source=await readFile(new URL('index.html',site),'utf8')
 const parties=source.match(/^([\s\S]+)<script>([\s\S]+)<\/script>([\s\S]*)$/)
 if(!parties||!parties[2].includes('const cuisineDev='))throw Error('Structure de la recette non reconnue')
