@@ -69,21 +69,23 @@
  </div>
  <p role="status" id="etatIA"></p>
 </dialog>
-<dialog class="accountDialog partageUI" id="ficheLecture" aria-labelledby="titreLecture">
- <div class="dlgHead"><h2 id="titreLecture">Recette</h2><button data-fermer aria-label="Fermer">×</button></div>
+<section hidden class="partageUI" id="ficheLecture" aria-labelledby="titreLecture">
+ <button type="button" data-fermer>← Retour au carnet</button>
+ <h1 id="titreLecture" tabindex="-1">Recette</h1>
  <section id="contenuLecture"></section>
  <form id="editionFiche" hidden>
   <label id="nouveauTitre" hidden>Titre de la recette<input name="titre" required disabled maxlength="140" autocomplete="off"></label>
+  <div id="classementCreation">
+   <label>Catégorie<input name="categorie" maxlength="40" list="suggestionsCat"></label><datalist id="suggestionsCat"></datalist>
+   <label>Sous-catégorie (facultative)<input name="sousCategorie" maxlength="40" list="suggestionsSousCat"></label><datalist id="suggestionsSousCat"></datalist>
+  </div>
   <label>Description générale <small>(facultative)</small><textarea name="description" rows="2" maxlength="1500" placeholder="Présente ta recette en quelques mots"></textarea></label>
   <div class="infosEdition">
    <label>Personnes<input type="number" name="personnes" min="1" max="999"></label>
    <label>Durée (min)<input type="number" name="minutes" min="1" max="99999"></label>
    <label>Difficulté<select name="difficulte"><option value="">—</option><option>Facile</option><option>Moyenne</option><option>Technique</option></select></label>
   </div>
-  <div id="classementCreation">
-   <label>Catégorie<input name="categorie" maxlength="40" list="suggestionsCat"></label><datalist id="suggestionsCat"></datalist>
-   <label>Sous-catégorie (facultative)<input name="sousCategorie" maxlength="40" list="suggestionsSousCat"></label><datalist id="suggestionsSousCat"></datalist>
-  </div>
+
   <label>Ingrédients<textarea name="ingredients" maxlength="6000" rows="4"></textarea></label>
   <label>Ustensiles<textarea name="ustensiles" rows="2" maxlength="2500"></textarea></label>
   <label>Mesures<textarea name="mesures" rows="2" maxlength="2500"></textarea></label>
@@ -100,4 +102,4 @@
   <button class="primary">Enregistrer la fiche</button>
  </form>
  <p role="status" id="etatFiche"></p>
-</dialog>
+</section>

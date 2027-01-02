@@ -1,5 +1,5 @@
 import {ouvrirDrive,cleRecette,clePersonnelle,cheminsPartages} from './drive-personnel.js'
-import {afficherPhoto,creerFiche,initialiserFiches,commandes,details,signature,voir,lienPublic,actualiser} from './fiches.js'
+import {fermerFiche,afficherPhoto,creerFiche,initialiserFiches,commandes,details,signature,voir,lienPublic,actualiser} from './fiches.js'
 import {groupesRecus} from './carnet.js'
 import {categories,recevoirClassement} from './categories.js'
 import {suiviRecettes} from './progression.js'
@@ -95,6 +95,11 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
  }
  const creer=$('creerAccueil'),vide=$('accueilVide')
  function nouvelle(){
+  if(!$('ficheLecture').hidden&&!$('editionFiche').hidden){
+   $('etatFiche').textContent='Termine ta modification ou reviens au carnet avant de créer une autre fiche.'
+   $('etatFiche').scrollIntoView({block:'nearest'})
+   return
+  }
   const s=session()
   if(!s){
    $('accountPanel').addEventListener('close',()=>{if(session())nouvelle()},{once:true})
@@ -231,7 +236,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    i?{personnes:'4 pers.',temps:r.temps,difficulte:'Facile'}:
     {personnes:$('partsAccueil'),temps:'Sur 2 jours',difficulte:'Technique'},i?null:$('photoAccueil'))
   cible.append(r.coeur)
-  if(i)installerSuivi(cible,r.id,r.titre,r.etapes)
+
   r.coeur.onclick=()=>basculer(r)
   cible.append(boutonPartage(r.titre,()=>partageSimple(r.etapes?r:{titre:r.titre,entiere:true},url)))
   signature(r.carte.querySelector('.actionsLigne'),'MesRecettes')
@@ -242,15 +247,16 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   popup.hidden=!rayon||pagePrete&&!lectureActive&&!reprise()
  }
  addEventListener('load',()=>{pagePrete=true;chargement()},{once:true})
- addEventListener('finRepriseCuisine',()=>{chargement();if(location.hash.startsWith('#fiche=')&&!$('ficheLecture').open)navigation()})
+ addEventListener('finRepriseCuisine',()=>{chargement();if(location.hash.startsWith('#fiche=')&&$('ficheLecture').hidden)navigation()})
  plus.onclick=()=>{limite+=10;afficher()}
  let ouverte=null
  const dialogue=$('ficheLecture')
- dialogue.addEventListener('close',()=>{if(!dialogue.open)ouverte=null})
+ dialogue.addEventListener('close',()=>{if(dialogue.hidden)ouverte=null})
  async function presenter(f,detail,compte,item,photo){
-  const position=dialogue.open?dialogue.scrollTop:0
+  const position=!dialogue.hidden?scrollY:0
   lire(detail,f.auteur||compte?.surnom,f.id,photo,f.perso?compte:null)
-  dialogue.scrollTop=position
+  if(position)scrollTo({top:position,behavior:'instant'})
+  dialogue.proprietaire=compte?.email
   ouverte=f.perso||f.stockage?{titre:f.titre,tour:dialogue.tour,compte}:null
   if(f.perso&&item&&location.hostname==='mesrecettes-dev.laurent-068.workers.dev'&&new URLSearchParams(location.search).get('controlePhotos')==='1'){
    const bilan=document.createElement('p')
@@ -325,12 +331,12 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
     if(f.perso)commandes(actions,session(),f)
     if(f.discussion?.etapes)actions.append(boutonPartage(f.titre,()=>partageSimple(f.discussion)))
     if(f.discussion)actions.append(discussion().bouton(f.discussion,true))
-    if(f.id)installerSuivi(actions,f.id,f.titre,item?.nombreEtapes?{length:item.nombreEtapes}:recette.etapes)
+
    }
    if(!f.li.parentNode)f.liste.insertBefore(f.li,precedent?.parentNode===f.liste?precedent.nextSibling:f.liste.firstChild)
    precedent=f.li
    const actions=f.li.querySelector('.actionsLigne')
-   classement.classer(actions,f.cle,f.titre)
+   if(!f.perso)classement.classer(actions,f.cle,f.titre)
    f.li.querySelector('.famille').textContent=c.nom.replace(' · ',' / ')
    if((f.perso||f.auteur)&&!f.li.querySelector('.signatureFiche'))signature(actions,f.auteur||session()?.surnom||'Moi')
   }
@@ -406,7 +412,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
  function disponible(){
   if(document.hidden||!navigator.onLine||!rayon||chargementCarnet||enCours||saisie()||classement.occupe)return false
   if(document.querySelector('dialog[open]:not(#ficheLecture)')||autres.querySelector('select:focus'))return false
-  return !dialogue.open||ouverte?.tour===dialogue.tour&&ouverte.compte===session()&&$('editionFiche').hidden
+  return dialogue.hidden||ouverte?.tour===dialogue.tour&&ouverte.compte===session()&&$('editionFiche').hidden
  }
  async function surveiller(){
   const avant=cache,s=session(),tour=requete
@@ -420,12 +426,12 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
     if(info.textContent==='Actualisation différée. Nouvel essai automatique.')afficher()
     return
    }
-   const vue=dialogue.open?ouverte:null
+   const vue=!dialogue.hidden?ouverte:null
    const lot=await lignesPourVue(data,tour.signal)
    const f=vue&&lot?.lignesPrivees.find(x=>x.titre===vue.titre)
    const item=f?.stockage?.parTitre.get(f.titre)
    const detail=f&&(item?await f.stockage.fiche(item):f.contenu||{titre:f.titre})
-   if(!valide()||(dialogue.open?ouverte:null)!==vue)return
+   if(!valide()||(!dialogue.hidden?ouverte:null)!==vue)return
    const options=new Set(fiches.filter(x=>x.li?.querySelector('.actionsLigne:not([hidden])')).map(x=>x.cle))
    remplir(data)
    if(lot){
@@ -440,7 +446,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    }
    if(vue){
     if(f)await presenter(f,detail,s,item,item?p=>f.stockage.photo(item,p):null)
-    else dialogue.close()
+    else fermerFiche()
    }
   }catch(e){
    if(valide()&&e.name!=='AbortError')info.textContent='Actualisation différée. Nouvel essai automatique.'
@@ -614,6 +620,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   }
  })
  addEventListener('compteCuisine',()=>{
+  if(!dialogue.hidden&&dialogue.proprietaire&&session()&&session().email!==dialogue.proprietaire)fermerFiche()
   cache=null;attente=null;restauration=false
   if(location.hash.startsWith('#fiche='))lienPublic(location.hash.slice(7),session(),connecter)
   classement.fermer();reset()

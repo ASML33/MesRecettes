@@ -51,7 +51,7 @@ Le changement de signature d’une ancienne note, le lien existant, la reprise d
 
 ## Importation automatique des images sur DEV
 
-Dans une fiche personnelle organisée, ouvrir **Ma fiche** ou **Fiche secrète**, puis **Ajouter des photos privées**. Choisir la présentation ou une étape et sélectionner les fichiers originaux. Une fois la conversion terminée, MesRecettes enregistre le résultat dans Drive et en vérifie les octets. Les originaux restent sur l’appareil.
+Dans une fiche personnelle organisée, ouvrir **⋯ → Modifier**, puis **Ajouter des photos privées**. Choisir la présentation ou une étape et sélectionner les fichiers originaux. Une fois la conversion terminée, MesRecettes enregistre le résultat dans Drive et en vérifie les octets. Les originaux restent sur l’appareil.
 
 | Entrée | Rendu dans la fiche |
 | --- | --- |
@@ -192,4 +192,4 @@ Un cadenas violet signale les fiches secrètes sur les vignettes du propriétair
 
 **Contrôles automatisés.** Les 55 tests Node passent, y compris les deux sens de déplacement avec deux clients Drive simulés, le contrôle des six empreintes et le rejet de l’écriture depuis une version périmée. Chrome avec données simulées à 320, 390 et 1 366 pixels a vérifié le cadenas, le filtre et la mise à jour d’une fiche ouverte au retour dans l’onglet.
 
-**Compte réel B.** Sur PC, le filtre a isolé les deux recettes secrètes du carnet DEV avec le cadenas sur chaque vignette. La fiche de test Poires est ouverte en lecture en révision 7 (3 / 2 / 1). Pour vérifier la relève automatique, déplacer la spatule sur Android à la fin de l’étape 2. Observer la répartition 2 / 2 / 2 sur PC sans recharger. Faire le trajet inverse depuis le PC et vérifier le retour à 3 / 2 / 1 sur Android. Garder les fiches visibles et ne pas toucher ↻ durant l’essai.
+**Compte réel B.** Sur PC, le filtre a isolé les deux recettes secrètes du carnet DEV avec le cadenas sur chaque vignette. La fiche de test Poires a été ouverte en lecture en révision 7 (3 / 2 / 1). Le déplacement a été confirmé côté Android. Sur PC, Drive était en pause et la révision 7 restait affichée. La réception automatique avec une session active reste à qualifier dans les deux sens. Pour vérifier la relève automatique, déplacer la spatule sur Android à la fin de l’étape 2. Observer la répartition 2 / 2 / 2 sur PC sans recharger. Faire le trajet inverse depuis le PC et vérifier le retour à 3 / 2 / 1 sur Android. Garder les fiches visibles et ne pas toucher ↻ durant l’essai.

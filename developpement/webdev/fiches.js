@@ -1,21 +1,40 @@
-import {recevoirClassement} from './categories.js'
+import {recevoirClassement,parDefaut} from './categories.js'
 import {cleRecette} from './drive-personnel.js'
 import {album,installerGaleries} from './galeries.js'
-import {ouvrirDrive,selection,details,limites} from './drive-personnel.js'
+import {ouvrirDrive,selection,details,limites,clePersonnelle} from './drive-personnel.js'
 let discussion
 import {initialiserImpression,imprimer,partageSimple,boutonPartage} from './impression.js'
 const $=id=>document.getElementById(id)
 const lignes=t=>(t||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
 const element=(tag,texte)=>{const e=document.createElement(tag);e.textContent=texte;return e}
 const bouton=(texte,action)=>{const b=element('button',texte);b.type='button';b.onclick=action;return b}
-let partage,lecture,form
+let partage,lecture,form,retour=0,origineFiche
+export function fermerFiche(historique=true){
+ if(lecture.hidden||form.inert)return
+ lecture.hidden=true
+ lecture.tour=null
+ document.body.classList.remove('enFiche')
+ lecture.dispatchEvent(new Event('close'))
+ if(historique&&history.state?.ficheLocale)history.back()
+ origineFiche?.focus({preventScroll:true})
+ scrollTo({top:retour,behavior:'instant'})
+}
 const message=(id,t)=>{$(id).textContent=t}
 export function initialiserFiches(moduleDiscussion){
  discussion=moduleDiscussion
  partage=$('diffusion')
  lecture=$('ficheLecture')
  form=$('editionFiche')
- for(const b of document.querySelectorAll('[data-fermer]'))b.onclick=()=>b.closest('dialog').close()
+ $('accueil')?.append(lecture)
+ for(const b of document.querySelectorAll('[data-fermer]'))b.onclick=()=>b.closest('dialog')?.close()
+ lecture.querySelector('[data-fermer]').onclick=()=>fermerFiche()
+ addEventListener('popstate',()=>{if(!lecture.hidden&&!history.state?.ficheLocale)fermerFiche(false)})
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!lecture.hidden&&!document.querySelector('dialog[open]'))fermerFiche()
+ })
+ for(const logo of document.querySelectorAll('.switch .logo,.switch .brandIcon'))logo.addEventListener('click',e=>{
+  if(!lecture.hidden){e.preventDefault();fermerFiche()}
+ })
  const creation=$('creation')
  creation.addEventListener('close',()=>{
   if(creation.open)return
@@ -25,7 +44,7 @@ export function initialiserFiches(moduleDiscussion){
   for(const id of ['sauverPrompt','retablirPrompt','copierPrompt','preparerIA','manuel','avecIA'])$(id).onclick=null
  })
  lecture.addEventListener('close',()=>{
-  if(lecture.open)return
+  if(!lecture.hidden)return
   form.onsubmit=null
   form.elements.etapes.onchange=$('fichiersPhoto').onchange=null
   form.reset()
@@ -84,13 +103,23 @@ function rendre(r,nom,photos,proprietaire){
  signature(bloc,nom)
 }
 function ouvrirLecture(titre){
+ lecture.proprietaire=null
  lecture.tour=Symbol()
  message('titreLecture',titre)
  message('etatFiche','Chargement…')
  form.hidden=true
  form.onsubmit=null
  $('contenuLecture').replaceChildren()
- lecture.showModal()
+ if(lecture.hidden){
+  retour=scrollY
+  origineFiche=document.activeElement
+  if($('bibliotheque')&&!location.hash.startsWith('#fiche=')&&!location.hash.startsWith('#demo=')&&!history.state?.ficheLocale)
+   history.pushState({ficheLocale:true},'',location.href)
+  document.body.classList.add('enFiche')
+  lecture.hidden=false
+  scrollTo({top:0,behavior:'instant'})
+  $('titreLecture').focus({preventScroll:true})
+ }
 }
 // Utiliser uniquement des images WebP embarquées autorisées par la politique du site.
 export function afficherPhoto(img,blob){
@@ -133,6 +162,7 @@ export function creerFiche(s,apres){
 async function editer(s,titre,apres,d){
  const creation=!titre
  ouvrirLecture(creation?'Créer une recette':titre)
+ lecture.proprietaire=s.email
  const tour=lecture.tour
  try{
   const {drive,data,compte}=d?.contexte||await ouvrir(s)
@@ -140,22 +170,29 @@ async function editer(s,titre,apres,d){
   const r=d?.fiche||infos.find(x=>x.titre===titre)
   const etat=creation?{}:await diffuser(s,'etat')
   const item=etat.items?.find(i=>i.titre===titre)
-  if(!lecture.open||tour!==lecture.tour)return
+  if(lecture.hidden||tour!==lecture.tour)return
   if(item)$('contenuLecture').append(discussion().bouton({...item,etapes:r?.etapes},true))
   const photosModule=data.stockage?await import('./photos.js'):null
-  if(!lecture.open||tour!==lecture.tour)return
+  if(lecture.hidden||tour!==lecture.tour)return
   form.hidden=false
   form.querySelector('button.primary').disabled=false
   const f=form.elements
   $('nouveauTitre').hidden=!creation
   f.titre.disabled=!creation
   f.titre.value=creation&&r?r.titre:''
-  $('classementCreation').hidden=!creation
-  f.categorie.value=creation?r?.categorie||'':''
-  f.sousCategorie.value=creation?r?.sousCategorie||'':''
-  const types=data.classement?JSON.parse(data.classement).types:[]
+  const modele=data.classement?JSON.parse(data.classement):parDefaut()
+  const {types}=modele,index=new Map(modele.choix)
+  const cle=creation?null:await clePersonnelle(titre,index)
+  if(lecture.hidden||tour!==lecture.tour)return
+  const courant=types.find(t=>t.id===index.get(cle))
+  const parent=courant?.parent?types.find(t=>t.id===courant.parent):courant
+  const initiale=parent?.nom||'',sousInitiale=courant?.parent?courant.nom:''
+  f.categorie.value=creation?r?.categorie||'':initiale
+  f.sousCategorie.value=creation?r?.sousCategorie||'':sousInitiale
+  f.categorie.placeholder='Sans catégorie'
   $('suggestionsCat').replaceChildren(...types.filter(t=>!t.parent).map(t=>new Option(t.nom,t.nom)))
-  f.categorie.oninput=()=>{
+  f.categorie.oninput=e=>{
+   if(e)f.sousCategorie.value=''
    const parent=types.find(t=>!t.parent&&t.nom===f.categorie.value)
    $('suggestionsSousCat').replaceChildren(...types.filter(t=>t.parent===parent?.id).map(t=>new Option(t.nom,t.nom)))
   }
@@ -167,7 +204,6 @@ async function editer(s,titre,apres,d){
   f.mesures.value=r?.mesures||''
   form.oninput=()=>message('etatFiche','')
   if(creation)f.titre.focus()
-  if(!creation)$('contenuLecture').append(boutonPartage(titre,()=>r&&!r.secrete?partagerCarnet(s,titre,r,photosPrivees(data,r)):partageSimple({secrete:true,titre,description:f.description.value,ingredients:f.ingredients.value,ustensiles:f.ustensiles.value,mesures:f.mesures.value,etapes:lignes(f.etapes.value)},null,r?photosPrivees(data,r):[])))
   for(const k of ['personnes','minutes','difficulte'])f[k].value=r?.infos?.[k]??''
   f.description.value=r?.description||''
   f.ingredients.value=r?.ingredients||''
@@ -210,10 +246,14 @@ async function editer(s,titre,apres,d){
     message('etatFiche','Enregistrement…')
     const {medias,plan}=preparer?await preparer(titre):{medias:[]}
     let classement=data.classement
-    if(creation){
-     const cat=f.categorie.value.trim(),sous=f.sousCategorie.value.trim()
-     if(sous&&!cat)throw Error('Indique la catégorie de cette sous-catégorie.')
-     if(cat)classement=recevoirClassement(classement,[{cle:await cleRecette('#personnelles',null,titre),chemin:[cat,sous].filter(Boolean)}])
+    const cat=f.categorie.value.trim(),sous=f.sousCategorie.value.trim()
+    if(sous&&!cat)throw Error('Indique la catégorie de cette sous-catégorie.')
+    if(cat!==initiale||sous!==sousInitiale){
+     const cible=cle||await cleRecette('#personnelles',null,titre)
+     const choix=modele.choix.filter(([k])=>k!==cible)
+     if(!cat)choix.push([cible,'libre'])
+     classement=JSON.stringify({...modele,choix})
+     if(cat)classement=recevoirClassement(classement,[{cle:cible,chemin:[cat,sous].filter(Boolean)}])
     }
     if(secrete&&item)await diffuser(s,'priver',{titre})
     const fiches=JSON.stringify([...infos.filter(x=>x.titre!==titre),fiche])
@@ -225,7 +265,8 @@ async function editer(s,titre,apres,d){
     try{if(!creation||!secrete)await actualiser(s,relu)}
     catch{throw Error('Fiche enregistrée dans Drive. Actualise les partages pour mettre les copies à jour.')}
     $('carnet').dispatchEvent(new Event('lectureCarnet'))
-    lecture.close()
+    form.inert=false
+    fermerFiche(!d)
     if(creation||d)apres()
     else $('relireAccueil').click()
     if(d&&!s.abort.signal.aborted){
@@ -242,7 +283,7 @@ async function editer(s,titre,apres,d){
  }catch(e){if(tour===lecture.tour)message('etatFiche',e.message)}
 }
 export function commandes(carte,s,f){
- const modifier=bouton(f.secrete?'Fiche secrète':'Ma fiche',()=>editer(s,f.titre))
+ const modifier=bouton('Modifier',()=>editer(s,f.titre))
  const b=boutonPartage(f.titre,async()=>{
   try{
    const r=await f.charger()
@@ -375,22 +416,22 @@ export async function partagerCarnet(s,titre=null,locale=null,photos=[]){
 }
 
 export async function lienPublic(code,s,connecter){
- if(lecture.open)lecture.close()
+ if(!lecture.hidden)fermerFiche()
  ouvrirLecture('Recette partagée')
  lecture.onclose=()=>{
-  if(!lecture.open&&location.hash==='#fiche='+code)history.replaceState(null,'',location.pathname)
+  if(lecture.hidden&&location.hash==='#fiche='+code)history.replaceState(null,'',location.pathname)
   lecture.onclose=null
  }
  try{
   const r=await api(null,'lien',{code})
   r.url=location.href
   if(s)Object.assign(r,await diffuser(s,'ouvrir',{code}),{code})
-  if(!lecture.open||location.hash!=='#fiche='+code)return
+  if(lecture.hidden||location.hash!=='#fiche='+code)return
   rendre(r,r.auteur)
   message('etatFiche','Lecture seule')
   if(!s)$('contenuLecture').append(bouton('Se connecter pour les notes',()=>{
    lecture.onclose=null
-   lecture.close()
+   fermerFiche()
    connecter()
   }))
  }catch(e){message('etatFiche',e.message)}

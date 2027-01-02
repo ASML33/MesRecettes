@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id)
-const parDefaut=()=>({
+export const parDefaut=()=>({
  types:[['entree','Entrées'],['plat','Plats'],['dessert','Desserts'],['viande','Viande','plat'],
   ['poisson','Poisson','plat'],['pizza','Pizza','plat'],['glace','Glace','dessert'],['entremets','Entremets','dessert']]
   .map(([id,nom,parent=''])=>({id,nom,parent})),

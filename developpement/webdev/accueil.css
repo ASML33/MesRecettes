@@ -1,5 +1,5 @@
 @media screen {
-main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),.enAccueil .recipeNav{display:none!important}
+main.enAccueil > :not(.switch,#ficheLecture,#bibliotheque,#spaceNotice,#running,#typesDialog),.enAccueil .recipeNav{display:none!important}
 #retourCarnet{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--green)}
 }
 @media print{#bibliotheque,#retourCarnet{display:none!important}}
@@ -95,7 +95,7 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
 #autresPlats .partagerFiche{padding:10px;border-radius:50%;display:inline-grid;place-items:center}
 #accountActions #menuQuitter,#depart #confirmerDepart{color:#a51628;border:1px solid #ca7781;background:#fff6f5;justify-content:center;margin-top:8px}
 #ficheLecture:has(#editionFiche:not([hidden])){flex-direction:column}
-#ficheLecture[open]:has(#editionFiche:not([hidden])){display:flex}
+#ficheLecture:not([hidden]):has(#editionFiche:not([hidden])){display:flex}
 #ficheLecture:has(#editionFiche:not([hidden])) #contenuLecture{display:contents}
 #depart{padding:1.2rem;max-width:min(92vw,29rem)}
 #depart button{padding:.75rem 1rem;border-radius:1.5rem}
@@ -181,3 +181,22 @@ main.enAccueil > :not(.switch,#bibliotheque,#spaceNotice,#running,#typesDialog),
 #autresPlats .personnelles li:has(.cadenas)::before{z-index:1}
 .cadenas{position:absolute;z-index:2;top:3px;left:3px;display:grid;place-items:center;width:25px;height:25px;border:2px solid white;border-radius:50%;background:#703980;color:white;box-shadow:0 1px 3px #24132e38}
 #bibliotheque .cadenas svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none}
+
+@media screen{
+ body.enFiche #accueil>:not(.switch,#ficheLecture,dialog),body.enFiche .recipeNav{display:none!important}
+ body.enFiche #accueil>.switch{position:sticky;top:0;z-index:10;background:white}
+ #ficheLecture[hidden]{display:none!important}
+ #ficheLecture{position:static;width:min(100%,800px);max-width:100%;margin:0 auto;max-height:none;overflow:visible;padding:clamp(14px,3vw,34px) 0 56px;color:var(--ink)}
+ #ficheLecture>[data-fermer]{align-self:flex-start;color:var(--green);font-weight:700;background:transparent;border:0;padding:10px 0}
+ #contenuLecture>.partagerFiche{float:right;margin:0 0 12px 12px}
+ #titreLecture{font-size:clamp(1.9rem,5vw,3rem);line-height:1.13;color:var(--green);margin:12px 0 24px;outline:none}
+ #contenuLecture :is(p,li){line-height:1.65;white-space:pre-line}
+ #contenuLecture li{margin-block:12px}
+ #contenuLecture h3{margin:28px 0 10px}
+ #editionFiche{display:grid;gap:14px;min-width:0}
+ #editionFiche :is(input:not([type=checkbox]),textarea,select){background:white;color:var(--ink);font:inherit}
+ #editionFiche .primary{padding:14px;font-weight:700}
+ #classementCreation{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}
+ #ficheLecture:has(#editionFiche:not([hidden])) .signatureFiche{order:5}
+ #ficheLecture :is(input,textarea,select,button){scroll-margin-top:110px}
+}

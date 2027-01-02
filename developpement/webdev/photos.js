@@ -25,9 +25,9 @@ async function miniature(lire){
 }
 export function editeurPhotos(form,r,stockage,importation){
  const zone=form.querySelector('#apercuIA'),champ=form.elements.etapes
- const fichier=form.querySelector('#fichiersPhoto'),dialogue=form.closest('dialog')
+ const fichier=form.querySelector('#fichiersPhoto'),dialogue=form.closest('#ficheLecture')
  const tour=dialogue.tour
- const actif=()=>dialogue.open&&dialogue.tour===tour
+ const actif=()=>!dialogue.hidden&&dialogue.tour===tour
  const item=stockage.parTitre.get(r?.titre)
  const presentation=groupe('Présentation')
  let etapes=(r?.etapes||[]).map((t,i)=>groupe(t,r.etapeIds?.[i]))
@@ -158,7 +158,7 @@ export function editeurPhotos(form,r,stockage,importation){
     lieu?.classList.remove('survol')
     lieu=point?.closest('[data-depot]')
     lieu?.classList.add('survol')
-    if(dy){dialogue.scrollTop+=dy;raf=requestAnimationFrame(survol)}
+    if(dy){window.scrollBy(0,dy);raf=requestAnimationFrame(survol)}
    }
    function fin(){
     clearTimeout(delai)
@@ -172,7 +172,7 @@ export function editeurPhotos(form,r,stockage,importation){
     if(!pret||Math.hypot(ev.clientX-x,ev.clientY-y)<5&&!depart)return
     depart=true
     position=ev
-    const rect=dialogue.getBoundingClientRect()
+    const rect={top:document.querySelector('.switch')?.getBoundingClientRect().bottom||0,bottom:innerHeight}
     dy=ev.clientY<rect.top+85?-8:ev.clientY>rect.bottom-45?8:0
     cancelAnimationFrame(raf)
     survol()

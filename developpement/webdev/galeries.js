@@ -129,7 +129,7 @@ function galerie(groupe,agrandie=false,initial=0,retour){
 const suivis=new WeakMap()
 export function installerGaleries(bloc,photos){
  const etapes=bloc.querySelectorAll('ol > li')
- const dialogue=bloc.closest('dialog')
+ const dialogue=bloc.closest('#ficheLecture')
  suivis.get(dialogue)?.()
  const groupes=new Map()
  for(const p of photos){
@@ -138,11 +138,11 @@ export function installerGaleries(bloc,photos){
  }
  if(!groupes.size)return
  const observateur=new IntersectionObserver(entrees=>{
-  for(const {target,isIntersecting} of entrees)if(isIntersecting&&target.isConnected&&dialogue.open){
+  for(const {target,isIntersecting} of entrees)if(isIntersecting&&target.isConnected&&!dialogue.hidden){
    observateur.unobserve(target)
    target.replaceWith(galerie(groupes.get(Number(target.dataset.etape))))
   }
- },{root:dialogue,rootMargin:'250px'})
+ },{root:null,rootMargin:'250px'})
  for(const etape of groupes.keys()){
   const place=el('div','placeGalerie')
   place.dataset.etape=etape
@@ -156,7 +156,7 @@ export function installerGaleries(bloc,photos){
   dialogue.removeEventListener('close',fermeture)
   suivis.delete(dialogue)
  }
- function fermeture(){if(!dialogue.open)arreter()}
+ function fermeture(){if(dialogue.hidden)arreter()}
  suivis.set(dialogue,arreter)
  dialogue.addEventListener('close',fermeture)
 }
