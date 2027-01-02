@@ -102,7 +102,8 @@ export function stockage({appel,sessionSignal,api,champs,marque,dossier,profil,v
   }
   // Qualification DEV sur demande. Les métadonnées en mémoire peuvent précéder les renommages.
   async function controlerPhotos(item){
-   const v=await ouvrir(await verifier())
+   // Une actualisation du carnet peut annuler la liste, la fiche reste ouverte.
+   const v=await ouvrir(await verifier(sessionSignal))
    exiger(v?.tete.id===tete.id,'Actualise le carnet avant le contrôle.')
    const cible=v.parTitre.get(item.titre)
    exiger(cible?.id===item.id)
@@ -117,7 +118,7 @@ export function stockage({appel,sessionSignal,api,champs,marque,dossier,profil,v
     const empreinte=new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))
     lignes.push(nom+' · '+Array.from(empreinte.slice(0,6),b=>b.toString(16).padStart(2,'0')).join(''))
    }
-   exiger(repertoire(await verifier()).tete?.id===tete.id,'Catalogue modifié. Actualise le carnet.')
+   exiger(repertoire(await verifier(sessionSignal)).tete?.id===tete.id,'Catalogue modifié. Actualise le carnet.')
    return ['Drive · révision '+cat.revision+' · '+nombres.join(' / '),...lignes].join('\n')
   }
   return {cat,parTitre,index,tete,fiche,photo,controlerPhotos}

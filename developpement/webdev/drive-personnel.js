@@ -80,14 +80,14 @@ export async function ouvrirDrive({jeton,profil,origine,signal,sessionSignal=sig
     'Le compte Drive ne correspond pas au compte connecté. Aucun fichier ouvert.')
   const marque={mrPersoDev1:profil}
   const filtre="appProperties has { key='mrPersoDev1' and value='"+profil+"' }"
-  async function lister(q=filtre,projection=champs){
+  async function lister(q=filtre,projection=champs,controle=signal){
     const fichiers=[]
     let pageToken=''
     do{
       const p=new URLSearchParams({spaces:'drive',q,pageSize:'1000',
         fields:'nextPageToken,incompleteSearch,files('+projection+')'})
       if(pageToken)p.set('pageToken',pageToken)
-      const r=await appel(api+'?'+p)
+      const r=await appel(api+'?'+p,{},false,controle)
       valider(!r.incompleteSearch&&Array.isArray(r.files))
       fichiers.push(...r.files)
       pageToken=r.nextPageToken
@@ -108,9 +108,9 @@ export async function ouvrirDrive({jeton,profil,origine,signal,sessionSignal=sig
       /^[\w-]{5,180}$/.test(m.id)&&m.parents?.length===1&&m.appProperties?.mrPersoDev1===profil)
     lecteurs(m)
   }
-  async function arbre(creer=false,facultatif=false){
+  async function arbre(creer=false,facultatif=false,controle=signal){
     // Le parent de la racine peut changer dans Mon Drive. Les descendants restent liés par ID.
-    const tous=await lister()
+    const tous=await lister(filtre,champs,controle)
     const objets=tous.filter(f=>f.appProperties?.mr2)
     for(const f of objets)if(!f.trashed)prive(f)
     const fichiers=tous.filter(f=>!f.trashed&&!f.appProperties?.mr2)
@@ -159,8 +159,8 @@ export async function ouvrirDrive({jeton,profil,origine,signal,sessionSignal=sig
   if(!initial)return null
   const depot=stockage({appel,sessionSignal,api,champs,marque,dossier,profil,verifier})
   let base=null
-  async function verifier(){
-    const a=await arbre()
+  async function verifier(controle=signal){
+    const a=await arbre(false,false,controle)
     for(const k of Object.keys(initial.dossiers))valider(a.dossiers[k]===initial.dossiers[k],conflit)
     return a
   }

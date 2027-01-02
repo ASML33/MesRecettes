@@ -281,7 +281,10 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
         try{
          const resultat=await f.stockage.controlerPhotos(item)
          if(compte===session()&&bilan.isConnected)bilan.textContent=resultat
-        }catch(e){bilan.textContent=e.message}
+        }catch(e){
+         if(compte===session()&&bilan.isConnected)bilan.textContent=['AbortError','TimeoutError'].includes(e.name)
+          ?'Contrôle interrompu. Ferme la fiche, actualise le carnet puis rouvre la fiche.':e.message
+        }
        }
       }
      }catch(e){if(compte===session())alert(e.message)}
