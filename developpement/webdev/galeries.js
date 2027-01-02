@@ -126,9 +126,11 @@ function galerie(groupe,agrandie=false,initial=0,retour){
  afficher(initial)
  return zone
 }
+const suivis=new WeakMap()
 export function installerGaleries(bloc,photos){
  const etapes=bloc.querySelectorAll('ol > li')
  const dialogue=bloc.closest('dialog')
+ suivis.get(dialogue)?.()
  const groupes=new Map()
  for(const p of photos){
   if(!groupes.has(p.etape))groupes.set(p.etape,[])
@@ -148,5 +150,13 @@ export function installerGaleries(bloc,photos){
   else etapes[etape-1]?.append(place)
   observateur.observe(place)
  }
- dialogue.addEventListener('close',()=>observateur.disconnect(),{once:true})
+ // Après un import, la même boîte est rouverte avant l’événement close de l’éditeur.
+ function arreter(){
+  observateur.disconnect()
+  dialogue.removeEventListener('close',fermeture)
+  suivis.delete(dialogue)
+ }
+ function fermeture(){if(!dialogue.open)arreter()}
+ suivis.set(dialogue,arreter)
+ dialogue.addEventListener('close',fermeture)
 }

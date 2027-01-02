@@ -22,6 +22,9 @@ with sync_playwright() as pw:
         p.evaluate("window.print=()=>window.imprime=true")
         g=p.locator('#contenuLecture .galerie')
         expect(g.first.locator('.comptePhotos')).to_have_text('1 / 3')
+        # Comme à la validation du ZIP, fermer puis rouvrir dans le même tour.
+        p.evaluate("()=>{ficheLecture.close();document.getElementById('rouvrir').click()}")
+        expect(g.first.locator('.comptePhotos')).to_have_text('1 / 3')
         g.first.locator('.apresPhoto').click()
         expect(g.first.locator('.comptePhotos')).to_have_text('2 / 3')
         g.first.locator('.agrandirPhoto').click()
@@ -31,6 +34,8 @@ with sync_playwright() as pw:
         expect(g.first.locator('.comptePhotos')).to_have_text('3 / 3')
         p.locator('#contenuLecture ol li').last.scroll_into_view_if_needed()
         expect(g).to_have_count(3)
+        p.wait_for_function('''()=>{const imgs=[...document.querySelectorAll('.galerie .vignettePhoto img,.galerie .agrandirPhoto img')];return imgs.length>=6&&imgs.every(i=>i.naturalWidth>0)}''')
+        expect(p.locator('.placeGalerie')).to_have_count(0)
         expect(g.last.locator('.apresPhoto')).to_have_count(0)
         g.nth(1).locator('.vignettePhoto').last.click()
         expect(g.nth(1).locator('.comptePhotos')).to_have_text('2 / 2')
