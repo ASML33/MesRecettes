@@ -147,7 +147,7 @@ export function installerGaleries(bloc,photos){
   const place=el('div','placeGalerie')
   place.dataset.etape=etape
   if(!etape)(bloc.querySelector('.presentationFiche')||bloc).prepend(place)
-  else etapes[etape-1]?.append(place)
+  else etapes[etape-1]?.querySelector('.photobox')?.append(place)
   observateur.observe(place)
  }
  // Après un import, la même boîte est rouverte avant l’événement close de l’éditeur.

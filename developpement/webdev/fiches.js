@@ -30,7 +30,7 @@ export function initialiserFiches(moduleDiscussion){
  lecture.querySelector('[data-fermer]').onclick=()=>fermerFiche()
  addEventListener('popstate',()=>{if(!lecture.hidden&&!history.state?.ficheLocale)fermerFiche(false)})
  document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&!lecture.hidden&&!document.querySelector('dialog[open]'))fermerFiche()
+  if(!e.defaultPrevented&&e.key==='Escape'&&!lecture.hidden&&!document.querySelector('dialog[open]'))fermerFiche()
  })
  for(const logo of document.querySelectorAll('.switch .logo,.switch .brandIcon'))logo.addEventListener('click',e=>{
   if(!lecture.hidden){e.preventDefault();fermerFiche()}
@@ -84,6 +84,7 @@ export function signature(carte,nom){
 }
 // La lecture reprend le bandeau, la couverture et les icônes de la recette illustrée.
 export function nettoyerLecture(){
+ $('reader')?.fermerFiche?.()
  $('sommaireFiche')?.remove()
  lecture.classList.remove('enLecture')
  lecture.insertBefore($('titreLecture'),$('contenuLecture'))
@@ -93,7 +94,7 @@ function icone(cible,selecteur){
  const svg=document.querySelector(selecteur)
  if(svg)cible.prepend(svg.cloneNode(true))
 }
-function rendre(r,nom,photos,proprietaire,categorie){
+function rendre(r,nom,photos=[],proprietaire,categorie){
  const bloc=$('contenuLecture'),titre=$('titreLecture')
  lecture.classList.add('enLecture')
  const entete=element('div'),intro=element('div'),meta=element('div'),actions=element('div')
@@ -164,26 +165,120 @@ function rendre(r,nom,photos,proprietaire,categorie){
   liens.append(lien)
   return section
  }
+ const materiel=element('div')
+ materiel.className='prep'
  for(const [cle,ancre,label] of [['ingredients','liste','Ingrédients'],['ustensiles','materiel','Ustensiles'],['mesures','pesees','Mesures']]){
-  if(!r[cle])continue
-  const section=rubrique(ancre,label)
-  section.append(element('p',r[cle]))
-  if(cle==='ingredients'){
-   const aller=bouton(label,()=>section.scrollIntoView({block:'start'}))
-   icone(aller,'.switch a[href="#liste"] svg')
-   actions.append(aller)
+  const lignesFiche=lignes(r[cle])
+  if(!lignesFiche.length)continue
+  const section=rubrique(ancre,label,cle==='mesures'?'À mesurer en cuisine':label)
+  if(cle!=='ingredients'){
+   section.classList.add(cle==='mesures'?'ingredients':'equipment')
+   for(const ligne of lignesFiche)section.append(element('p',ligne))
+   materiel.append(section)
+   bloc.append(materiel)
+   continue
   }
+  const courses=element('div'),commandes=element('div'),barre=element('div'),etat=element('small')
+  courses.className='coursesFiche'
+  commandes.className='cartActions'
+  barre.className='cartButtons'
+  etat.setAttribute('role','status')
+  for(const ligne of lignesFiche){
+   const item=element('label'),caseItem=element('input')
+   item.className='item'
+   caseItem.type='checkbox'
+   caseItem.autocomplete='off'
+   caseItem.value=ligne
+   item.append(caseItem,element('b',ligne))
+   courses.append(item)
+  }
+  const copier=bouton('Copier les ingrédients',async()=>{
+   try{
+    await navigator.clipboard.writeText(lignesFiche.join('\n'))
+    etat.textContent='Ingrédients copiés.'
+   }catch{etat.textContent='Copie indisponible sur cet appareil.'}
+  })
+  copier.className='primary'
+  barre.append(bouton('Décocher la liste',()=>{
+   for(const c of courses.querySelectorAll('input:checked'))c.click()
+  }),copier)
+  commandes.append(barre,etat)
+  section.append(courses,commandes)
+  const aller=bouton(label,()=>section.scrollIntoView({block:'start'}))
+  icone(aller,'.switch a[href="#liste"] svg')
+  actions.append(aller)
  }
  if(n){
   const preparation=rubrique('recipe','Préparation',photos?.some(p=>p.etape)?'La recette illustrée':'Préparation')
-  const liste=element('ol')
-  for(const t of r.etapes)liste.append(element('li',t))
-  preparation.append(liste)
-  const pas=bouton('Pas à pas',()=>{
-   const suivre=bloc.querySelector('.suiviPlat')
-   if(suivre?.commencer)suivre.commencer()
-   else preparation.scrollIntoView({block:'start'})
+  preparation.classList.add('method')
+  const liste=element('ol'),lecteur=$('reader')
+  const titres=r.etapes.map((texte,i)=>texte.length<=85?texte:'Étape '+(i+1))
+  function mots(i){
+   const texte=element('div'),rang=element('div','Étape '+(i+1))
+   rang.className='over'
+   texte.append(rang)
+   if(titres[i]===r.etapes[i])texte.append(element('h3',titres[i]))
+   else texte.append(element('p',r.etapes[i]))
+   return texte
+  }
+  let tour
+  function ouvrir(depart){
+   const suivi=bloc.querySelector('.suiviPlat')
+   if(!lecteur?.ouvrirFiche){liste.children[depart||0].scrollIntoView();return}
+   lecteur.ouvrirFiche({
+    titres,
+    afficher(i){
+     suivi?.aller(i+1)
+     const texte=mots(i),groupe=photos.filter(p=>p.etape===i+1)
+     $('instructions').replaceChildren(texte)
+     lecteur.classList.toggle('sansPhoto',!groupe.length)
+     const img=$('photo')
+     img.hidden=!groupe.length
+     img.removeAttribute('src')
+     const afficher=j=>{
+      const demande=tour=Symbol()
+      const photo=groupe[j]
+      img.alt=photo.nom
+      photo.lire().then(src=>{if(tour===demande)img.src=src})
+       .catch(()=>{if(tour===demande)img.alt='Photo indisponible'})
+     }
+     if(groupe.length)afficher(0)
+     if(groupe.length>1){
+      const choix=element('select')
+      choix.setAttribute('aria-label','Photo de cette étape')
+      groupe.forEach((p,j)=>choix.add(new Option('Photo '+(j+1)+' / '+groupe.length,j)))
+      choix.onchange=()=>afficher(+choix.value)
+      texte.prepend(choix)
+     }
+    },
+    sortir(fin){
+     tour=null
+     if(fin){suivi?.aller(-1);window.scrollTo(0,0)}
+     else liste.children[this.position]?.scrollIntoView({block:'center'})
+    }
+   },depart??((suivi?.position?.()||1)-1))
+  }
+  r.etapes.forEach((t,i)=>{
+   const ligne=element('li'),article=element('article'),texte=mots(i)
+   if(photos.some(p=>p.etape===i+1)){
+    const cadre=element('div')
+    cadre.className='photobox'
+    cadre.append(element('b',String(i+1).padStart(2,'0')))
+    article.append(cadre)
+   }
+   if(lecteur){
+    const outils=element('div'),aller=bouton('Pas à pas dès cette étape',()=>ouvrir(i))
+    outils.className='guideActions'
+    aller.className='enter'
+    outils.append(aller)
+    texte.append(outils)
+   }
+   article.append(texte)
+   ligne.append(article)
+   liste.append(ligne)
   })
+  preparation.append(liste)
+  const pas=bouton('Pas à pas',()=>ouvrir())
   pas.className='primary'
   icone(pas,'#topGuide svg')
   actions.prepend(pas)

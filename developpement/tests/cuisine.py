@@ -369,7 +369,23 @@ with sync_playwright() as pw:
         expect(p.locator('#autresPlats .metaLigne>span')).to_have_text(['55 min','Moyenne','6 pers.'])
         p.click('#autresPlats .ouvrirLigne')
         expect(p.locator('#contenuLecture p').first).to_have_text('Pommes et cannelle.')
-        expect(p.locator('#contenuLecture ol li')).to_have_text(['Peler','Cuire'])
+        expect(p.locator('#contenuLecture ol li h3')).to_have_text(['Peler','Cuire'])
+        p.locator('#contenuLecture .enter').last.click()
+        expect(p.locator('#reader')).to_be_visible()
+        expect(p.locator('#now')).to_have_text('2 / 2')
+        p.click('#prev')
+        expect(p.locator('#instructions')).to_contain_text('Peler')
+        p.select_option('#picker','1')
+        expect(p.locator('#instructions')).to_contain_text('Cuire')
+        p.locator('#prev').focus()
+        p.keyboard.press('ArrowLeft')
+        expect(p.locator('#now')).to_have_text('1 / 2')
+        p.keyboard.press('Escape')
+        expect(p.locator('#ficheLecture')).to_be_visible()
+        expect(p.locator('#reader')).to_be_hidden()
+        p.locator('#contenuLecture .coursesFiche input').first.check()
+        p.locator('#contenuLecture .cartButtons button').first.click()
+        expect(p.locator('#contenuLecture .coursesFiche input').first).not_to_be_checked()
         expect(p.locator('#sommaireFiche button')).to_have_text(['Ingrédients','Préparation','Partager'])
         expect(p.locator('#contenuLecture .intro header')).to_contain_text('Glace')
         expect(p.locator('#contenuLecture .meta > span')).to_have_text(['55 min','2 étapes','6 pers.','Moyenne'])
@@ -600,10 +616,16 @@ with sync_playwright() as pw:
         def avancer(page,ligne,attendu,*actions):
             ligne.locator('.ouvrirLigne').click(timeout=15000)
             zone=page.locator('#contenuLecture .suiviPlat')
-            for nom in actions:
-                if nom=='Pas à pas':
-                    page.locator('#contenuLecture .start .primary').click()
-                else:
+            if actions and page.locator('#contenuLecture .start .primary').count():
+                page.locator('#contenuLecture .start .primary').click()
+                expect(page.locator('#reader')).to_be_visible()
+                for nom in actions:
+                    if nom in ('Suivante','Terminer'):
+                        page.click('#next')
+                if page.locator('#reader').is_visible():
+                    page.click('#exit')
+            else:
+                for nom in actions:
                     zone.get_by_role('button',name=nom,exact=True).click()
             expect(zone).to_contain_text(attendu,timeout=12000)
             if 'sur 3' in attendu:

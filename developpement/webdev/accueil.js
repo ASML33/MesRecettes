@@ -411,7 +411,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
  let surveillance=false,chargementCarnet=false
  function disponible(){
   if(document.hidden||!navigator.onLine||!rayon||chargementCarnet||enCours||saisie()||classement.occupe)return false
-  if(document.querySelector('dialog[open]:not(#ficheLecture)')||autres.querySelector('select:focus'))return false
+  if(!$('reader').hidden||document.querySelector('dialog[open]:not(#ficheLecture)')||autres.querySelector('select:focus'))return false
   return dialogue.hidden||ouverte?.tour===dialogue.tour&&ouverte.compte===session()&&$('editionFiche').hidden
  }
  async function surveiller(){

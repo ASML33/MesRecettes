@@ -219,12 +219,28 @@ main.enAccueil > :not(.switch,#ficheLecture,#bibliotheque,#spaceNotice,#running,
  #contenuLecture .presentationFiche .agrandirPhoto img{object-fit:cover}
  #contenuLecture .start button:not(.primary){background:none;border:1px solid transparent;color:var(--green);font-weight:700}
  #contenuLecture .start button.primary{font-weight:700;border:0;background:var(--green);color:white}
- #contenuLecture .rubriqueFiche{border-top:1px solid var(--line);padding:30px 0}
- #contenuLecture .rubriqueFiche p{font-size:1.05rem;margin:0}
- #contenuLecture ol{list-style:none;padding:0;counter-reset:etape}
- #contenuLecture ol>li{counter-increment:etape;border-top:1px solid var(--line);padding:24px 12px;scroll-margin-top:12px;display:flow-root}
- #contenuLecture ol>li::before{content:"Étape " counter(etape);display:block;text-transform:uppercase;letter-spacing:.13em;color:var(--gold);font-size:.8rem;font-weight:700;margin-bottom:8px}
- #contenuLecture ol>li>.galerie{width:min(100%,440px)}
+ #contenuLecture .prep:has(> :only-child){grid-template-columns:1fr}
+ #contenuLecture .coursesFiche{margin-top:20px;overflow-wrap:anywhere}
+ #contenuLecture .item{cursor:pointer}
+ #contenuLecture .rubriqueFiche>h2{font-size:clamp(2rem,3vw,2.55rem)}
+ #contenuLecture ol{list-style:none;padding:0;margin:23px 0 0}
+ #contenuLecture ol>li,#contenuLecture li[aria-current=step]{margin:0;padding:0;font-weight:400;background:none;border:0}
+ #contenuLecture article{overflow-wrap:anywhere}
+ #contenuLecture article:has(> :only-child){grid-template-columns:1fr}
+ #contenuLecture article h3{margin:9px 0 12px;font-size:clamp(1.55rem,2.6vw,2rem)}
+ #contenuLecture .photobox{min-width:0}
+ #contenuLecture .photobox b{z-index:1;pointer-events:none}
+ #contenuLecture .photobox .galerie{margin:0}
+ #contenuLecture .photobox :is(.agrandirPhoto,.placeGalerie){height:auto;aspect-ratio:1.5}
+ #contenuLecture .photobox .agrandirPhoto img{object-fit:cover}
+ #contenuLecture .suiviGuide{display:none}
+ #reader.sansPhoto #photo{display:none}
+ #reader.sansPhoto #stage{display:block;max-width:760px;margin:auto;width:100%;overflow:auto}
+ #reader.sansPhoto #visual{min-height:64px}
+ @media(min-width:960px){
+  .coursesFiche{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4.5%}
+  .coursesFiche .item:nth-child(2){border-top:1px solid var(--line)}
+ }
  #contenuLecture .suiviPlat button{border-radius:30px;padding:12px 20px}
  #contenuLecture .suiviPlat button:last-child{background:var(--green);color:white}
  #contenuLecture .signatureFiche{margin:22px 0}
@@ -235,6 +251,6 @@ main.enAccueil > :not(.switch,#ficheLecture,#bibliotheque,#spaceNotice,#running,
  #contenuLecture .intro>p{font-size:1rem;line-height:1.48}
  #contenuLecture .start button{padding-inline:6px;min-width:0}
  #contenuLecture .start button:not(.primary){border-color:#b6c8bc}
- #contenuLecture .rubriqueFiche{padding:22px 0}
+ #contenuLecture .rubriqueFiche{padding-top:34px}
  #sommaireFiche .sections:empty+.partagerFiche{flex:0 1 auto;padding-inline:14px;margin-left:auto}
 }

@@ -1,3 +1,4 @@
+import {cleRecette} from './drive-personnel.js'
 // Le carnet ne contient parfois qu'un titre. Ces fiches gardent un compteur libre.
 export function suiviRecettes(suivi){
  const rendus=new WeakMap()
@@ -38,7 +39,22 @@ export function suiviRecettes(suivi){
   const suivant=bouton('Commencer',n=>n<=0?1:n===limite?-1:n+1)
   const finir=etapes?null:bouton('Terminer',()=>-1)
   const instructions=[...conteneur.querySelectorAll('ol li')]
+  const choix=new Map()
+  for(const [i,c] of [...conteneur.querySelectorAll('.coursesFiche input')].entries()){
+   const cle=cleRecette('courses',id,[i,c.value])
+   cle.then(k=>{
+    if(!c.isConnected)return
+    suivi.nommer(k,titre+' · '+c.value)
+    choix.set(c,k)
+    c.checked=suivi.lire(k)===1
+    c.onchange=()=>{
+     try{suivi.ecrire(k,c.checked?1:0)}
+     catch{c.checked=!c.checked;conteneur.querySelector('.cartActions small').textContent='Enregistrement impossible sur cet appareil.'}
+    }
+   })
+  }
   function rendre(){
+   for(const [c,k] of choix)c.checked=suivi.lire(k)===1
    const n=suivi.lire(id)
    message.textContent=n===null?'Chargement de la progression…':n===-1?'Terminée':n===0?'À commencer':
     'Étape '+n+(etapes?' sur '+limite:'')
@@ -51,11 +67,15 @@ export function suiviRecettes(suivi){
     else li.removeAttribute('aria-current')
    }
   }
-  zone.commencer=()=>{
-   const n=suivi.lire(id)
-   if(n===0||n===-1)avancer(1)
-   const cible=instructions.find(li=>li.hasAttribute('aria-current'))||instructions[0]||zone
-   cible.scrollIntoView({block:'start'})
+  zone.position=()=>suivi.lire(id)
+  zone.aller=n=>{
+   const actuel=zone.position()
+   if(actuel!==null&&actuel!==n)avancer(n)
+  }
+  if(etapes?.length){
+   zone.classList.add('suiviGuide')
+   precedent.remove()
+   suivant.remove()
   }
   conteneur.querySelector('.signatureFiche')?.before(zone)
   if(!zone.parentNode)conteneur.append(zone)

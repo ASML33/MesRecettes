@@ -2,6 +2,7 @@
 import {readFile,writeFile,copyFile,mkdir} from 'node:fs/promises'
 import {build} from 'esbuild'
 import {fileURLToPath} from 'node:url'
+import {lecteur} from './lecteur.mjs'
 import {progression} from './progression.mjs'
 const site=new URL('../../',import.meta.url), sortie=new URL('../webdev/cuisine/',import.meta.url)
 await mkdir(sortie,{recursive:true})
@@ -52,7 +53,7 @@ if(accueil){
  <button type="button" id="annulerDepart">Annuler</button>
  <button type="button" id="confirmerDepart" hidden>Confirmer ma désinscription</button>
  </dialog><dialog id="notebook"`)
- parties[2]=progression(parties[2].replaceAll('\r\n','\n'))
+ parties[2]=lecteur(progression(parties[2].replaceAll('\r\n','\n')))
  change('<button id="carnetConnexion" type="button" class="primary" hidden>Mes recettes et partages</button>','')
  change('<details><summary>Synchroniser aussi ma progression</summary>','<details>')
  change('Synchronisation facultative de la préparation · Dossier privé','Dossier privé DEV')

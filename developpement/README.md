@@ -17,9 +17,13 @@ Contrôles avec Drive simulé après `node apercu/cuisine.mjs --accueil` avec `p
 
 ## Lecture des fiches sur DEV
 
-Les fiches du carnet reprennent la présentation de « Champagne, poire & vanille ». Sur ordinateur, le titre et la description figurent à gauche de la galerie. Sur mobile, la galerie passe au-dessus du titre. Le sommaire affiche uniquement les rubriques renseignées. « Pas à pas » rejoint l’étape en cours. Les calculs de moules et de quantités restent propres à l’entremets.
+Les fiches du carnet reprennent la présentation de « Champagne, poire & vanille ». Sur ordinateur, le titre et la description figurent à gauche de la galerie. Sur mobile, la galerie passe au-dessus du titre. Le sommaire affiche uniquement les rubriques renseignées. Le carnet affiche une case par ligne d’ingrédients, la copie de la liste, les ustensiles et les mesures, puis les étapes numérotées avec leurs galeries. Les cases sont identifiées par la recette, le rang et le texte de la ligne. Modifier une ligne ou la déplacer peut donc réinitialiser sa case.
 
-Vérification en lecture seule sur PC avec le compte B et la fiche secrète « DEV ZIP B - Poires » dans Test / Desserts. Les quatre vignettes de présentation et les accès aux ingrédients, aux ustensiles et à la préparation sont visibles. Les tests automatisés couvrent les largeurs de 320, 390 et 1 366 pixels. La vérification de cette présentation sur Android réel reste à faire.
+« Pas à pas » ouvre le lecteur de l’entremets à l’étape mémorisée. « Pas à pas dès cette étape » ouvre directement l’étape choisie. Le sélecteur, les gestes, les flèches, le plein écran et la veille utilisent les commandes communes. « Recette » ramène à l’étape consultée. Le carnet conserve une progression distincte par fiche. Les fiches sans étapes gardent leur compteur libre.
+
+Les fiches importées ont un texte par étape. Elles ne reprennent ni les valeurs de l’entremets, ni ses notes privées, ses calculs de moules ou ses minuteurs prédéfinis. Une étape sans photo reste lisible et une étape avec plusieurs images permet de choisir la photo dans le lecteur.
+
+Vérification initiale de la couverture en lecture seule sur PC avec le compte B et la fiche secrète « DEV ZIP B - Poires » dans Test / Desserts. Les quatre vignettes de présentation et les accès aux ingrédients, aux ustensiles et à la préparation sont visibles. Les tests automatisés du lecteur couvrent les largeurs de 320, 390 et 1 366 pixels avec des comptes simulés, le changement d’étape, le retour à la fiche et les progressions indépendantes. La vérification de cette présentation sur Android réel reste à faire.
 
 ## Carnet compact sur DEV
 
