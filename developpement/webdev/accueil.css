@@ -254,3 +254,11 @@ main.enAccueil > :not(.switch,#ficheLecture,#bibliotheque,#spaceNotice,#running,
  #contenuLecture .rubriqueFiche{padding-top:34px}
  #sommaireFiche .sections:empty+.partagerFiche{flex:0 1 auto;padding-inline:14px;margin-left:auto}
 }
+
+.champsEtape{display:grid;grid-template-columns:1fr 1.6fr;gap:8px 14px;margin:12px 0}
+.champsEtape label{min-width:0;font-size:.95rem;color:var(--green)}
+.champsEtape label:last-child{grid-column:1/-1}
+#editionFiche .champsEtape :is(input,textarea){display:block;width:100%;margin:5px 0;padding:10px;border:1px solid #becdc3;border-radius:10px;font:inherit;color:var(--ink);background:white}
+#editionFiche .champsEtape textarea{min-height:84px}
+#contenuLecture .qty span,#instructions .qty span{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:600px){.champsEtape{grid-template-columns:1fr}}

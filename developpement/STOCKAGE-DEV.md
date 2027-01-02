@@ -104,9 +104,16 @@ Un ZIP standard sans mot de passe par recette, avec les fichiers à la racine. R
   "ustensiles": "Mixeur",
   "mesures": "",
   "infos": {"personnes": 2, "minutes": 180, "difficulte": "Facile"},
-  "etapes": ["Mixer les poires avec le jus du citron.", "Congeler en grattant régulièrement."]
+  "etapes": [
+    {"phase": "Préparation", "titre": "Mixe les fruits", "ingredients": ["2 poires", "Le jus de 1 citron"], "instruction": "Mixe les poires avec le jus du citron."},
+    {"phase": "Congélation", "titre": "Forme les cristaux", "ingredients": [], "instruction": "Congèle en grattant régulièrement."}
+  ]
 }
 ```
+
+Les anciens ZIP contenant des étapes en texte simple restent acceptés. Dans les deux modèles IA avec JSON, chaque étape reçoit sa propre liste de quantités. Ne pas répéter le total lorsqu’un ingrédient est réparti entre plusieurs étapes. Garder le nom seul si la quantité est inconnue. Les prompts personnalisés restent inchangés.
+
+En création ou modification, saisir une consigne par ligne. Compléter le repère facultatif (80 caractères), le titre (140 caractères) et les quantités de chaque étape (une ligne par ingrédient, 60 lignes maximum, 240 caractères par ligne et 2 500 au total). Chaque étape conserve ses détails avec son groupe de photos. Les totaux restent saisis séparément. Le stockage conserve le tableau de consignes et ajoute le tableau facultatif `detailsEtapes` dans le même ordre. Les détails apparaissent sur la fiche, dans le guide et dans la préparation imprimée. Ils suivent les partages autorisés de la recette. Aucune quantité ne se déduit automatiquement pour les anciennes fiches.
 
 Titre et 1 à 100 étapes requis pour une nouvelle fiche. Catégorie et sous-catégorie facultatives. Difficulté vide, Facile, Moyenne ou Technique. Les identifiants, les droits et la visibilité ne sont jamais repris du JSON. ZIP de 50 Mo maximum, 65 entrées, 80 Mo décompressés, 128 ko de JSON, 25 Mo par image et 32 Mo par lot après conversion. Contrôle du format, des doublons, des tailles et du CRC avant la conversion. Le ZIP et les originaux ne sont pas envoyés à Drive. Les WebP retenus, la miniature et les révisions des données occupent de la place dans Drive. Aucune recette personnelle ne s’ajoute à GitHub. Le décompresseur fflate est généré à partir des dépendances du projet et chargé uniquement à la sélection du ZIP.
 

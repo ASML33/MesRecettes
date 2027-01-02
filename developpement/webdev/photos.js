@@ -8,7 +8,30 @@ function bouton(texte,action,classe=''){
  return b
 }
 const taille=n=>n<1000000?Math.ceil(n/1000)+' ko':(n/1000000).toLocaleString('fr',{maximumFractionDigits:2})+' Mo'
-const groupe=(texte,id=null)=>({texte,id,photos:[]})
+const groupe=(texte,id=null,d)=>({texte,id,photos:[],phase:d?.phase||'',titre:d?.titre||'',ingredients:d?.ingredients?.join('\n')||''})
+function champsEtape(section,g){
+ const zone=el('div','','champsEtape')
+ for(const [cle,libelle,exemple,max] of [
+  ['phase','Repère','La veille · Pochage',80],
+  ['titre','Titre de l’étape','Prépare les fruits',140],
+  ['ingredients','Ingrédients et quantités · un par ligne','650 g de poires\n18 ml de jus de citron',2500]
+ ]){
+  const label=el('label',libelle),saisie=el(cle==='ingredients'?'textarea':'input')
+  saisie.maxLength=max
+  saisie.placeholder=exemple
+  saisie.value=g[cle]
+  saisie.dataset.detail=cle
+  saisie.oninput=()=>{g[cle]=saisie.value}
+  label.append(saisie)
+  zone.append(label)
+ }
+ section.append(zone)
+}
+function details(g,i){
+ const ingredients=g.ingredients.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
+ if(ingredients.length>60||ingredients.some(x=>x.length>240))throw Error('Étape '+(i+1)+' · 60 ingrédients maximum et 240 caractères par ligne.')
+ return {titre:g.titre.trim(),phase:g.phase.trim(),ingredients}
+}
 function source(lire){
  let attente
  return ()=>attente??=lire().catch(e=>{attente=null;throw e})
@@ -28,9 +51,10 @@ export function editeurPhotos(form,r,stockage,importation){
  const fichier=form.querySelector('#fichiersPhoto'),dialogue=form.closest('#ficheLecture')
  const tour=dialogue.tour
  const actif=()=>!dialogue.hidden&&dialogue.tour===tour
- const item=stockage.parTitre.get(r?.titre)
+ const item=stockage?.parTitre.get(r?.titre)
+ for(const a of form.querySelectorAll('#photosDrive > small:not(:first-of-type)'))a.hidden=!stockage
  const presentation=groupe('Présentation')
- let etapes=(r?.etapes||[]).map((t,i)=>groupe(t,r.etapeIds?.[i]))
+ let etapes=(r?.etapes||[]).map((t,i)=>groupe(t,r.etapeIds?.[i],r.detailsEtapes?.[i]))
  const orphelins=[],retraits=[]
  const liste=()=>[presentation,...etapes]
  const nom=g=>g===presentation?'Présentation':etapes.includes(g)?'Étape '+(etapes.indexOf(g)+1):'Étape retirée'
@@ -53,6 +77,7 @@ export function editeurPhotos(form,r,stockage,importation){
  for(const m of importation?.medias||[])liste()[m.etape].photos.push(ajout(m))
  function synchroniser(){
   const textes=champ.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
+  if(textes.length===etapes.length&&textes.every((t,i)=>t===etapes[i].texte))return
   const libres=new Set(etapes)
   const suite=textes.map(t=>{
    const g=[...libres].find(g=>g.texte===t)
@@ -66,11 +91,16 @@ export function editeurPhotos(form,r,stockage,importation){
    g.texte=textes[i]
    suite[i]=g
   }
-  for(const g of libres)if(g.photos.length)orphelins.push(g)
+  for(const g of libres)if(g.photos.length||g.phase||g.titre||g.ingredients)orphelins.push(g)
   etapes=suite
   afficher()
  }
  champ.onchange=synchroniser
+ let attente
+ champ.oninput=()=>{
+  clearTimeout(attente)
+  attente=setTimeout(()=>{if(actif()&&document.activeElement===champ)synchroniser()},350)
+ }
  fichier.onchange=async()=>{
   const fichiers=Array.from(fichier.files),g=cible
   fichier.value=''
@@ -192,21 +222,24 @@ export function editeurPhotos(form,r,stockage,importation){
   contenu.replaceChildren()
   etat.textContent=''
   annuler.hidden=!retraits.length
+  resume.hidden=!stockage
   const groupes=[...liste(),...orphelins.filter(g=>g.photos.length)]
   const photos=groupes.flatMap(g=>g.photos)
   const octets=photos.reduce((n,p)=>n+(p.poids||0),0)
   resume.textContent=(importation?.source?taille(importation.source)+' avant conversion · ':'')+photos.length+(photos.length>1?' photos':' photo')+(octets?' · '+taille(octets)+' de nouvelles images hors miniature':'')
   groupes.forEach((g,j)=>{
+   if(!stockage&&!j)return
    const section=el('section','','lotPhotos'),grille=el('div','','grillePhotos')
    const retire=orphelins.includes(g)
    const titre=el('div','','barrePhoto')
    titre.append(el('strong',nom(g)))
    if(!retire){
     section.dataset.depot=j
-    titre.append(bouton('+ Ajouter',()=>{cible=g;fichier.click()},'ajouterPhoto'))
+    if(stockage)titre.append(bouton('+ Ajouter',()=>{cible=g;fichier.click()},'ajouterPhoto'))
    }else section.append(el('small','Déplace ou supprime les photos de cette étape retirée.','retirerPhoto'))
    section.append(titre)
-   if(j)section.append(el('small',g.texte.slice(0,90)))
+   if(j)section.append(el('small',g.texte))
+   if(j&&!retire)champsEtape(section,g)
    g.photos.forEach((p,i)=>{
     const tuile=el('div','','tuilePhoto')
     if(!retire){tuile.dataset.depot=j;tuile.dataset.rang=i}
@@ -245,6 +278,8 @@ export function editeurPhotos(form,r,stockage,importation){
    if(!etape&&!i&&(!p.id||p.id!==item?.miniature?.id))m.mini=p.mini||await miniature(p.lire)
    medias.push(m)
   }
-  return {medias,plan:{titre,etapeIds:etapes.map(g=>g.id)}}
+  const detailsEtapes=etapes.map(details)
+  const enrichie=detailsEtapes.some(d=>d.phase||d.titre||d.ingredients.length)
+  return {medias,plan:{titre,etapeIds:etapes.map(g=>g.id)},detailsEtapes:enrichie?detailsEtapes:undefined}
  }
 }

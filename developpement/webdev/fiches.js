@@ -46,7 +46,7 @@ export function initialiserFiches(moduleDiscussion){
  lecture.addEventListener('close',()=>{
   if(!lecture.hidden)return
   form.onsubmit=null
-  form.elements.etapes.onchange=$('fichiersPhoto').onchange=null
+  form.elements.etapes.oninput=form.elements.etapes.onchange=$('fichiersPhoto').onchange=null
   form.reset()
   $('apercuIA').replaceChildren()
   nettoyerLecture()
@@ -212,13 +212,20 @@ function rendre(r,nom,photos=[],proprietaire,categorie){
   const preparation=rubrique('recipe','Préparation',photos?.some(p=>p.etape)?'La recette illustrée':'Préparation')
   preparation.classList.add('method')
   const liste=element('ol'),lecteur=$('reader')
-  const titres=r.etapes.map((texte,i)=>texte.length<=85?texte:'Étape '+(i+1))
+  const titres=r.etapes.map((texte,i)=>r.detailsEtapes?.[i]?.titre||(texte.length<=85?texte:'Étape '+(i+1)))
   function mots(i){
-   const texte=element('div'),rang=element('div','Étape '+(i+1))
+   const d=r.detailsEtapes?.[i]
+   const texte=element('div'),rang=element('div',d?.phase||'Étape '+(i+1))
    rang.className='over'
    texte.append(rang)
-   if(titres[i]===r.etapes[i])texte.append(element('h3',titres[i]))
-   else texte.append(element('p',r.etapes[i]))
+   if(d?.titre||titres[i]===r.etapes[i])texte.append(element('h3',titres[i]))
+   if(d?.ingredients?.length){
+    const quantites=element('div')
+    quantites.className='qty'
+    for(const ligne of d.ingredients)quantites.append(element('span',ligne))
+    texte.append(quantites)
+   }
+   if(titres[i]!==r.etapes[i])texte.append(element('p',r.etapes[i]))
    return texte
   }
   let tour
@@ -357,7 +364,7 @@ async function editer(s,titre,apres,d){
   const item=etat.items?.find(i=>i.titre===titre)
   if(lecture.hidden||tour!==lecture.tour)return
   if(item)$('contenuLecture').append(discussion().bouton({...item,etapes:r?.etapes},true))
-  const photosModule=data.stockage?await import('./photos.js'):null
+  const photosModule=await import('./photos.js')
   if(lecture.hidden||tour!==lecture.tour)return
   form.hidden=false
   form.querySelector('button.primary').disabled=false
@@ -393,14 +400,12 @@ async function editer(s,titre,apres,d){
   f.description.value=r?.description||''
   f.ingredients.value=r?.ingredients||''
   f.etapes.value=(r?.etapes||[]).join('\n')
-  $('photosDrive').hidden=!data.stockage
+  $('photosDrive').hidden=false
   $('fichiersPhoto').value=''
   let preparer
   f.etapes.onchange=null
   $('fichiersPhoto').onchange=null
-  if(data.stockage){
-   preparer=photosModule.editeurPhotos(form,r,data.stockage,d)
-  }
+  preparer=photosModule.editeurPhotos(form,r,data.stockage,d)
   f.secrete.checked=creation||!!r?.secrete
   message('etatFiche','')
   signature($('contenuLecture'),compte.surnom)
@@ -429,7 +434,8 @@ async function editer(s,titre,apres,d){
     if(fiche.etapes.length>100)throw Error('100 étapes maximum.')
     if(secrete&&item&&!confirm('Retirer les accès et les liens de cette fiche ? Les copies déjà effectuées restent chez leurs destinataires.'))return
     message('etatFiche','Enregistrement…')
-    const {medias,plan}=preparer?await preparer(titre):{medias:[]}
+    const {medias,plan,detailsEtapes}=await preparer(titre)
+    if(detailsEtapes)fiche.detailsEtapes=detailsEtapes
     let classement=data.classement
     const cat=f.categorie.value.trim(),sous=f.sousCategorie.value.trim()
     if(sous&&!cat)throw Error('Indique la catégorie de cette sous-catégorie.')

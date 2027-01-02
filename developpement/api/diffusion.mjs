@@ -11,6 +11,16 @@ function fiche(r){
     cles.push('description')
     verifier(valide(r.description)&&r.description.length<=1500)
   }
+  if(r&&Object.hasOwn(r,'detailsEtapes')){
+    cles.push('detailsEtapes')
+    verifier(Array.isArray(r.etapes)&&Array.isArray(r.detailsEtapes)&&r.detailsEtapes.length===r.etapes.length)
+    const ligne=(s,max)=>typeof s==='string'&&s.length<=max&&!/[\r\n\0]/.test(s)
+    for(const d of r.detailsEtapes){
+      champs(d,['titre','phase','ingredients'])
+      verifier(ligne(d.titre,140)&&ligne(d.phase,80)&&Array.isArray(d.ingredients)&&d.ingredients.length<=60&&
+        d.ingredients.every(q=>ligne(q,240)&&q.trim())&&d.ingredients.join('\n').length<=2500)
+    }
+  }
   if(r?.infos){
     cles.push('infos')
     champs(r.infos,['personnes','minutes','difficulte'])
@@ -54,7 +64,7 @@ export async function consulter(stock,code,membres,owner){
   const {d,item}=await chercher(stock,code)
   verifier(actif(d.sub,membres,owner),404)
   const {titre,ingredients,etapes}=item
-  return {titre,ingredients,etapes,...(item.description?{description:item.description}:{}),auteur:auteur(d.sub,membres)}
+  return {titre,ingredients,etapes,...(item.detailsEtapes?{detailsEtapes:item.detailsEtapes}:{}),...(item.description?{description:item.description}:{}),auteur:auteur(d.sub,membres)}
 }
 export async function autorisation(stock,identite,membres,owner,fil,code){
   for(const d of (await stock.list({prefix:'diffusion:'})).values()){

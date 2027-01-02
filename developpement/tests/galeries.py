@@ -72,6 +72,8 @@ with sync_playwright() as pw:
         p.emulate_media(media='print')
         expect(p.locator('#papierFiche')).to_be_visible()
         expect(p.locator('#papierFiche h1 + p')).to_contain_text('Démonstration locale')
+        expect(p.locator('#papierFiche li').first).to_contain_text('18 ml de jus de citron')
+        expect(p.locator('#papierFiche li').last).not_to_contain_text('18 ml de jus de citron')
         expect(p.locator('#papierFiche canvas')).to_have_count(2)
         expect(p.locator('#papierFiche li').first.locator('canvas')).to_have_attribute('aria-label','Étape 1 · Photo 2')
         expect(p.locator('#papierFiche > .imagesPapier canvas')).to_have_attribute('aria-label','Présentation · Photo 2')

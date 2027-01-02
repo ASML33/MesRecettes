@@ -100,7 +100,11 @@ function preparer(r,selection,images,photos){
    const liste=document.createElement('ol')
    r.etapes.forEach((t,i)=>{
     if(!t.trim())return
-    const li=champ('li',t)
+    const li=champ('li',''),d=r.detailsEtapes?.[i]
+    if(d?.phase)li.append(champ('small',d.phase))
+    if(d?.titre&&d.titre!==t)li.append(champ('strong',d.titre))
+    if(d?.ingredients?.length)li.append(champ('p',d.ingredients.join(' · ')))
+    li.append(champ('div',t))
     ajouter(li,i+1)
     liste.append(li)
    })

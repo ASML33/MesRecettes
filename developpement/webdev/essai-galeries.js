@@ -8,7 +8,8 @@ const images=sources.map(img=>{
  return new Promise(ok=>d.toBlob(ok,'image/webp'))
 })
 const fiche={url:new URL(location.pathname,location.origin).href,titre:'Dessert aux poires · Essai DEV',description:'Démonstration locale des galeries et de l’impression. Cette fiche n’est pas enregistrée.',
- ingredients:'Poires, vanille, amandes',etapes:['Préparer les ingrédients.','Terminer la préparation.'],etapeIds:['a','b'],
+ detailsEtapes:[{phase:'La veille · Pochage',titre:'Prépare les fruits',ingredients:['Environ 650 g de poires entières','18 ml de jus de citron']},{phase:'Finition',titre:'Décore le dessert',ingredients:['20 g d’amandes']}],
+ ingredients:'Environ 650 g de poires entières\n18 ml de jus de citron\n20 g d’amandes',etapes:['Préparer les ingrédients.','Terminer la préparation.'],etapeIds:['a','b'],
  photos:[null,null,null,'a','a','b'].map((etape,i)=>({etape,i}))}
 initialiserFiches(()=>null)
 const ouvrir=()=>voir(fiche,'MesRecettes',p=>images[p.i])
@@ -33,11 +34,11 @@ if(new URLSearchParams(location.search).has('edition')){
   form.onsubmit=async e=>{
    e.preventDefault()
    try{
-    const {medias}=await preparer(base.titre)
+    const {medias,detailsEtapes}=await preparer(base.titre)
     const etapes=form.elements.etapes.value.split('\n').map(t=>t.trim()).filter(Boolean)
     const etapeIds=etapes.map((_,i)=>String(i+1))
     const photos=medias.map(m=>({etape:etapeIds[m.etape-1]||null,m}))
-    voir({...fiche,etapes,etapeIds,photos},'MesRecettes',p=>p.m.blob||images[Number(p.m.id.slice(4))])
+    voir({...fiche,etapes,detailsEtapes,etapeIds,photos},'MesRecettes',p=>p.m.blob||images[Number(p.m.id.slice(4))])
    }catch(e){document.getElementById('etatFiche').textContent=e.message}
   }
  }

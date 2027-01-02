@@ -14,7 +14,12 @@ const publicDev=[
   ingredients:'500 g de carottes, 1 oignon, 60 cl de bouillon, 1 c. à café de cumin et 1 c. à soupe d’huile d’olive.',
   etapes:['Émince l’oignon et coupe les carottes en rondelles.','Fais revenir l’oignon dans l’huile avec le cumin. Ajoute les carottes et le bouillon.','Laisse mijoter 20 min puis mixe finement.']},
  {id:'risotto',titre:'Risotto au citron et aux petits pois',type:'plat',categorie:'Plat',temps:'35 min',
-  ingredients:'300 g de riz arborio, 1 l de bouillon chaud, 200 g de petits pois, 1 citron, 40 g de parmesan et 20 g de beurre.',
+  ingredients:'300 g de riz arborio\n1 l de bouillon chaud\n200 g de petits pois\n1 citron\n40 g de parmesan\n20 g de beurre',
+  detailsEtapes:[
+   {phase:'Préparation',titre:'Fais nacrer le riz',ingredients:['300 g de riz arborio','20 g de beurre']},
+   {phase:'Cuisson',titre:'Ajoute le bouillon progressivement',ingredients:['1 l de bouillon chaud','200 g de petits pois']},
+   {phase:'Finition',titre:'Parfume le risotto',ingredients:['40 g de parmesan','Le zeste de 1 citron']}
+  ],
   etapes:['Fais nacrer le riz dans le beurre.','Incorpore le bouillon louche après louche pendant 18 min. Ajoute les petits pois à mi-cuisson.','Hors du feu, ajoute le parmesan et le zeste du citron.']},
  {id:'crumble',titre:'Crumble aux pommes et à la cannelle',type:'dessert',categorie:'Dessert',temps:'40 min',
   ingredients:'4 pommes, 100 g de farine, 60 g de beurre froid, 50 g de sucre roux et 1 c. à café de cannelle.',

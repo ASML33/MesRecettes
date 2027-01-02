@@ -31,3 +31,15 @@ test('ZIP refusés avant la moindre écriture',()=>{
  altere[38]^=1
  assert.throws(()=>archive(altere,inflateSync))
 })
+
+test('Le modèle IA importe les quantités par étape sans toucher aux anciens ZIP',()=>{
+ for(const m of modeles.slice(0,2)){
+  const exemple=JSON.parse(m.texte.match(/\{[\s\S]*\}/)[0])
+  const lire=()=>ouvrir({'Recette.json':strToU8(JSON.stringify(exemple))}).fiche
+  assert.deepEqual(lire().detailsEtapes[0].ingredients,['2 poires'])
+  assert.deepEqual(lire().detailsEtapes[1].ingredients,['20 g de sucre'])
+  exemple.etapes[1].ingredients=[{nom:'sucre'}]
+  assert.throws(lire)
+ }
+ assert.equal(ouvrir({'Recette.json':json}).fiche.detailsEtapes,undefined)
+})
