@@ -50,9 +50,11 @@ def gif(loop):
             pixel=got.getpixel((x,50))
             assert pixel[3]==target[3] and (not pixel[3] or max(abs(c-d) for c,d in zip(pixel,target))<20),(i,pixel,target)
 with sync_playwright() as pw:
-    chrome=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
+    firefox=os.getenv('TEST_FIREFOX')=='1'
+    chrome=pw.firefox.launch() if firefox else pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
     for mobile in [False,True]:
         opts=pw.devices['Pixel 7'] if mobile else {'viewport':{'width':1366,'height':768}}
+        if firefox:opts.pop('is_mobile',None)
         p=chrome.new_page(**opts)
         p.route('**/*',route)
         p.on('pageerror',lambda e:print('erreur',str(e)[:160]))

@@ -8,9 +8,12 @@ async function afficher(id,blob){
   lecteur.onerror=non
   lecteur.readAsDataURL(blob)
  })
- img.src=url
- await img.decode()
- img.hidden=false
+ await new Promise((ok,non)=>{
+  img.onload=ok
+  img.onerror=()=>non(Error('Le navigateur ne peut pas afficher le WebP.'))
+  img.hidden=false
+  img.src=url
+ })
  return img
 }
 function animation(){
@@ -28,17 +31,23 @@ async function tester(){
  $('image').hidden=true
  $('tests').replaceChildren()
  $('bilan').textContent='Conversion en cours…'
+ let etat=''
  try{
   for(const type of ['jpeg','png','webp','gif']){
+   etat=type.toUpperCase()+' · conversion'
    const c=document.createElement('canvas')
    c.width=2400;c.height=1200
    c.getContext('2d').fillRect(0,0,2400,1200)
    const source=type==='gif'?animation():await new Promise(ok=>c.toBlob(ok,'image/'+type))
    if(source?.type!=='image/'+type)throw Error('Format indisponible sur cet appareil.')
    const {blob,mini}=await convertir(source)
-   const a=await createImageBitmap(blob),b=await createImageBitmap(mini)
    const anime=type==='gif'
-   if(blob.type!=='image/webp'||a.width!==(anime?280:1600)||a.height!==(anime?96:800)||b.width!==224)throw Error('Dimensions incorrectes.')
+   etat=type.toUpperCase()+' · miniature'
+   const b=await createImageBitmap(mini)
+   if(b.width!==224)throw Error('Miniature incorrecte.')
+   b.close()
+   etat=type.toUpperCase()+' · structure WebP'
+   if(blob.type!=='image/webp')throw Error('Format incorrect.')
    if(anime){
     const contenu=new DataView(await blob.arrayBuffer())
     let n=0
@@ -48,15 +57,20 @@ async function tester(){
      i+=8+taille+taille%2
     }
     if(n!==3)throw Error('Animation incomplète.')
-    await afficher('image',blob)
+    etat='GIF · affichage des trois images'
+    const img=await afficher('image',blob)
+    if(img.naturalWidth!==280||img.naturalHeight!==96)throw Error('Dimensions incorrectes.')
+   }else{
+    const a=await createImageBitmap(blob)
+    if(a.width!==1600||a.height!==800)throw Error('Dimensions incorrectes.')
+    a.close()
    }
-   a.close();b.close()
    const li=document.createElement('li')
    li.textContent=type.toUpperCase()+' → WebP '+(anime?'animé · 3 images':'· 1 600 × 800')+' ✓'
    $('tests').append(li)
   }
   $('bilan').textContent='4 sur 4 réussis. Le disque doit passer du rouge à l’orange puis au vert, en boucle.'
- }catch(e){$('bilan').textContent=e.message}
+ }catch(e){$('bilan').textContent=etat+' — '+e.message}
  finally{$('relancer').disabled=false}
 }
 $('relancer').onclick=tester

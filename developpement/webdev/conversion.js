@@ -31,16 +31,17 @@ function bloc(nom,contenu){
 async function trame(blob,c,ms){
  const b=new Uint8Array(await blob.arrayBuffer()),vue=new DataView(b.buffer)
  const parties=[new Uint8Array(6),octets(c.width-1,3),octets(c.height-1,3),octets(ms,3),octets(2,1)]
- let pixels=false
+ let pixels=false,alpha=false
  for(let i=12;i+8<=b.length;){
   const nom=texte(b,i),n=vue.getUint32(i+4,true),fin=i+8+n+(n%2)
   if(fin>b.length)throw Error()
   if(['VP8 ','VP8L','ALPH'].includes(nom))parties.push(b.subarray(i,fin))
   if(nom==='VP8 '||nom==='VP8L')pixels=true
+  if(nom==='ALPH'||(nom==='VP8L'&&(b[i+12]&16)))alpha=true
   i=fin
  }
  if(!pixels)throw Error()
- return bloc('ANMF',parties)
+ return {morceau:bloc('ANMF',parties),alpha}
 }
 async function gif(fichier,miniature){
  importScripts('/cuisine/gif.js')
@@ -52,9 +53,9 @@ async function gif(fichier,miniature){
  const source=new OffscreenCanvas(w,h),ctx=source.getContext('2d')
  const sortie=toile(w,h,1600),rgba=new ImageData(w,h)
  const boucle=g.loopCount(),tours=boucle===null?1:boucle===0?0:Math.min(65535,boucle+1)
- const parties=['WEBP',bloc('VP8X',[octets(18,4),octets(sortie.width-1,3),octets(sortie.height-1,3)]),
+ const parties=['WEBP',null,
   bloc('ANIM',[new Uint8Array(4),octets(tours,2)])]
- let mini,total=44
+ let mini,total=44,transparent=false
  for(let i=0;i<n;i++){
   const f=g.frameInfo(i)
   if(!f.width||!f.height||f.x+f.width>w||f.y+f.height>h||!f.palette_size)throw Error()
@@ -64,7 +65,8 @@ async function gif(fichier,miniature){
   if(i===0&&miniature)mini=await encoder(source,toile(w,h,224))
   const image=await encoder(source,sortie)
   if(n===1)return {blob:image,mini}
-  const morceau=await trame(image,sortie,f.delay*10)
+  const {morceau,alpha}=await trame(image,sortie,f.delay*10)
+  transparent||=alpha
   total+=morceau.size
   if(total>=max)refuser('GIF trop lourd après conversion. Choisis une animation plus courte (8 Mo maximum en WebP).')
   parties.push(morceau)
@@ -75,6 +77,7 @@ async function gif(fichier,miniature){
   }
   if(i%10===0)postMessage({progres:'Animation '+(i+1)+' / '+n})
  }
+ parties[1]=bloc('VP8X',[octets(transparent?18:2,4),octets(sortie.width-1,3),octets(sortie.height-1,3)])
  const corps=new Blob(parties)
  return {blob:new Blob(['RIFF',octets(corps.size,4),corps],{type:'image/webp'}),mini}
 }
