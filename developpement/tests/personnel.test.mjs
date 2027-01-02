@@ -508,10 +508,47 @@ test('Réorganiser, copier et retirer sans remplacer les fichiers des anciennes 
  assert.equal(suite.stockage.parTitre.get(titre).miniature.id,b.id)
  assert.equal(disques.A.filter(f=>f.name==='Miniature.webp').length,1)
  assert.equal(verifie.photos[2].etape,r.etapeIds[0])
+ const controle=()=>suite.stockage.controlerPhotos(suite.stockage.parTitre.get(titre))
+ assert.deepEqual((await controle()).split('\n').slice(1).map(l=>l.split(' · ')[0]),noms(verifie.photos))
+ const fichier=disques.A.find(f=>f.id===c.fichier)
+ fichier.name='3.9.webp'
+ await assert.rejects(controle(),/Numérotation/)
+ fichier.name='3.1.webp'
  assert.equal(await (await suite.stockage.photo(suite.stockage.parTitre.get(titre),verifie.photos[3])).text(),'original')
  await assert.rejects(d.enregistrer(suite,[{titre,etape:1,id:'intrus'}],{titre,etapeIds:verifie.etapeIds}),/étrangère/)
  const vide=await d.enregistrer(suite,[],{titre,etapeIds:verifie.etapeIds})
  assert.equal(vide.stockage.parTitre.get(titre).miniature,undefined)
  assert.deepEqual(JSON.parse(vide.fiches).find(x=>x.titre===titre).photos,[])
  assert.deepEqual((await d.organiser()).photos,0)
+})
+
+test('Deux appareils de B relisent les mêmes six photos après le déplacement de 0.3 vers 2.2',async()=>{
+ const {envoyer}=simulation()
+ const pc=await espaceV2(envoyer,'B')
+ await pc.lire()
+ await pc.enregistrer({...sourceV1,...exemple('B'),recettes:sourceV1.recettes})
+ await pc.organiser()
+ const titre='Tarte'
+ const lot=[0,0,0,1,1,2].map((etape,i)=>{
+  const blob=new Blob(['photo'+i],{type:'image/webp'})
+  return {titre,etape,blob,mini:blob}
+ })
+ const depart=await pc.enregistrer(await pc.lire(),lot)
+ const bilan=d=>d.stockage.controlerPhotos(d.stockage.parTitre.get(titre))
+ const mobile=await espaceV2(envoyer,'B')
+ const ancien=await mobile.lire()
+ const avant=await bilan(ancien)
+ assert.match(avant,/3 \/ 2 \/ 1/)
+ const r=JSON.parse(depart.fiches).find(x=>x.titre===titre)
+ const ordre=[0,1,3,4,5,2]
+ const mouvements=ordre.map((k,i)=>({titre,id:r.photos[k].id,etape:Math.floor(i/2)}))
+ const fin=await pc.enregistrer(depart,mouvements,{titre,etapeIds:r.etapeIds})
+ await assert.rejects(bilan(ancien),/Actualise/)
+ const apres=await bilan(fin)
+ assert.equal(await bilan(await mobile.lire()),apres)
+ assert.match(apres,/2 \/ 2 \/ 2/)
+ const codes=s=>s.split('\n').slice(1).map(l=>l.split(' · ')[1])
+ assert.equal(new Set(codes(avant)).size,6)
+ assert.deepEqual(codes(apres),ordre.map(i=>codes(avant)[i]))
+ assert.equal(apres.split('\n').at(-1),'2.2.webp · '+codes(avant)[2])
 })

@@ -270,7 +270,20 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
     const actions=ligne(f.li,f.titre,async()=>{
      try{
       const detail=await f.charger()
-      if(f.li?.isConnected&&compte===session())lire(detail,f.auteur||compte?.surnom,f.id,photo,f.perso?compte:null)
+      if(f.li?.isConnected&&compte===session()){
+       lire(detail,f.auteur||compte?.surnom,f.id,photo,f.perso?compte:null)
+       if(f.perso&&item&&location.hostname==='mesrecettes-dev.laurent-068.workers.dev'&&new URLSearchParams(location.search).get('controlePhotos')==='1'){
+        const bilan=document.createElement('p')
+        bilan.setAttribute('role','status')
+        bilan.style.whiteSpace='pre-line'
+        bilan.textContent='Contrôle des photos dans Drive…'
+        $('contenuLecture').prepend(bilan)
+        try{
+         const resultat=await f.stockage.controlerPhotos(item)
+         if(compte===session()&&bilan.isConnected)bilan.textContent=resultat
+        }catch(e){bilan.textContent=e.message}
+       }
+      }
      }catch(e){if(compte===session())alert(e.message)}
     },{
      personnes:recette.infos?.personnes?recette.infos.personnes+' pers.':null,

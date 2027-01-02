@@ -100,7 +100,27 @@ export function stockage({appel,sessionSignal,api,champs,marque,dossier,profil,v
   function photo(item,p){
    return image(verifierObjet(index.get(p.fichier),p.mini?'miniature':'photo',item.dossier,p.id))
   }
-  return {cat,parTitre,index,tete,fiche,photo}
+  // Qualification DEV sur demande. Les métadonnées en mémoire peuvent précéder les renommages.
+  async function controlerPhotos(item){
+   const v=await ouvrir(await verifier())
+   exiger(v?.tete.id===tete.id,'Actualise le carnet avant le contrôle.')
+   const cible=v.parTitre.get(item.titre)
+   exiger(cible?.id===item.id)
+   const r=await v.fiche(cible),nombres=Array(r.etapes.length+1).fill(0),lignes=[]
+   const actifs=[...v.index.values()].filter(f=>!f.trashed&&f.parents?.[0]===cible.dossier&&/^\d+\.\d+\.webp$/i.test(f.name))
+   exiger(actifs.length===r.photos.length,'Nombre de fichiers numérotés incohérent.')
+   for(const p of r.photos){
+    const no=p.etape?r.etapeIds.indexOf(p.etape)+1:0
+    const nom=v.index.get(p.fichier).name
+    exiger((!p.etape||no>0)&&nom===no+'.'+(++nombres[no])+'.webp','Numérotation Drive incohérente.')
+    const blob=await v.photo(cible,p)
+    const empreinte=new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))
+    lignes.push(nom+' · '+Array.from(empreinte.slice(0,6),b=>b.toString(16).padStart(2,'0')).join(''))
+   }
+   exiger(repertoire(await verifier()).tete?.id===tete.id,'Catalogue modifié. Actualise le carnet.')
+   return ['Drive · révision '+cat.revision+' · '+nombres.join(' / '),...lignes].join('\n')
+  }
+  return {cat,parTitre,index,tete,fiche,photo,controlerPhotos}
  }
  async function complet(v){
   const fiches=[]
