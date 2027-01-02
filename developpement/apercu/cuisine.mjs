@@ -149,7 +149,8 @@ for(const f of ['favicon.ico','mesrecettes-192.png','confidentialite.html','cond
 if(accueil){
  const url=new URL('confidentialite.html',sortie)
  const texte=await readFile(url,'utf8')
- const photos=parties[2].match(/data:image\/jpeg;base64,[a-zA-Z0-9+/=]+/g).slice(0,6)
+ const illustrations=JSON.parse(parties[2].match(/const pictures=(\{[^\n]+\});/)[1])
+ const photos=['hero','gel','24','1','2','3'].map(k=>illustrations[k])
  const exemples=photos.map(src=>'<img alt="" src="'+src+'">').join('')
  const tete=html.split('</head>')[0].replace(/<title>.*?<\/title>/,'<title>DEV · Galeries</title>')
  await writeFile(new URL('galeries.html',sortie),tete+'</head><body><button id="rouvrir">Rouvrir la fiche d’essai</button><div hidden id="exemples">'+exemples+'</div>'+

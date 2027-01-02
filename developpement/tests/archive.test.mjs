@@ -12,6 +12,13 @@ test('ZIP mixte, tri numérique des galeries et confidentialité imposée par la
  assert.equal(d.fiche.sousCategorie,'Froid')
  assert.deepEqual(d.images.map(p=>p.nom),['0.1.png','0.2.webp','2.1.jpeg'])
  assert.equal(modeles.length,3)
+ for(const i of [0,2]){
+  assert.match(modeles[i].texte,/plat terminé/)
+  assert.match(modeles[i].texte,/0\.1\.jpg/)
+  assert.match(modeles[i].texte,/3\.2\.png/)
+ }
+ assert.match(modeles[1].texte,/sans image/)
+ assert.ok(modeles.every(m=>m.texte.length<=4200))
 })
 test('ZIP sans compression, fiche seule, photos seules',()=>{
  assert.equal(ouvrir({'Recette.json':json},0).fiche.titre,r.titre)

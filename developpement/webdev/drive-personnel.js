@@ -209,7 +209,7 @@ export async function ouvrirDrive({jeton,profil,origine,signal,sessionSignal=sig
     }
     return depot.audit(await verifier())
   }
-  async function enregistrer(valeurs,medias=[]){
+  async function enregistrer(valeurs,medias=[],plan=null){
     valider(base&&Object.keys(valeurs).length===Object.keys(schema).length)
     const changes=Object.keys(schema).filter(k=>{
       if(k==='fiches'&&base.v)return valeurs[k]!==base.valeurs[k]
@@ -218,14 +218,14 @@ export async function ouvrirDrive({jeton,profil,origine,signal,sessionSignal=sig
     const a=await verifier()
     const structure=await depot.ouvrir(a)
     valider(structure?.tete.id===base.v?.tete.id,conflit)
-    if(medias.length)valider(structure&&avecFiches,'Organise les dossiers avant d’ajouter des photos.')
+    if(plan||medias.length)valider(structure&&avecFiches,'Organise les dossiers avant d’ajouter des photos.')
     if(changes.includes('recettes'))valider(JSON.stringify(a.acces)===JSON.stringify(base.acces),
       'Les lecteurs ont changé. Vérifie les accès avant de modifier tes recettes.')
     for(const k of changes)valider(JSON.stringify(a.derniers[k])===JSON.stringify(base.derniers[k]),conflit)
-    if(structure&&(changes.some(k=>k==='recettes'||k==='fiches')||medias.length)){
+    if(structure&&(changes.some(k=>k==='recettes'||k==='fiches')||plan||medias.length)){
       valider(!base.leger,'Rouvre la fiche complète avant de modifier le carnet.')
       const source=avecFiches?details(valeurs):await depot.complet(structure)
-      await depot.publier(a,structure,valeurs.recettes,source,medias)
+      await depot.publier(a,structure,valeurs.recettes,source,medias,plan)
     }
     // Une révision est ajoutée sans écraser l'ancienne, y compris en cas de concurrence.
     const crees={}

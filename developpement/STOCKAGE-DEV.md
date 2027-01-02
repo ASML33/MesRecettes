@@ -17,7 +17,7 @@ MesRecettes · Espace personnel DEV/
     Catalogue.json
 ```
 
-Le dossier porte le titre de la fiche. Les photos sont facultatives. Dans l’éditeur, choisir Présentation ou une étape, puis une ou plusieurs images JPEG, PNG, GIF, WebP, AVIF ou HEIC/HEIF de 25 Mo au maximum chacune. Enregistrer avant de choisir un autre emplacement. Le navigateur produit des WebP de 1 600 pixels au plus sur le grand côté et une miniature de 224 pixels à partir de la première présentation. Conserver les originaux haute définition à part.
+Le dossier porte le titre de la fiche. Les photos sont facultatives. Dans l’éditeur, choisir Présentation ou une étape, puis une ou plusieurs images JPEG, PNG, GIF, WebP, AVIF ou HEIC/HEIF de 25 Mo au maximum chacune. On peut remplir plusieurs galeries avant de valider la fiche. Le navigateur produit des WebP de 1 600 pixels au plus sur le grand côté et une miniature de 224 pixels à partir de la première présentation. Conserver les originaux haute définition à part.
 
 Le premier numéro désigne la présentation (0) ou le rang de l’étape. Le second commence à 1. La fiche conserve les identifiants des étapes et des photos. Un déplacement d’étape à texte inchangé conserve ses images. Éviter de réécrire et déplacer plusieurs étapes simultanément ou de permuter des textes identiques, car la saisie se fait encore ligne par ligne. Une étape illustrée dont la suppression laisserait une photo orpheline bloque l’enregistrement.
 
@@ -88,7 +88,7 @@ Dans **Partager → Imprimer**, le titre et la préparation sont obligatoires. L
 2. En mode assisté, choisir « Fiche et photos », « Fiche seule » ou « Photos seules ». Modifier, copier ou rétablir le texte. Enregistrer explicitement les changements pour les retrouver dans le dossier Profil du Drive privé du compte. Les trois modèles personnalisés occupent ensemble au maximum 14 000 caractères de JSON.
 3. Dans une IA externe capable de fournir un ZIP, joindre le document et le prompt. Seul l’utilisateur transmet les éléments qu’il décide de confier à ce service. MesRecettes ne contacte aucun modèle.
 4. Importer le ZIP dans MesRecettes. Pour des photos seules, choisir la fiche à compléter. Le stockage par dossiers doit être actif pour les photos. Si nécessaire, utiliser **Tableau de bord → Stockage Google Drive**.
-5. Relire le brouillon, les étapes et le classement. Décocher les photos inutiles. Le poids estimé des images retenues inclut au plus une nouvelle miniature. Corriger le titre avant enregistrement, car il est ensuite verrouillé comme dans la saisie manuelle. Enregistrer pour créer la fiche personnelle, secrète par défaut. Les catégories manquantes sont créées lors de la validation. Le contenu reste modifiable dans le carnet. Une étape illustrée ne peut pas être supprimée en laissant ses images orphelines.
+5. Relire le brouillon, les étapes et le classement. Retirer les photos inutiles dans les galeries. Le poids annoncé concerne les nouvelles images converties hors miniature. Corriger le titre avant enregistrement, car il est ensuite verrouillé comme dans la saisie manuelle. Enregistrer pour créer la fiche personnelle, secrète par défaut. Les catégories manquantes sont créées lors de la validation. Le contenu reste modifiable dans le carnet. Une étape illustrée ne peut pas être supprimée en laissant ses images orphelines.
 
 ### Format d’échange
 
@@ -143,3 +143,29 @@ Avec Drive simulé sur Firefox PC, les cas absent, incomplet, multiple et partag
 La reprise du carnet a été confirmée sur Android avec le granité et ses trois photos. Après création de « DEV ZIP B - Poires », les six images étaient absentes du premier affichage. L’utilisateur a confirmé leur présence après fermeture, actualisation et réouverture sans nouvel import. Le ZIP contenait bien 0.1 à 0.3, 1.1 à 1.2 et 2.1 en JPEG.
 
 L’événement de fermeture différé de l’éditeur pouvait arrêter le chargement des galeries de la fiche suivante dans la même boîte de dialogue. Le suivi des galeries est désormais propre à la fiche courante. Sur PC, reproduction trois fois avant correction puis contrôle des six images converties à chaque réouverture immédiate sur Chrome et Firefox isolés avec le ZIP de B et les images en mémoire. Les tests de galeries et impression passent aux trois largeurs. Ce contrôle local est distinct de la relecture depuis le PC du carnet réel et du premier affichage sur Android après correction.
+
+## Gérer les galeries privées sur DEV
+
+Sur une fiche utilisant le stockage par dossiers, la création manuelle, le ZIP et la modification proposent le même éditeur après la préparation. Chaque étape occupe une ligne dans la préparation. Quitter ce champ pour actualiser les groupes.
+
+- Utiliser **+ Ajouter** dans une galerie pour sélectionner une ou plusieurs images. Les choix de prise de vue dépendent du navigateur et de l’appareil.
+- Glisser la poignée sous la vignette sur la position voulue. Sur écran tactile, maintenir la poignée avant de glisser. Pour les étapes éloignées, toucher la photo, choisir la galerie puis sa position et toucher **Déplacer** ou **Copier**. Sur PC, Ctrl pendant le dépôt effectue aussi une copie.
+- Toucher une vignette pour voir la photo agrandie. **Supprimer** retire la photo du brouillon. **Annuler le retrait** restaure le dernier retrait. Les retraits successifs peuvent être annulés dans l’ordre inverse.
+- Si une étape avec photos est retirée, ses photos restent à part. Les réaffecter ou les retirer avant de valider. Lors de modifications simultanées du texte et de l’ordre, vérifier les groupes avant de sauvegarder, en particulier si plusieurs étapes portent le même texte.
+- **Enregistrer la fiche** applique les modifications. Fermer sans enregistrer abandonne le brouillon. Aucune opération manuelle dans Drive n’est nécessaire.
+
+### Rangement et conservation
+
+La couverture est la première photo de présentation. Les fichiers actifs sont nommés 0.1.webp, 0.2.webp, puis X.1.webp, X.2.webp pour chaque étape X, sans trou dans la numérotation. Une photo déplacée conserve son identifiant et son contenu. Les lectures pour afficher les vignettes ne modifient pas les fichiers. Une copie reçoit un identifiant et un fichier supplémentaires, avec les mêmes octets WebP. Les animations restent animées. Le changement de couverture produit une nouvelle miniature. Sans présentation, la fiche perd sa miniature active.
+
+Les anciennes versions restent récupérables. Après publication et relecture du catalogue, les photos retirées de la fiche sont renommées Archive.<identifiant>.webp dans son dossier privé. Les anciennes miniatures sont aussi conservées. Cela ne libère pas d’espace dans Drive. En cas d’interruption pendant les renommages, les références du catalogue utilisent les identifiants des fichiers et restent indépendantes de leur nom.
+
+### Prompts pour l’IA externe
+
+Les modèles « Fiche et photos » et « Photos seules » demandent une vérification visuelle de chaque image. Seul le résultat terminé est admis en présentation, avec la meilleure vue en premier. La deuxième image de l’étape 3 se nomme par exemple 3.2.png. Une galerie sans photo pertinente reste vide. Les images ambiguës sont à signaler hors du ZIP. Le modèle « Fiche seule » conserve uniquement Recette.json. Les trois modèles précisent les limites et le contrôle de l’archive. Les prompts privés déjà personnalisés restent inchangés. Pour consulter les nouvelles consignes, utiliser **Rétablir le modèle** puis ne sauvegarder que si le texte convient.
+
+### Qualification
+
+Exécuter npm test puis, après construction DEV, python tests/photos.py, python tests/galeries.py et python tests/cuisine.py. Avec TEST_FIREFOX=1, tests/photos.py utilise le Firefox isolé de Playwright. Les 53 tests Node passent, dont la réorganisation dans Drive simulé, la conservation des identifiants, le remplacement de couverture, la copie, l’archivage et le refus d’une photo étrangère. Chrome et Firefox sur PC ont validé l’éditeur à 320, 390 et 1 366 pixels. Chrome à 390 pixels a aussi simulé l’appui long tactile. Vérification du PDF aux trois largeurs.
+
+Sur [la page d’essai mobile](https://mesrecettes-dev.laurent-068.workers.dev/cuisine/galeries?edition=1), sans compte, permuter les deux premières vues, déplacer une présentation vers l’étape 2, copier une photo de cette étape dans la première puis retirer la copie. Le résultat local attendu est 2 / 2 / 2. Recharger pour réinitialiser. Cette démonstration ne touche pas à Drive. Le contrôle Android physique et l’écriture réelle sur un compte restent distincts des tests automatisés.

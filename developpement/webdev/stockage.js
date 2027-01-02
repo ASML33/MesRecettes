@@ -107,12 +107,13 @@ export function stockage({appel,sessionSignal,api,champs,marque,dossier,profil,v
   for(const item of v.cat.fiches)fiches.push(await v.fiche(item))
   return fiches
  }
- async function publier(a,avant,recettes,source,medias=[]){
+ async function publier(a,avant,recettes,source,medias=[],plan=null){
   prive(a)
   const titres=lignes(recettes)
   const parTitre=new Map(source.map(r=>[r.titre,r]))
   exiger(new Set(titres).size===titres.length&&parTitre.size===source.length,'Titres en double. Les originaux sont conservés.')
   for(const titre of titres)if(!parTitre.has(titre))parTitre.set(titre,{titre,etapes:[],ingredients:''})
+  if(plan)exiger(parTitre.has(plan.titre)&&medias.every(m=>m.titre===plan.titre))
   const revision=(avant?.cat.revision||0)+1
   const fiches=[],renommages=[]
   for(const [titre,brut] of parTitre){
@@ -123,22 +124,51 @@ export function stockage({appel,sessionSignal,api,champs,marque,dossier,profil,v
     f.appProperties.mr2==='dossier'&&Number(f.appProperties.rev)===revision)
    const id=ancien?.id||reprise?.appProperties.uid||uuid()
    const rep=ancien?.dossier||reprise?.id||(await ajouter('dossier',a.dossiers.recettes,id,titre,revision)).id
-   const r={...brut,id,etapeIds:identites(brut.etapes,precedent),photos:precedent?.photos||[]}
+   const organiser=plan?.titre===titre
+   const ids=organiser?plan.etapeIds:identites(brut.etapes,precedent)
+   if(organiser){
+    exiger(ids.length===brut.etapes.length&&ids.every(i=>i===null||precedent?.etapeIds.includes(i)))
+    exiger(new Set(ids.filter(Boolean)).size===ids.filter(Boolean).length)
+   }
+   const r={...brut,id,etapeIds:ids.map(i=>i||uuid()),photos:organiser?[]:[...(precedent?.photos||[])]}
    if(!avant)exiger(Object.keys(brut).every(k=>egal(brut[k],r[k])),'Ancien format non reconnu. Originaux conservés.')
    let miniature=ancien?.miniature
-   if(ancien&&egal(r,precedent)&&!medias.some(m=>m.titre===titre)){fiches.push(ancien);continue}
-   for(const m of medias.filter(m=>m.titre===titre)){
+   const lot=medias.filter(m=>m.titre===titre)
+   const anciens=new Map((precedent?.photos||[]).map(p=>[p.id,p]))
+   if(organiser){
+    const couv=lot.find(m=>m.etape===0)
+    if(miniature&&(!couv||miniature.id!==couv.id)){
+     renommages.push([verifierObjet(avant.index.get(miniature.fichier),'miniature',rep,miniature.id),'Miniature.'+miniature.fichier+'.webp'])
+     miniature=undefined
+    }
+    exiger(!couv||miniature||couv.mini instanceof Blob,'Miniature de présentation manquante.')
+   }
+   if(ancien&&!organiser&&egal(r,precedent)&&!medias.some(m=>m.titre===titre)){fiches.push(ancien);continue}
+   for(const m of lot){
     exiger(Number.isInteger(m.etape)&&m.etape>=0&&m.etape<=r.etapes.length)
     const cible=m.etape?r.etapeIds[m.etape-1]:null
     const n=r.photos.filter(p=>p.etape===cible).length+1
-    const uid=uuid()
-    const f=await ajouter('photo',rep,uid,m.etape+'.'+n+'.webp',revision,m.blob)
-    r.photos.push({id:uid,fichier:f.id,etape:cible})
+    const uid=m.id||uuid()
+    if(m.id){
+     exiger(organiser&&anciens.has(uid),'Photo déjà utilisée ou étrangère à la fiche.')
+     r.photos.push({...anciens.get(uid),etape:cible})
+     anciens.delete(uid)
+    }else{
+     exiger(m.blob instanceof Blob&&(!organiser||m.blob.type==='image/webp'))
+     const f=await ajouter('photo',rep,uid,m.etape+'.'+n+'.webp',revision,m.blob)
+     r.photos.push({id:uid,fichier:f.id,etape:cible})
+    }
     if(!miniature&&!cible&&m.mini){
      const mini=await ajouter('miniature',rep,uid,'Miniature.webp',revision,m.mini)
      miniature={id:uid,fichier:mini.id,mini:true}
     }
    }
+   // Les anciennes révisions restent lisibles. Seuls les médias actifs portent un numéro.
+   if(organiser)for(const p of anciens.values()){
+    const f=verifierObjet(avant.index.get(p.fichier),'photo',rep,p.id)
+    renommages.push([f,'Archive.'+f.id+'.webp'])
+   }
+   if(organiser&&ancien&&egal(r,precedent)&&egal(miniature,ancien.miniature)){fiches.push(ancien);continue}
    const positions=new Map()
    for(const p of r.photos){
     const no=p.etape?r.etapeIds.indexOf(p.etape)+1:0

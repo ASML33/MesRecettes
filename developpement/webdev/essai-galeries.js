@@ -14,3 +14,33 @@ initialiserFiches(()=>null)
 const ouvrir=()=>voir(fiche,'MesRecettes',p=>images[p.i])
 document.getElementById('rouvrir').onclick=ouvrir
 ouvrir()
+
+if(new URLSearchParams(location.search).has('edition')){
+ const {editeurPhotos}=await import('./photos.js')
+ const exemples=await Promise.all(images)
+ const form=document.getElementById('editionFiche'),dlg=document.getElementById('ficheLecture')
+ const titre=document.getElementById('titreLecture')
+ const stockage={parTitre:new Map([[fiche.titre,{}]]),photo:(_,p)=>exemples[p.i]}
+ const base={...fiche,photos:fiche.photos.map((p,i)=>({...p,id:'demo'+i}))}
+ function modifier(){
+  titre.textContent='Essai photo · sans Drive'
+  document.getElementById('contenuLecture').replaceChildren()
+  form.hidden=false
+  for(const enfant of form.children)enfant.hidden=!enfant.matches('#photosDrive,.primary')&&!enfant.querySelector('[name=etapes]')
+  form.elements.etapes.value=base.etapes.join('\n')
+  form.querySelector('button.primary').textContent='Voir le résultat local'
+  const preparer=editeurPhotos(form,base,stockage)
+  form.onsubmit=async e=>{
+   e.preventDefault()
+   try{
+    const {medias}=await preparer(base.titre)
+    const etapes=form.elements.etapes.value.split('\n').map(t=>t.trim()).filter(Boolean)
+    const etapeIds=etapes.map((_,i)=>String(i+1))
+    const photos=medias.map(m=>({etape:etapeIds[m.etape-1]||null,m}))
+    voir({...fiche,etapes,etapeIds,photos},'MesRecettes',p=>p.m.blob||images[Number(p.m.id.slice(4))])
+   }catch(e){document.getElementById('etatFiche').textContent=e.message}
+  }
+ }
+ document.getElementById('rouvrir').onclick=()=>{ouvrir();modifier()}
+ modifier()
+}

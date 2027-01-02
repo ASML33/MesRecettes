@@ -27,6 +27,7 @@ export function initialiserFiches(moduleDiscussion){
  lecture.addEventListener('close',()=>{
   if(lecture.open)return
   form.onsubmit=null
+  form.elements.etapes.onchange=$('fichiersPhoto').onchange=null
   form.reset()
   $('apercuIA').replaceChildren()
   $('contenuLecture').replaceChildren()
@@ -91,24 +92,6 @@ function ouvrirLecture(titre){
  $('contenuLecture').replaceChildren()
  lecture.showModal()
 }
-async function convertirPhotos(titre){
- const medias=[]
- const etape=Number($('destinationPhoto').value)
- const fichiers=Array.from($('fichiersPhoto').files)
- if(!fichiers.length)return medias
- const {convertir}=await import('./images.js')
- let total=0
- for(const [i,fichier] of fichiers.entries()){
-  const etat=t=>message('etatFiche','Image '+(i+1)+' sur '+fichiers.length+' · '+t)
-  etat('Conversion en cours…')
-  const resultat=await convertir(fichier,!etape&&!i,etat)
-  total+=resultat.blob.size
-  if(total>32000000)throw Error('Ajoute ces images en plusieurs fois (32 Mo après conversion).')
-  medias.push({titre,etape,...resultat})
- }
- message('etatFiche','Enregistrement et vérification dans Drive…')
- return medias
-}
 // Utiliser uniquement des images WebP embarquées autorisées par la politique du site.
 export function afficherPhoto(img,blob){
  const lecteur=new FileReader()
@@ -159,7 +142,10 @@ async function editer(s,titre,apres,d){
   const item=etat.items?.find(i=>i.titre===titre)
   if(!lecture.open||tour!==lecture.tour)return
   if(item)$('contenuLecture').append(discussion().bouton({...item,etapes:r?.etapes},true))
+  const photosModule=data.stockage?await import('./photos.js'):null
+  if(!lecture.open||tour!==lecture.tour)return
   form.hidden=false
+  form.querySelector('button.primary').disabled=false
   const f=form.elements
   $('nouveauTitre').hidden=!creation
   f.titre.disabled=!creation
@@ -176,7 +162,7 @@ async function editer(s,titre,apres,d){
   f.categorie.oninput()
   $('apercuIA').hidden=true
   $('apercuIA').replaceChildren()
-  if(d)(await import('./importer.js')).afficherImport(d)
+
   f.ustensiles.value=r?.ustensiles||''
   f.mesures.value=r?.mesures||''
   form.oninput=()=>message('etatFiche','')
@@ -188,20 +174,18 @@ async function editer(s,titre,apres,d){
   f.etapes.value=(r?.etapes||[]).join('\n')
   $('photosDrive').hidden=!data.stockage
   $('fichiersPhoto').value=''
-  const destination=$('destinationPhoto')
-  f.etapes.oninput=()=>{
-   const choix=destination.value
-   destination.replaceChildren(new Option('Présentation','0'),...lignes(f.etapes.value).map((_,i)=>new Option('Étape '+(i+1),String(i+1))))
-   if(choix&&Number(choix)<destination.length)destination.value=choix
-   else if(choix)$('fichiersPhoto').value=''
+  let preparer
+  f.etapes.onchange=null
+  $('fichiersPhoto').onchange=null
+  if(data.stockage){
+   preparer=photosModule.editeurPhotos(form,r,data.stockage,d)
   }
-  f.etapes.oninput()
   f.secrete.checked=creation||!!r?.secrete
   message('etatFiche','')
   signature($('contenuLecture'),compte.surnom)
   form.onsubmit=async e=>{
    e.preventDefault()
-   const b=form.querySelector('button')
+   const b=form.querySelector('button.primary')
    b.disabled=true
    lecture.querySelector('[data-fermer]').disabled=true
    lecture.oncancel=ev=>ev.preventDefault()
@@ -224,10 +208,7 @@ async function editer(s,titre,apres,d){
     if(fiche.etapes.length>100)throw Error('100 étapes maximum.')
     if(secrete&&item&&!confirm('Retirer les accès et les liens de cette fiche ? Les copies déjà effectuées restent chez leurs destinataires.'))return
     message('etatFiche','Enregistrement…')
-    const medias=(d?.medias||[]).filter(m=>!m.exclue).map(m=>({...m,titre}))
-    if(medias.some(m=>m.etape>fiche.etapes.length))throw Error('Une image vise une étape supprimée. Décoche-la.')
-    if(data.stockage)medias.push(...await convertirPhotos(titre))
-    if(medias.reduce((n,m)=>n+m.blob.size,0)>32000000)throw Error('Ajoute ces photos en plusieurs fois.')
+    const {medias,plan}=preparer?await preparer(titre):{medias:[]}
     let classement=data.classement
     if(creation){
      const cat=f.categorie.value.trim(),sous=f.sousCategorie.value.trim()
@@ -239,7 +220,7 @@ async function editer(s,titre,apres,d){
     const recettes=creation?[data.recettes,titre].filter(Boolean).join('\n'):data.recettes
     if(recettes.length>limites.recettes)throw Error('Le carnet a atteint sa limite de titres.')
     // Écrire la confidentialité avant que le titre ne soit visible dans le carnet.
-    let relu=data.stockage?await drive.enregistrer({...data,fiches,recettes,classement},medias):await drive.enregistrer({...data,fiches,classement})
+    let relu=data.stockage?await drive.enregistrer({...data,fiches,recettes,classement},medias,plan):await drive.enregistrer({...data,fiches,classement})
     if(creation&&!data.stockage)relu=await drive.enregistrer({...relu,recettes})
     try{if(!creation||!secrete)await actualiser(s,relu)}
     catch{throw Error('Fiche enregistrée dans Drive. Actualise les partages pour mettre les copies à jour.')}

@@ -84,14 +84,14 @@
    <label>Catégorie<input name="categorie" maxlength="40" list="suggestionsCat"></label><datalist id="suggestionsCat"></datalist>
    <label>Sous-catégorie (facultative)<input name="sousCategorie" maxlength="40" list="suggestionsSousCat"></label><datalist id="suggestionsSousCat"></datalist>
   </div>
-  <div id="apercuIA" hidden></div>
   <label>Ingrédients<textarea name="ingredients" maxlength="6000" rows="4"></textarea></label>
   <label>Ustensiles<textarea name="ustensiles" rows="2" maxlength="2500"></textarea></label>
   <label>Mesures<textarea name="mesures" rows="2" maxlength="2500"></textarea></label>
   <label>Préparation · une étape par ligne<textarea name="etapes" maxlength="12000" rows="6"></textarea></label>
-  <fieldset id="photosDrive" hidden><legend>Ajouter des photos privées</legend>
-   <label>Emplacement<select id="destinationPhoto"></select></label>
-   <input aria-label="Photos à ajouter" id="fichiersPhoto" type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/heic,image/heif,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif">
+  <fieldset id="photosDrive" hidden><legend>Photos</legend>
+   <small>Touche une photo pour l’agrandir, la déplacer, la copier ou la supprimer. Maintiens la poignée ⠿ pour la faire glisser.</small>
+   <div id="apercuIA" hidden></div>
+   <input hidden aria-label="Photos à ajouter" id="fichiersPhoto" type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/heic,image/heif,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif">
    <small>JPG, PNG, GIF animé, WebP, AVIF, HEIC ou HEIF · 25 Mo par fichier. Conversion automatique en WebP.</small>
    <small>Les photos restent dans ton Drive et ne sont pas diffusées aux lecteurs.</small>
   </fieldset>

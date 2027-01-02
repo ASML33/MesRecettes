@@ -1,33 +1,7 @@
 import {archive,modeles} from './archive.js'
 import {convertir} from './images.js'
-import {adressePhoto} from './galeries.js'
 import {details} from './drive-personnel.js'
 const $=id=>document.getElementById(id)
-const poids=n=>n<1000000?Math.ceil(n/1000)+' ko':(n/1000000).toLocaleString('fr',{maximumFractionDigits:2})+' Mo'
-export function afficherImport(d){
- const zone=$('apercuIA')
- zone.replaceChildren()
- zone.hidden=!d
- if(!d)return
- const resume=document.createElement('p')
- const compter=()=>{
- const retenues=d.medias.filter(m=>!m.exclue)
- const total=retenues.reduce((n,m)=>n+m.blob.size,0)+(retenues.find(m=>m.mini)?.mini.size||0)
- resume.textContent=d.medias.length?retenues.length+' / '+d.medias.length+' image(s) · '+poids(d.source)+' dans le lot initial · '+poids(total)+' à enregistrer, miniature comprise si créée.':'Fiche sans photo.'
- }
- compter()
- zone.append(resume)
- for(const m of d.medias){
-  const element=document.createElement('label'),caseVue=document.createElement('input'),img=new Image()
-  caseVue.type='checkbox'
-  caseVue.checked=true
-  caseVue.onchange=()=>{m.exclue=!caseVue.checked;compter()}
-  img.alt=''
-  adressePhoto(m.blob).then(src=>img.src=src)
-  element.append(caseVue,img,(m.etape?'Étape '+m.etape:'Présentation')+' · '+poids(m.blob.size))
-  zone.append(element)
- }
-}
 export async function importer(s,ouvrir,suite){
  const dialog=$('creation'),select=$('typePrompt'),zone=$('promptIA'),zip=$('zipIA')
  const bouton=$('preparerIA'),cible=$('destinationIA'),etat=$('etatIA'),retour=$('etatPrompt')
