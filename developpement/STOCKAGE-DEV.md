@@ -117,3 +117,9 @@ Après la construction décrite plus haut, exécuter aussi python tests/galeries
 Les 52 tests Node passent. Le parcours du carnet passe aux trois largeurs indiquées avec création manuelle, enregistrement et relecture du prompt, import mixte, correction du brouillon, exclusion d’une image, classement, lecture après validation, fiche seule, ajout de photos seules et refus d’un titre en double ou de JSON invalide sans modification du carnet simulé.
 
 Sur un exemple de six JPEG, Chrome a mesuré 404 036 octets avant conversion, 259 266 pour les WebP et 9 418 pour la miniature. Le total de 268 684 octets exclut le texte et les révisions. Le gain varie selon les images.
+
+### Partage depuis la fiche et impression
+
+La fiche personnelle non secrète ouverte depuis le carnet donne accès aux mêmes commandes de partage que sa ligne. Les invitations et liens portent sur la dernière version enregistrée. Une fiche secrète reste protégée et une fiche reçue sans lien ne peut pas être rediffusée par son lecteur. Les fiches avec lien disposent de la copie, de l’e-mail, de WhatsApp, de Facebook et du partage système si disponible. La démonstration partage uniquement sa propre adresse.
+
+L’imprimante et le contour du bouton sont rouges. La case « Description de la recette » apparaît si le texte existe. Elle est cochée à l’ouverture. Sur PC aux trois largeurs, tests avec et sans description sur l’entremets et la démonstration, contrôle des liens et du menu du propriétaire en simulation, sans envoi externe.

@@ -358,11 +358,15 @@ with sync_playwright() as pw:
         p.click('#autresPlats .ouvrirLigne')
         expect(p.locator('#contenuLecture p').first).to_have_text('Pommes et cannelle.')
         expect(p.locator('#contenuLecture ol li')).to_have_text(['Peler','Cuire'])
+        if web.name=='webdev':
+            p.click('#contenuLecture .partagerFiche')
+            expect(p.locator('#destinataire')).to_be_visible()
+            p.click('#diffusion [data-fermer]')
         p.click('#ficheLecture [data-fermer]')
         p.click('#autresPlats .partagerFiche')
         p.fill('#destinataire [name=dest]','b@example.org')
         p.click('#imprimerPerso')
-        expect(p.locator('#elementsImpression label')).to_have_text(['Titre','Description générale','Ingrédients','Préparation'])
+        expect(p.locator('#elementsImpression label')).to_have_text(['Titre','Description de la recette','Ingrédients','Préparation'])
         p.click('#choixImpression [data-fermer]')
         assert p.locator('#destinataire [name=dest]').input_value()=='b@example.org'
         p.click('#destinataire button')

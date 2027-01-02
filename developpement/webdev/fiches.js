@@ -62,11 +62,13 @@ export function signature(carte,nom){
  e.className='signatureFiche'
  carte.append(e)
 }
-function rendre(r,nom,photos){
+function rendre(r,nom,photos,proprietaire){
  const bloc=$('contenuLecture')
  bloc.replaceChildren()
  message('titreLecture',r.titre)
- bloc.append(boutonPartage(r.titre,()=>partageSimple(r,r.code?location.href:r.url,photos)))
+ bloc.append(boutonPartage(r.titre,()=>proprietaire&&!r.secrete
+  ?partagerCarnet(proprietaire,r.titre,r,photos)
+  :partageSimple(r,r.code?location.href:r.url,photos)))
  if(r.description)bloc.append(element('p',r.description))
  if(r.ingredients)bloc.append(element('h3','Ingrédients'),element('p',r.ingredients))
  if(r.ustensiles)bloc.append(element('h3','Ustensiles'),element('p',r.ustensiles))
@@ -115,10 +117,10 @@ export function afficherPhoto(img,blob){
  lecteur.onload=()=>{if(img.isConnected)img.src=lecteur.result}
  lecteur.readAsDataURL(blob.slice(0,blob.size,'image/webp'))
 }
-export function voir(r,nom,chargerPhoto){
+export function voir(r,nom,chargerPhoto,proprietaire){
  ouvrirLecture(r.titre)
  const photos=album(r,chargerPhoto)
- rendre(r,nom,photos)
+ rendre(r,nom,photos,proprietaire)
  message('etatFiche','Lecture seule')
  installerGaleries($('contenuLecture'),photos)
 }
@@ -179,7 +181,7 @@ async function editer(s,titre,apres,d){
   f.mesures.value=r?.mesures||''
   form.oninput=()=>message('etatFiche','')
   if(creation)f.titre.focus()
-  if(!creation)$('contenuLecture').append(boutonPartage(titre,()=>partageSimple({titre,description:f.description.value,ingredients:f.ingredients.value,ustensiles:f.ustensiles.value,mesures:f.mesures.value,etapes:lignes(f.etapes.value)},null,r?photosPrivees(data,r):[])))
+  if(!creation)$('contenuLecture').append(boutonPartage(titre,()=>r&&!r.secrete?partagerCarnet(s,titre,r,photosPrivees(data,r)):partageSimple({secrete:true,titre,description:f.description.value,ingredients:f.ingredients.value,ustensiles:f.ustensiles.value,mesures:f.mesures.value,etapes:lignes(f.etapes.value)},null,r?photosPrivees(data,r):[])))
   for(const k of ['personnes','minutes','difficulte'])f[k].value=r?.infos?.[k]??''
   f.description.value=r?.description||''
   f.ingredients.value=r?.ingredients||''
@@ -248,7 +250,7 @@ async function editer(s,titre,apres,d){
     if(d&&!s.abort.signal.aborted){
      const ficheRelue=details(relu).find(x=>x.titre===titre)
      const entree=relu.stockage?.parTitre.get(titre)
-     if(ficheRelue)voir(ficheRelue,compte.surnom,entree?p=>relu.stockage.photo(entree,p):null)
+     if(ficheRelue)voir(ficheRelue,compte.surnom,entree?p=>relu.stockage.photo(entree,p):null,s)
     }
    }catch(err){message('etatFiche',err.message);$('etatFiche').scrollIntoView({block:'nearest'})}
    finally{
@@ -380,7 +382,7 @@ export async function partagerCarnet(s,titre=null,locale=null,photos=[]){
    const [fiche]=await selection(data,titre)
    if(partage.tour!==tour)return
    const originale=details(data).find(x=>x.titre===titre)
-   $('imprimerPerso').onclick=()=>imprimer(fiche,originale?photosPrivees(data,originale):[])
+   $('imprimerPerso').onclick=()=>imprimer(originale||fiche,originale?photosPrivees(data,originale):[])
    $('imprimerPerso').hidden=false
   }
   if(!partage.open||partage.tour!==tour)return

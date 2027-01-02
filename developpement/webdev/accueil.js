@@ -155,8 +155,8 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    }
   }
  }})
- function lire(r,nom,id,photo){
-  voir(r,nom,photo)
+ function lire(r,nom,id,photo,proprietaire){
+  voir(r,nom,photo,proprietaire)
   if(id)installerSuivi($('contenuLecture'),id,r.titre,r.etapes)
  }
  // Mesurer le contenu naturel, indépendamment de la hauteur imposée au bouton.
@@ -270,7 +270,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
     const actions=ligne(f.li,f.titre,async()=>{
      try{
       const detail=await f.charger()
-      if(f.li?.isConnected&&compte===session())lire(detail,f.auteur||compte?.surnom,f.id,photo)
+      if(f.li?.isConnected&&compte===session())lire(detail,f.auteur||compte?.surnom,f.id,photo,f.perso?compte:null)
      }catch(e){if(compte===session())alert(e.message)}
     },{
      personnes:recette.infos?.personnes?recette.infos.personnes+' pers.':null,

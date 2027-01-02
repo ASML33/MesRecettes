@@ -7,7 +7,7 @@ const images=sources.map(img=>{
  d.getContext('2d').drawImage(img,0,0)
  return new Promise(ok=>d.toBlob(ok,'image/webp'))
 })
-const fiche={titre:'Dessert aux poires · Essai DEV',description:'Démonstration locale des galeries et de l’impression. Cette fiche n’est pas enregistrée.',
+const fiche={url:new URL(location.pathname,location.origin).href,titre:'Dessert aux poires · Essai DEV',description:'Démonstration locale des galeries et de l’impression. Cette fiche n’est pas enregistrée.',
  ingredients:'Poires, vanille, amandes',etapes:['Préparer les ingrédients.','Terminer la préparation.'],etapeIds:['a','b'],
  photos:[null,null,null,'a','a','b'].map((etape,i)=>({etape,i}))}
 initialiserFiches(()=>null)

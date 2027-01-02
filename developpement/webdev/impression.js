@@ -4,7 +4,7 @@ const champ=(tag,texte)=>Object.assign(document.createElement(tag),{textContent:
 let choix,sortie,menu
 const rubriques=[
  ['titre','Titre',true],
- ['description','Description générale'],
+ ['description','Description de la recette'],
  ['image','Image de présentation'],
  ['ingredients','Ingrédients'],
  ['ustensiles','Ustensiles'],
@@ -28,6 +28,15 @@ export function partageSimple(r,url,photos){
  $('imprimerSimple').onclick=()=>imprimer(r,photos)
  $('envoyerSimple').hidden=!url||!navigator.share
  $('copierSimple').hidden=!url
+ $('canauxSimples').hidden=!url
+ $('aidePartage').hidden=!!url
+ $('aidePartage').textContent=r.secrete?'Fiche secrète. Pour autoriser le partage, décoche « Recette secrète » dans la fiche et enregistre. Les lecteurs de ton carnet pourront alors la consulter.':'Seul le propriétaire peut donner accès à cette fiche. Demande-lui un lien de lecture.'
+ for(const a of $('canauxSimples').querySelectorAll('a'))a.removeAttribute('href')
+ if(url){
+  $('emailSimple').href='mailto:?subject='+encodeURIComponent(r.titre)+'&body='+encodeURIComponent(url)
+  $('whatsappSimple').href='https://wa.me/?text='+encodeURIComponent(r.titre+' '+url)
+  $('facebookSimple').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url)
+ }
  $('etatSimple').textContent=''
  $('envoyerSimple').onclick=async()=>{
   try{await navigator.share({title:r.titre,url})}
@@ -44,6 +53,8 @@ export function initialiserImpression(){
  choix=$('choixImpression')
  sortie=$('papierFiche')
  menu=$('partageSimple')
+ const imprimante='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM16 11h2"/></svg>'
+ for(const id of ['imprimerSimple','imprimerPerso','lancerImpression'])$(id).insertAdjacentHTML('afterbegin',imprimante)
  window.addEventListener('afterprint',nettoyer)
  const bouton=$('partageRecette')
  if(!bouton)return
@@ -80,8 +91,8 @@ function preparer(r,selection,images,photos){
    for(const p of photos)if(p.etape===i&&images.has(p))groupe.append(images.get(p))
    if(groupe.childElementCount)parent.append(groupe)
   }
-  ajouter(sortie,0)
   if(selection.includes('description'))sortie.append(champ('p',r.description))
+  ajouter(sortie,0)
   if(selection.includes('ingredients'))sortie.append(champ('h2','Ingrédients'),champ('p',r.ingredients))
   for(const [id,nom] of [['ustensiles','Ustensiles'],['mesures','Mesures']])
    if(selection.includes(id))sortie.append(champ('h2',nom),champ('p',r[id]))

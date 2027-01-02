@@ -1,5 +1,9 @@
 #papierFiche{display:none}
 #partageSimple>button,#lancerImpression,#imprimerPerso{width:100%;font-weight:650}
+#canauxSimples:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}
+#canauxSimples a{border:1px solid currentColor;border-radius:22px;padding:10px 14px;text-decoration:none}
+.partageUI button:is(#imprimerSimple,#imprimerPerso,#lancerImpression):not([hidden]){display:flex;align-items:center;justify-content:center;gap:9px;color:#b1242a;background:#fff;border:1.5px solid currentColor;margin:14px 0}
+.partageUI button:is(#imprimerSimple,#imprimerPerso,#lancerImpression):hover{background:#fff1f0}
 #partageRecette{display:inline-flex;align-items:center;gap:6px}
 #bibliotheque .partagerFiche,#contenuLecture .partagerFiche{display:inline-grid;place-items:center;vertical-align:middle;border-radius:50%;width:44px;height:44px;padding:0}
 #vedette .partagerFiche{margin-left:8px}
