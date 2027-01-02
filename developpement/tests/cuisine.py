@@ -667,8 +667,43 @@ with sync_playwright() as pw:
             p.wait_for_timeout(800)
             expect(p.locator('#driveState')).to_contain_text('Google Drive refuse')
             p.context.unroute(about)
+            # L'ancien dossier a disparu, avec une note locale à conserver.
+            local=p.evaluate("""()=>{
+                const k=Object.keys(localStorage).find(k=>k.endsWith(':donnees')&&JSON.parse(localStorage[k]).home==='dossierDEV')
+                const d=JSON.parse(localStorage[k])
+                d.home='ancienDEV'
+                d.fields['note:0']=[{by:d.device,time:Date.now(),value:'Note locale à préserver',seen:{}}]
+                d.pending['note:0']=[]
+                localStorage[k]=JSON.stringify(d)
+                return k
+            }""")
+            p.context.route('https://www.googleapis.com/drive/v3/files/ancienDEV*',lambda r:r.fulfill(status=404,json={}))
+            avant=json.dumps(contenus,sort_keys=True)
+            sauvegarde=fichiers.pop('dossierDEV')
             p.click('#connectDrive')
+            expect(p.locator('#driveState')).to_contain_text('Aucun dossier DEV actif')
+            fichiers['dossierDEV']=sauvegarde
+            fichiers['double']={**fichiers['dossierDEV'],'id':'double'}
+            p.click('#connectDrive')
+            expect(p.locator('#driveState')).to_contain_text('Plusieurs dossiers DEV actifs')
+            assert p.evaluate("k=>JSON.parse(localStorage[k]).home",local)=='ancienDEV'
+            del fichiers['double']
+            fichiers['dossierDEV']['shared']=True
+            p.click('#connectDrive')
+            expect(p.locator('#driveState')).to_contain_text('emplacement privé')
+            fichiers['dossierDEV']['shared']=False
+            p.context.route('https://www.googleapis.com/drive/v3/files/ancienDEV*',lambda r:r.fulfill(json={'id':'ancienDEV','trashed':True}))
+            p.click('#connectDrive')
+            expect(p.locator('#driveState')).to_contain_text('Compare les modifications',timeout=12000)
+            relu=p.evaluate("k=>JSON.parse(localStorage[k])",local)
+            assert relu['home']=='dossierDEV' and relu['fields']['guide'][0]['value']['step']==12
+            assert relu['review']['note:0'][0]['value']=='Note locale à préserver'
+            assert json.dumps(contenus,sort_keys=True)==avant
+            p.click('#reviewDrive')
+            expect(p.locator('#localValue')).to_contain_text('Note locale à préserver')
+            p.click('#preferDrive')
             expect(p.locator('#driveState')).to_contain_text('Synchronisé à',timeout=12000)
+            p.keyboard.press('Escape')
             expect(p.locator('#accountPanel')).to_be_hidden()
             assert suivi()['guide']['step']==12
         vue('personnelles')

@@ -129,3 +129,11 @@ L’imprimante et le contour du bouton sont rouges. La case « Description de la
 Sur DEV, en cas de perte de la fenêtre d’origine, le retour utilise un canal temporaire de même origine propre à la tentative de connexion. Il conserve les contrôles du compte Drive et de la réponse Google. Un navigateur intégré dont le stockage est isolé peut nécessiter de recommencer directement dans Firefox ou Chrome. Le bouton de reprise permet de choisir le compte. Une erreur de reprise ne doit plus être effacée par la préparation automatique du panneau.
 
 Chrome et Firefox sur PC ont réussi le retour sans fenêtre parente, une expiration simulée (401), un refus simulé (403) avec message persistant et la reconnexion. Le parcours du carnet passe aux trois largeurs. À 390 pixels, la progression est restée à l’étape 12. Vérification sur Firefox Android physique à distinguer de ces essais simulés.
+
+### Reprise après remplacement du dossier de synchronisation DEV
+
+Le message « Ton dossier d’origine est introuvable » signifie que l’identifiant retenu par ce navigateur est absent de la liste des dossiers actifs du compte. Cela peut arriver après la désinscription avec mise à la corbeille sur un autre appareil. Un déplacement ordinaire conserve l’identifiant.
+
+Sur DEV, MesRecettes interroge directement l’ancien identifiant. Si le dossier est encore actif, il reste prioritaire. Après une réponse 404 ou une mise à la corbeille confirmée, la reprise exige un unique dossier DEV privé appartenant au compte, un profil et des documents de progression valides. Une seconde lecture contrôle le choix. Aucun nouveau dossier de remplacement n’est créé lors de cette récupération. La progression et le filtre Drive servent de référence. Les notes, ingrédients et progressions locales qui diffèrent sont proposés dans « Comparer les versions ». Ne pas vider les données du navigateur. Les arbitrages existants sont conservés. Une erreur de lecture ou un choix ambigu suspend la reprise.
+
+Avec Drive simulé sur Firefox PC, les cas absent, incomplet, multiple et partagé ont été refusés. Avec un dossier valide, la note locale est restée à comparer et le contenu Drive simulé est resté inchangé avant décision. Le contrôle sur le téléphone réel de B reste distinct.

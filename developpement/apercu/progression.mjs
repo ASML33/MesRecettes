@@ -8,8 +8,69 @@ export function progression(script){
  remplacer("if(cuisineDev)$('#carnetConnexion').hidden=!signed","")
  remplacer("$('#folderSetup').hidden=!session?.ready||!!session.folder","$('#folderSetup').hidden=true")
  remplacer("$('#folderName').value='MesRecettes'","$('#folderName').value='MesRecettes · Cuisine DEV'")
+ // Une réinscription peut laisser sur un autre appareil la référence du dossier mis à la corbeille.
+ remplacer("if(prior&&!homes.some(f=>f.id===prior.home))throw tip('Ton dossier d’origine est introuvable. Vérifie la corbeille de Drive avant de te reconnecter.')",`
+  let rattacher=false
+  if(prior&&!homes.some(f=>f.id===prior.home)){
+   let ancien
+   try{ancien=await metadata(s,prior.home)}catch(e){if(e.code!==404)throw e}
+   same(s)
+   if(ancien&&ancien.id!==prior.home)throw badData()
+   if(ancien&&!ancien.trashed){
+    // L’index Drive peut être en retard. Le dossier d’origine reste prioritaire.
+    homes.push(ancien)
+   }else{
+    if(homes.length!==1)throw tip(homes.length?'Plusieurs dossiers DEV actifs. Aucune donnée transférée.':'Aucun dossier DEV actif retrouvé. La copie locale est conservée.')
+    rattacher=true
+   }
+  }`)
+ remplacer("  if(folder){\n   presentFolder(s,folder)",`  if(folder){
+   presentFolder(s,folder)
+   if(rattacher)await retrouverDossier(s,prior.home)`)
+ remplacer('function presentFolder(s,folder){',`async function retrouverDossier(s,ancien){
+  display('Vérification du dossier actif de ce compte…','wait')
+  const cible=s.folder
+  const verifier=async()=>{
+   same(s)
+   const dossier=await metadata(s,cible)
+   if(dossier.id!==cible)throw badData()
+   presentFolder(s,dossier)
+   const fichiers=await list(s,"'"+cible+"' in parents and (appProperties has { key='mesrecettes' and value='"+project+"' } or appProperties has { key='mesrecettes' and value='"+profileTag+"' })")
+   const profil=await loadProfile(s,profileFile(fichiers,s))
+   const docs=[]
+   for(const f of fichiers.filter(f=>f.appProperties?.mesrecettes===project)){
+    mustPrivate(f)
+    if(f.mimeType!=='application/json'||!f.parents?.includes(cible))throw badData()
+    const d=parse(await request(s,root+'files/'+f.id+'?alt=media'))
+    if(d.device!==f.appProperties.device||docs.some(x=>x.device===d.device))throw badData()
+    docs.push(d)
+   }
+   if(!profil||!docs.some(d=>d.fields.guide))throw tip('Dossier DEV incomplet. La copie locale est conservée.')
+   const actifs=await list(s,"mimeType = '"+folderType+"' and appProperties has { key='mesrecettes' and value='"+homeTag+"' }")
+   same(s)
+   if(actifs.length!==1||actifs[0].id!==cible)throw tip('La liste des dossiers a changé. Réessaie.')
+   presentFolder(s,actifs[0])
+   if(book.open||unsavedNotes.size||cartUnsaved)throw tip('Termine tes saisies sur cet appareil avant de relancer Drive.')
+   const local=getAccount(s.owner,true)
+   if(local?.home===cible)return
+   if(local?.home!==ancien)throw tip('Le compte local a changé. Réessaie.')
+   // Nouvelle réplique. Les valeurs locales ne sont jamais publiées par défaut.
+   const copie=seed(s)
+   copie.review=local.review
+   const valeurs=Object.fromEntries(Object.entries(local.fields).filter(([k])=>k!=='filtre')
+    .map(([k,v])=>[k,fieldValue(k,v)]))
+   copie.migration=[...(local.migration||[]),valeurs]
+   const relu=reconcileFields(copie,docs)
+   localSave(relu)
+   if(owner===s.owner)restore(relu)
+   applyDriveProfile(s,profil)
+  }
+  if(navigator.locks)await navigator.locks.request(keyOf(s.owner),{signal:s.abort.signal},verifier)
+  else await verifier()
+}
+function presentFolder(s,folder){`)
  remplacer("const folder=prior?homes.find(f=>f.id===prior.home):homes[0]",`
-  let folder=prior?homes.find(f=>f.id===prior.home):homes[0]
+  let folder=prior&&!rattacher?homes.find(f=>f.id===prior.home):homes[0]
   if(!folder){
    const initialiserDossier=async()=>{
     same(s)
