@@ -56,6 +56,29 @@ if(accueil){
   change(debut,debut.replace('#accueil','#toutes'))
  }
  html=html.replace(/(href="#toutes" aria-label=")[^"]+"/g,'$1Accueil MesRecettes"')
+ change('id="profileNick" aria-label="Ton surnom" type="text" maxlength="16"','id="profileNick" aria-label="Ton surnom" type="text" maxlength="32"')
+ change('<small id="nickHelp">Saisis un surnom pour activer ce choix.</small>',`<small id="nickHelp">Surnom unique, 32 caractères maximum. Il signe tes fiches et tes notes, même anciennes.</small>
+   <button id="validerNom" class="primary" type="button" disabled>Enregistrer le surnom</button>
+   <small id="etatNom" role="status"></small>`)
+ const surnom=await readFile(new URL('./surnom.js',import.meta.url),'utf8')
+ function adapter(debut,fin,texte){
+  const i=parties[2].indexOf(debut),j=parties[2].indexOf(fin,i+1)
+  if(i<0||j<0)throw Error('Profil non reconnu '+debut)
+  parties[2]=parties[2].slice(0,i)+texte+'\n'+parties[2].slice(j)
+ }
+ adapter("nickInput.addEventListener('input'",'function avatar(user)',surnom)
+ adapter("$('#showProfile').onclick=",'\n',"$('#showProfile').onclick=ouvrirProfil")
+ adapter(" $('#useNick').disabled=!nickInput"," $(mode==='nick'", " $('#useNick').disabled=!s.surnom")
+ adapter(" const {mode,nick}=s.pref"," const withPhoto", " const mode=s.pref.mode,nick=s.surnom")
+ adapter(" const nick=nickInput.value.trim()", " s.pending=true",` const mode=profileSettings.querySelector('input:checked')?.value||'account'
+ s.pref={mode,nick:s.surnom||s.pref.nick}`)
+ adapter('  if(nickInput.value.trim()!==pref.nick)','  s.confirmed=true','')
+ parties[2]=parties[2].replace('value.nick.length>16','value.nick.length>32')
+ .replace('Choix enregistré dans Google Drive.', 'Apparence du bouton enregistrée dans Google Drive.')
+ .replace('nickInput.value=s.pref.nick',"nickInput.value=s.surnom||''")
+ .replace("value.mode==='nick'&&!nick?'account':value.mode","value.mode")
+ .replace('  avatar(user)','  s.appliquerCompte=c=>appliquerCompte(s,c)\n  avatar(user)')
+ .replace(' const chosen=s.pref',' if(s.surnom&&s.pref.nick!==s.surnom)s.pref={...s.pref,nick:s.surnom}\n const chosen=s.pref')
  function injecter(ancre,suite){
   if(parties[2].split(ancre).length!==2)throw Error('Ancre accueil inconnue '+ancre)
   parties[2]=parties[2].replace(ancre,()=>ancre+'\n '+suite)

@@ -32,4 +32,19 @@ Le premier numéro désigne la présentation (0) ou le rang de l’étape. Le se
 
 ## Qualification
 
-Les 46 tests automatisés passent, dont la migration avec secrets et titres seuls, la reprise après interruption, le refus d’une écriture périmée, les photos simulées, la lecture légère, le blocage des anciens partages Drive, la détection d’une photo altérée ou d’un catalogue à la corbeille et la séparation des comptes. Les essais du carnet dans Chrome avec services simulés passent à 320, 390 et 1 366 pixels. Ces largeurs ne valent pas un test sur Android physique.
+Les 48 tests automatisés passent, dont la migration avec secrets et titres seuls, la reprise après interruption, le refus d’une écriture périmée, les photos simulées, la lecture légère, le blocage des anciens partages Drive, la détection d’une photo altérée ou d’un catalogue à la corbeille et la séparation des comptes. Les essais du carnet dans Chrome avec services simulés passent à 320, 390 et 1 366 pixels. Ces largeurs ne valent pas un test sur Android physique.
+
+### Essais avec les deux comptes Google réels sur PC
+
+- User A avait deux titres. Le premier passage a créé le catalogue 1 et vérifié les deux fiches. Le second a relu la même version. Les deux titres sont restés identiques. La tarte a conservé son classement Buffet DEV / Froid DEV et sa signature a changé après modification du surnom.
+- User B avait un carnet vide. Le catalogue 1 a été vérifié vide, sans les fiches privées de A. La fiche secrète « DEV · Granité de citron B » reste dans son Drive pour les prochains essais. Le logo public du projet a servi d’image témoin pour la présentation puis pour l’étape 2. Le catalogue 3 relu contient une fiche, deux images et une miniature.
+- Le premier affichage des images était bloqué par la politique du site. La correction utilise des WebP intégrés à la page sans changer les permissions. Après rechargement, les trois images ont été décodées, avec une largeur naturelle de 192 pixels chacune. Le placement dans l’étape 2 et les deux textes ont été vérifiés.
+- L’essai réel a porté sur un PNG. Les formats acceptés sont JPEG, PNG et WebP. Les GIF ne sont pas acceptés. La conversion par canevas produit des images fixes. Les fichiers sources de l’utilisateur restent inchangés.
+
+### Identité et signatures
+
+Dans **Profil → Affichage du compte**, le surnom vient du registre. Le modifier puis choisir **Enregistrer le surnom**. Le choix de la photo, du surnom ou de « Mon Compte » pour le bouton reste indépendant. Le serveur vérifie l’unicité à l’inscription et à chaque changement, en ignorant la casse et les espaces extérieurs après normalisation Unicode NFC. La limite est de 32 caractères. Sur les comptes réels, le champ présentait bien User A puis User B. Le serveur a refusé User A pour B avec « Ce surnom est déjà pris ». Après réouverture, B conservait User B.
+
+Le registre attribue à chaque inscription un UUID immuable dont il vérifie l’unicité. Un changement de surnom conserve cet identifiant. Une nouvelle inscription après désinscription reçoit un nouvel identifiant. Les nouvelles invitations aux membres enregistrés suivent leur UUID. Les anciennes invitations et celles envoyées avant inscription restent liées à l’adresse. Les auteurs de fiches et de notes restent associés côté serveur à leur identité Google vérifiée. Le surnom est résolu à la lecture des fiches, liens et notes, sans modification des droits ni des versions. Les lecteurs voient les signatures actualisées à la prochaine lecture ou actualisation des notes. Les copies exportées ne changent pas.
+
+Le changement de signature d’une ancienne note, le lien existant, la reprise d’un surnom par un tiers, l’unicité à l’inscription et les changements d’adresse ont été testés en simulation. Aucun nouveau partage réel, aucune modification de production et aucun essai sur appareil Android physique pour ce lot.

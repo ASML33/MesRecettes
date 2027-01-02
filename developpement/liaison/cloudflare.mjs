@@ -78,10 +78,12 @@ export class CoordinationDev extends DurableObject {
             return repondre(await partages(this.ctx.storage,identite,env.OWNER_SUB,membres,demande))
           }
           // L’identité provient du jeton déjà vérifié pour cette requête.
+          const membreSortant=chemin==='/api/desinscription'?
+            (await outils.REGISTRE.lire()).find(m=>m.sub===identite.sub)?.id:undefined
           const resultat=await serveur(async()=>identite)(req,outils)
           if(chemin==='/api/desinscription' && resultat.ok){
             const stock=this.ctx.storage
-            await depart(stock,identite)
+            await depart(stock,identite,membreSortant)
             await stock.delete('carnet:'+identite.sub)
             for(const [cle,c] of await stock.list({prefix:'carnet:'})){
               const lecteurs=c.lecteurs.filter(x=>x.toLowerCase()!==identite.email.toLowerCase())

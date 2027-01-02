@@ -106,6 +106,8 @@ test('Moteur Cloudflare local, jetons signés de test, deux comptes et modificat
   assert.equal((await appel(preuve,'connexion',{nonce,surnom:'Cuisine A'})).email,'chef@example.invalid')
   assert.equal((await appel(a,'compte')).inscrit,true)
   assert.equal(registre().length,1)
+  assert.equal((await appel(preuveB,'connexion',{nonce,surnom:'  cUiSiNe A '})).code,409)
+  assert.equal(registre().length,1)
   const connexions=await Promise.all([appel(preuveB,'connexion',{nonce,surnom:'Cuisine B'}),appel(preuveB,'connexion',{nonce,surnom:'Cuisine B'})])
   assert.deepEqual(connexions.map(r=>r.code),[200,200])
   assert.equal(registre().length,2)

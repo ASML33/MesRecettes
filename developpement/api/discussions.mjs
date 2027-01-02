@@ -52,10 +52,11 @@ export async function discussion(stock,identite,owner,membres,d){
     }
     const meta={seq,lu:pref.lu,vue:pref.version}
     if(d.depuis===seq&&d.vue===pref.version)return meta
+    const signatures=new Map(membres.map(m=>[m.sub,m.surnom]))
     const notes=[...(await stock.list({prefix:prefix+'note:'})).values()]
       .filter(n=>!n.supprimee)
       .sort((a,b)=>a.creation-b.creation)
-      .map(({auteur,requete,...note})=>({...note,moi:auteur===sub,proprietaire:auteur===createur,
+      .map(({auteur,requete,...note})=>({...note,nom:auteur?(signatures.get(auteur)||'Membre'):'Ancien membre',moi:auteur===sub,proprietaire:auteur===createur,
         peutSupprimer:auteur===sub||createur===sub,reduite:pref.reduites.includes(note.id)}))
     return {...meta,notes}
   }

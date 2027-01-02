@@ -24,6 +24,13 @@ function fiche(r){
     Array.isArray(r.chemin)&&r.chemin.length<=2&&r.chemin.every(x=>valide(x)&&x.length<=40))
   return r
 }
+// Les invitations à des membres suivent leur inscription. Compatibilité avec les anciens accès par adresse.
+function destinataire(a,membres){
+ return membres.find(m=>a.membre?m.id===a.membre:m.email&&nom(m.email)===a.email)
+}
+function pour(a,identite,membres){
+ return a.membre?destinataire(a,membres)?.sub===identite.sub:a.email===nom(identite.email)
+}
 function cible(dest,membres,sub){
   verifier(valide(dest)&&dest.length<=254)
   const email=nom(dest)
@@ -53,14 +60,14 @@ export async function autorisation(stock,identite,membres,owner,fil,code){
   for(const d of (await stock.list({prefix:'diffusion:'})).values()){
     if(!actif(d.sub,membres,owner))continue
     const item=d.items.find(r=>r.fil===fil)
-    if(item&&(d.sub===identite.sub||d.acces.some(a=>a.email===nom(identite.email)&&(!a.fil||a.fil===fil))||
+    if(item&&(d.sub===identite.sub||d.acces.some(a=>pour(a,identite,membres)&&(!a.fil||a.fil===fil))||
       (item.code&&item.code===code)))return {...item,sub:d.sub}
   }
 }
-export async function depart(stock,id){
+export async function depart(stock,id,membre){
   await stock.delete('diffusion:'+id.sub)
   for(const [k,d] of await stock.list({prefix:'diffusion:'})){
-    d.acces=d.acces.filter(a=>a.email!==nom(id.email))
+    d.acces=d.acces.filter(a=>a.membre?a.membre!==membre:a.email!==nom(id.email))
     d.items=d.items.filter(i=>i.code||d.acces.some(a=>!a.fil||a.fil===i.fil))
     await stock.put(k,d)
   }
@@ -74,14 +81,14 @@ export async function diffusion(stock,id,owner,membres,d){
   verifier(actif(sub,membres,owner),403)
   const cle='diffusion:'+sub
   const p=await stock.get(cle)||{sub,acces:[],items:[]}
-  const etat=()=>({acces:p.acces.map(a=>({id:a.id,nom:a.nom,titre:p.items.find(i=>i.fil===a.fil)?.titre})),
+  const etat=()=>({acces:p.acces.map(a=>({id:a.id,nom:a.nom.includes('@')?a.nom:(destinataire(a,membres)?.surnom||'Membre'),titre:p.items.find(i=>i.fil===a.fil)?.titre})),
     items:p.items.map(({titre,fil,code})=>({titre,fil,code}))})
   if(d.action==='etat')return etat()
   if(d.action==='recues'){
     const groupes=[]
     for(const c of (await stock.list({prefix:'diffusion:'})).values()){
       if(!actif(c.sub,membres,owner)||c.sub===sub)continue
-      const recettes=c.items.filter(i=>c.acces.some(a=>a.email===nom(email)&&(!a.fil||a.fil===i.fil)))
+      const recettes=c.items.filter(i=>c.acces.some(a=>pour(a,id,membres)&&(!a.fil||a.fil===i.fil)))
         .map(({code,...r})=>r)
       if(recettes.length)groupes.push({nom:auteur(c.sub,membres),id:membres.find(m=>m.sub===c.sub)?.id,recettes})
     }
@@ -116,8 +123,11 @@ export async function diffusion(stock,id,owner,membres,d){
     if(d.action==='lien')items[0].code??=crypto.randomUUID()
     if(d.action==='inviter'){
       const adresse=cible(d.dest,membres,sub),fil=d.unique?items[0].fil:null
-      verifier(adresse!==nom(email)&&!p.acces.some(a=>a.email===adresse&&a.fil===fil),409,'Accès déjà accordé ou compte identique.')
-      p.acces.push({id:crypto.randomUUID(),nom:d.dest.trim(),email:adresse,fil})
+      const candidats=membres.filter(m=>m.email&&nom(m.email)===adresse)
+      verifier(candidats.length<=1,409,'Plusieurs inscriptions correspondent à cette adresse.')
+      const membre=candidats[0]?.id
+      verifier(adresse!==nom(email)&&candidats[0]?.sub!==sub&&!p.acces.some(a=>(a.membre?a.membre===membre:a.email===adresse)&&a.fil===fil),409,'Accès déjà accordé ou compte identique.')
+      p.acces.push({id:crypto.randomUUID(),nom:d.dest.trim(),email:adresse,...(membre?{membre}:{}),fil})
     }
   }
   p.acces=p.acces.filter(a=>!a.fil||p.items.some(i=>i.fil===a.fil))

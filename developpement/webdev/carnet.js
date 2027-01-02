@@ -191,13 +191,22 @@ export function creerCarnet(discussion){
     $('identiteCarnet').textContent=s.email+' · DEV'
     agir('etatCarnet','Ouverture de ton espace…',charger)
   }
+  addEventListener('signatureCuisine',({detail:s})=>{
+    if(!compte||session!==s||dialog.open||s.versionNom<compte.version)return
+    compte.version=s.versionNom
+    compte.surnom=s.surnom
+    $('preferencesCarnet').elements.surnom.value=s.surnom
+    $('preferencesCarnet').elements.visible.checked=!!s.visibleNom
+  })
   $('preferencesCarnet').onsubmit=e=>{
     e.preventDefault()
     const f=e.currentTarget.elements
     agir('etatPreferences','Enregistrement…',async()=>{
       const {version}=await api('inscription',{action:'preferences',surnom:f.surnom.value,visible:f.visible.checked,version:compte.version})
       compte.version=version
-      session.surnom=f.surnom.value.trim()
+      compte.surnom=f.surnom.value.trim()
+      compte.visible=f.visible.checked
+      session.appliquerCompte?.(compte)
       dialog.dispatchEvent(new Event('lectureCarnet'))
       return 'Préférences enregistrées.'
     })

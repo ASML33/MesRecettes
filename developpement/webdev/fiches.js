@@ -90,6 +90,14 @@ async function convertirPhotos(titre){
  }
  return medias
 }
+// Utiliser uniquement des images WebP embarquées autorisées par la politique du site.
+export function afficherPhoto(img,blob){
+ const lecteur=new FileReader()
+ const erreur=()=>{img.alt='Photo indisponible'}
+ lecteur.onerror=img.onerror=erreur
+ lecteur.onload=()=>{if(img.isConnected)img.src=lecteur.result}
+ lecteur.readAsDataURL(blob.slice(0,blob.size,'image/webp'))
+}
 export function voir(r,nom,chargerPhoto){
  ouvrirLecture(r.titre)
  rendre(r,nom)
@@ -107,8 +115,7 @@ export function voir(r,nom,chargerPhoto){
    cible.append(img)
    chargerPhoto(p).then(blob=>{
     if(!img.isConnected||!lecture.open)return
-    img.onload=img.onerror=()=>URL.revokeObjectURL(img.src)
-    img.src=URL.createObjectURL(blob)
+    afficherPhoto(img,blob)
    }).catch(()=>{img.alt='Photo indisponible'})
   }
  }

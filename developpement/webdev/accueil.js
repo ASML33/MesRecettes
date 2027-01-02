@@ -1,5 +1,5 @@
 import {ouvrirDrive,cleRecette,clePersonnelle,cheminsPartages} from './drive-personnel.js'
-import {creerFiche,initialiserFiches,commandes,details,signature,voir,lienPublic,actualiser} from './fiches.js'
+import {afficherPhoto,creerFiche,initialiserFiches,commandes,details,signature,voir,lienPublic,actualiser} from './fiches.js'
 import {groupesRecus} from './carnet.js'
 import {categories,recevoirClassement} from './categories.js'
 import {suiviRecettes} from './progression.js'
@@ -282,9 +282,8 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
       if(!cible.isConnected||session()!==compte)return
       const img=new Image()
       img.alt=''
-      img.onload=img.onerror=()=>URL.revokeObjectURL(img.src)
-      img.src=URL.createObjectURL(blob)
       cible.replaceChildren(img)
+      afficherPhoto(img,blob)
       f.li.classList.add('illustree')
      }).catch(()=>{}) // Conserver le pictogramme de secours.
     }
@@ -324,7 +323,8 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   signal.throwIfAborted()
   if(!c.profil||c.email?.toLowerCase()!==s.email.toLowerCase()||!['membre','admin','superadmin'].includes(c.role))
    throw Error('inscription')
-  s.surnom=c.surnom
+  if(s.appliquerCompte)s.appliquerCompte(c)
+  else s.surnom=c.surnom
   const drive=await ouvrirDrive({avecFiches:true,jeton:s.token,profil:c.profil,origine:location.origin,signal,sessionSignal:s.abort.signal,creer,avecClassement:true,lectureImmediate})
   return {drive,relais:(action,data={})=>action==='recues'?api('diffusion',{action}):api('partages',{action,...data})}
  }
@@ -514,6 +514,13 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
  recherche.oninput=type.onchange=()=>{limite=10;afficher()}
  $('effacerFiltres').onclick=()=>{reset();afficher();recherche.focus()}
  addEventListener('hashchange',navigation)
+ addEventListener('signatureCuisine',({detail:s})=>{
+  if(session()!==s)return
+  for(const f of fiches){
+   const el=f.perso&&f.li?.querySelector('.signatureFiche')
+   if(el)el.textContent='Fiche créée par '+s.surnom
+  }
+ })
  addEventListener('compteCuisine',()=>{
   cache=null;attente=null;restauration=false
   if(location.hash.startsWith('#fiche='))lienPublic(location.hash.slice(7),session(),connecter)

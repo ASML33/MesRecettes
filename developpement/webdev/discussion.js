@@ -220,11 +220,12 @@ export async function actualiser(){
   const {signal}=controle
   lecture=(async()=>{
     try{
-      const data=await api('lire',{depuis:seq,vue})
+      const data=await api('lire',{depuis:notes.length?0:seq,vue})
       signal.throwIfAborted()
       echecs=0
       afficherAcces(true)
       seq=data.seq;vue=data.vue;lu=Math.max(lu,data.lu)
+      if(data.notes&&data.notes.length===notes.length&&data.notes.every((n,i)=>n.id===notes[i].id&&n.version===notes[i].version&&n.nom===notes[i].nom&&n.reduite===notes[i].reduite&&n.peutSupprimer===notes[i].peutSupprimer))delete data.notes
       if(data.notes)notes=data.notes
       if(data.notes&&!fenetre.open)dansRecette()
       const autres=notes.filter(n=>!n.moi&&n.seq>lu)

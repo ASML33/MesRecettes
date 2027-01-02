@@ -92,3 +92,41 @@ test('Contenu mal formé, étape inconnue et fil inexistant refusés',async()=>{
     await assert.rejects(appel('a',{...note,...p}),{status:400})
   await assert.rejects(appel('a',{...note,fil:crypto.randomUUID()}),{status:403})
 })
+
+test('La signature des notes anciennes suit le surnom, sans changer auteur ni version',async()=>{
+ const {appel,lire,note,liste}=labo()
+ await appel('b',note)
+ const [avant]=(await lire('a')).notes
+ assert.equal(avant.nom,'B')
+ liste[0].surnom='User B'
+ const [apres]=(await lire('a')).notes
+ assert.deepEqual(apres,{...avant,nom:'User B'})
+ assert.equal((await lire('b')).notes[0].moi,true)
+})
+
+test('Un partage suit l’identifiant interne, même si le surnom est repris par un tiers',async()=>{
+ const {diffusion,autorisation,depart,consulter}=await import('../api/diffusion.mjs')
+ const {stock,liste}=labo()
+ stock.delete=k=>{}
+ const a={sub:'a',id:crypto.randomUUID(),surnom:'User A',email:'a@example.invalid'}
+ const b=Object.assign(liste[0],{id:crypto.randomUUID(),email:'b@example.invalid',surnom:'User B'})
+ liste.push(a)
+ const demande=(id,d)=>diffusion(stock,id,'a',liste,d)
+ const fiches=[{titre:'Tarte',ingredients:'Poires',etapes:['Cuire'],chemin:[]}]
+ const resultat=await demande(a,{action:'inviter',dest:'User B',fiches})
+ const fil=resultat.items[0].fil
+ const lien=(await demande(a,{action:'lien',fiches})).items[0].code
+ const c={...b,sub:'c',id:crypto.randomUUID()}
+ liste.push(c)
+ b.surnom='Nouveau B'
+ b.email='nouveau@example.invalid'
+ a.surnom='Nouveau A'
+ assert.equal((await consulter(stock,lien,liste,'a')).auteur,'Nouveau A')
+ assert.equal((await demande(a,{action:'etat'})).acces[0].nom,'Nouveau B')
+ assert.equal((await demande(b,{action:'recues'})).groupes[0].nom,'Nouveau A')
+ assert.deepEqual((await demande(c,{action:'recues'})).groupes,[])
+ assert.equal(await autorisation(stock,c,liste,'a',fil),undefined)
+ assert.equal((await autorisation(stock,b,liste,'a',fil)).titre,'Tarte')
+ await depart(stock,b,b.id)
+ assert.deepEqual((await demande(a,{action:'etat'})).acces,[])
+})

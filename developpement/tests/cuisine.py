@@ -81,6 +81,11 @@ def repondre(route):
                 assert req['surnom']=='Atelier A'
             empreinte=base64.urlsafe_b64encode(hashlib.sha256(b'essai').digest()[:16]).decode().rstrip('=')
             return route.fulfill(json={'email':'a@example.org','exp':time.time()+3600,'at_hash':empreinte})
+        if path=='api/inscription' and route.request.post_data_json.get('action')=='preferences':
+            d=route.request.post_data_json
+            assert d['surnom']=='Signature modifiée' and not d['visible'] and d['version']==1
+            profil_simule.update(surnom=d['surnom'],version=2)
+            return route.fulfill(json={'version':2})
         if path=='api/diffusion':
             d=route.request.post_data_json
             if d['action']=='inviter':
@@ -102,7 +107,7 @@ def repondre(route):
                     {'titre':'Crumble','fil':'def','chemin':['Desserts','Glace']}]})
             return route.fulfill(json={'versions':[],'id':None})
         return route.fulfill(json={'email':'b@example.org'} if path=='api/lecteur' else
-            {'email':'a@example.org','profil':'A','role':'superadmin','surnom':'Atelier A'})
+            {'email':'a@example.org','profil':'A','role':'superadmin',**profil_simule})
     if path=='drive-personnel.js':
         source=(web/'drive-personnel.js').read_text(encoding='utf8')
         return js(source[:source.index('export async function ouvrirDrive')]+"""
@@ -130,6 +135,7 @@ with sync_playwright() as pw:
         p.on('pageerror',lambda e:errs.append(str(e)))
         p.on('dialog',lambda d:d.accept())
         demandes=[]
+        profil_simule={'surnom':'Atelier A','version':1}
         publications=[]
         fichiers,contenus,lectures={},{},[]
         messages={'autre':dict(id='autre',moi=False,proprietaire=True,nom='B',texte='<b>Test B</b>',etape=12,version=1,seq=1,modification=1)}
@@ -257,6 +263,15 @@ with sync_playwright() as pw:
         p.click('#accountButton')
         p.click('#menuProfile')
         expect(p.locator('#profileMenu button:not(.backMenu)')).to_have_text(['Affichage du compte','Sonnerie des minuteurs','Désinscription de MesRecettes','Informations légales'])
+        if web.name=='webdev':
+            p.click('#showProfile')
+            expect(p.locator('#profileNick')).to_have_value('Atelier A')
+            p.fill('#profileNick','Signature modifiée')
+            p.click('#validerNom')
+            expect(p.locator('#etatNom')).to_contain_text('Surnom enregistré')
+            p.click('#profilePanel [data-close]')
+            p.click('#accountButton')
+            p.click('#menuProfile')
         p.click('#showAlarm')
         expect(p.locator('#alarmVolume')).to_have_value('80')
         p.check('input[name=alarmTone][value=bell]')
@@ -319,7 +334,7 @@ with sync_playwright() as pw:
         expect(p.locator('#gererCarnet')).to_be_hidden()
         expect(p.locator('#relireAccueil')).to_have_attribute('title','Actualiser')
         assert p.evaluate("Math.abs(vueCarnet.getBoundingClientRect().top-relireAccueil.getBoundingClientRect().top)<2 && relireAccueil.getBoundingClientRect().left>vueCarnet.getBoundingClientRect().left")
-        expect(p.locator('#autresPlats .signatureFiche')).to_contain_text('Atelier A')
+        expect(p.locator('#autresPlats .signatureFiche')).to_contain_text('Signature modifiée' if web.name=='webdev' else 'Atelier A')
         outils(p.locator('#autresPlats li:visible'))
         p.click('#autresPlats .partagerFiche')
         p.click('#imprimerPerso')
