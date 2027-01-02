@@ -1,3 +1,4 @@
+import {album,chargerImage} from './galeries.js'
 const $=id=>document.getElementById(id)
 const champ=(tag,texte)=>Object.assign(document.createElement(tag),{textContent:texte})
 let choix,sortie,menu
@@ -22,9 +23,9 @@ export function boutonPartage(titre,action){
  b.onclick=action
  return b
 }
-export function partageSimple(r,url){
+export function partageSimple(r,url,photos){
  $('titrePartageSimple').textContent=r.titre
- $('imprimerSimple').onclick=()=>imprimer(r)
+ $('imprimerSimple').onclick=()=>imprimer(r,photos)
  $('envoyerSimple').hidden=!url||!navigator.share
  $('copierSimple').hidden=!url
  $('etatSimple').textContent=''
@@ -59,47 +60,132 @@ function sections(r){
   preparation:$('steps')?.querySelector('article'),
   photos:$('steps')?.querySelector('article img[src]')
  }
- return {titre:r.titre,description:r.description?.trim(),ingredients:r.ingredients?.trim(),preparation:r.etapes?.some(t=>t.trim())}
+ return {titre:r.titre,ustensiles:r.ustensiles,mesures:r.mesures,description:r.description?.trim(),ingredients:r.ingredients?.trim(),preparation:r.etapes?.some(t=>t.trim())}
 }
 function nettoyer(){
+ for(const img of document.querySelectorAll('.omettrePhoto'))img.classList.remove('omettrePhoto')
  delete document.body.dataset.impression
  sortie.replaceChildren()
 }
-function preparer(r,selection){
+function preparer(r,selection,images,photos){
+
  nettoyer()
- if(!r.entiere){
+ if(r.entiere){
+  for(const p of photos)if(!images.has(p))p.original.classList.add('omettrePhoto')
+ }else{
   sortie.append(champ('h1',r.titre))
+  function ajouter(parent,i){
+   const groupe=champ('div','')
+   groupe.className='imagesPapier'
+   for(const p of photos)if(p.etape===i&&images.has(p))groupe.append(images.get(p))
+   if(groupe.childElementCount)parent.append(groupe)
+  }
+  ajouter(sortie,0)
   if(selection.includes('description'))sortie.append(champ('p',r.description))
   if(selection.includes('ingredients'))sortie.append(champ('h2','Ingrédients'),champ('p',r.ingredients))
+  for(const [id,nom] of [['ustensiles','Ustensiles'],['mesures','Mesures']])
+   if(selection.includes(id))sortie.append(champ('h2',nom),champ('p',r[id]))
   if(selection.includes('preparation')){
    const liste=document.createElement('ol')
-   for(const t of r.etapes)if(t.trim())liste.append(champ('li',t))
+   r.etapes.forEach((t,i)=>{
+    if(!t.trim())return
+    const li=champ('li',t)
+    ajouter(li,i+1)
+    liste.append(li)
+   })
    sortie.append(champ('h2','Préparation'),liste)
   }
   selection.push('simple')
  }
  document.body.dataset.impression=selection.join(' ')
 }
-export function imprimer(r){
- const presents=sections(r)
- const liste=$('elementsImpression')
+export function imprimer(r,photos=album(r)){
+ const presents=sections(r),liste=$('elementsImpression'),lancer=$('lancerImpression')
+ const statut=champ('p',''),cases=[],vues=[]
+ statut.setAttribute('role','status')
+ presents.image=photos.some(p=>!p.etape)
+ presents.photos=photos.some(p=>p.etape)
  liste.replaceChildren()
+ const tour=choix.tour=Symbol()
+ function actualiser(){
+  const selection=vues.filter(v=>v.parent.checked&&v.caseVue.checked)
+  const erreur=selection.find(v=>v.erreur)
+  const attente=selection.some(v=>!v.prete)
+  lancer.disabled=!!erreur||attente
+  statut.textContent=erreur?erreur.p.nom+' indisponible. Décoche cette photo ou rouvre l’impression.':attente?'Chargement des photos…':''
+ }
  for(const [id,nom,obligatoire] of rubriques){
   if(!presents[id])continue
-  const label=document.createElement('label')
-  const caseChoix=document.createElement('input')
-  caseChoix.type='checkbox'
-  caseChoix.value=id
-  caseChoix.checked=id!=='photos'
-  caseChoix.disabled=!!obligatoire
-  label.append(caseChoix,champ('span',nom))
+  const label=champ('label',''),parent=champ('input','')
+  parent.type='checkbox'
+  parent.value=id
+  parent.checked=id!=='photos'
+  parent.disabled=!!obligatoire
+  label.append(parent,champ('span',nom))
   liste.append(label)
+  cases.push(parent)
+  if(!['image','photos'].includes(id))continue
+  const groupe=photos.filter(p=>!!p.etape===(id==='photos'))
+  const grille=champ('div','')
+  grille.className='choixPhotos'
+  liste.append(grille)
+  const options=[]
+  function montrer(){
+   grille.hidden=!parent.checked
+   if(parent.checked){
+    if(!options.some(v=>v.caseVue.checked))options[0].caseVue.checked=true
+    for(const v of options)if(!v.demarre){
+     v.demarre=true
+     chargerImage(v.img,v.p).then(()=>{v.prete=true}).catch(()=>{v.erreur=true;v.img.alt='Indisponible'})
+      .finally(()=>{if(choix.tour===tour)actualiser()})
+    }
+   }
+   actualiser()
+  }
+  for(const p of groupe){
+   const caseVue=champ('input',''),img=new Image(),vue=champ('label','')
+   caseVue.type='checkbox'
+   caseVue.checked=id==='photos'||p.rang===1
+   caseVue.setAttribute('aria-label',p.nom)
+   const v={p,parent,caseVue,img}
+   options.push(v);vues.push(v)
+   img.alt=''
+   vue.append(img,caseVue,champ('span',p.etape?'Étape '+p.etape+' · '+p.rang:'Photo '+p.rang))
+   grille.append(vue)
+   caseVue.onchange=()=>{
+    if(!options.some(x=>x.caseVue.checked))parent.checked=false
+    montrer()
+   }
+  }
+  parent.onchange=montrer
+  montrer()
  }
+ liste.append(statut)
  $('nomImpression').textContent=r.titre
- $('lancerImpression').onclick=()=>{
-  preparer(r,[...liste.querySelectorAll('input:checked')].map(e=>e.value))
+ actualiser()
+ lancer.onclick=()=>{
+  const images=new Map()
+  for(const v of vues)if(v.parent.checked&&v.caseVue.checked){
+   if(r.entiere)images.set(v.p,v.img)
+   else{
+    // Figer la vue affichée de l’animation pour la durée de l’impression.
+    const c=document.createElement('canvas')
+    c.width=v.img.naturalWidth;c.height=v.img.naturalHeight
+    c.getContext('2d').drawImage(v.img,0,0)
+    c.setAttribute('aria-label',v.p.nom)
+    images.set(v.p,c)
+   }
+  }
+  preparer(r,cases.filter(e=>e.checked).map(e=>e.value),images,photos)
   window.print()
  }
- choix.onclose=nettoyer
+ choix.onclose=()=>{
+  if(choix.open)return
+  choix.tour=null
+  nettoyer()
+  liste.replaceChildren()
+  lancer.onclick=null
+ }
  choix.showModal()
+ choix.scrollTop=0
 }

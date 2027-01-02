@@ -1,6 +1,6 @@
 """Interface principale DEV. Construire avec node apercu/cuisine.mjs --accueil avant ce test hors ligne."""
 from pathlib import Path
-import os, re
+import os, re, io, zipfile
 import base64, hashlib, time, json
 from urllib.parse import parse_qs, urlsplit, urlencode
 from playwright.sync_api import sync_playwright, expect
@@ -115,9 +115,10 @@ def repondre(route):
           export const ouvrirDrive=async()=>({lecteurs:[],lire:async()=>{
             window.lecturesCarnet=(window.lecturesCarnet||0)+1
             await window.pauseLecture
+            if(window.testIA)Object.defineProperty(data,'stockage',{configurable:true,value:{parTitre:new Map()}})
             return window.lotTest!==undefined?{...data,recettes:window.lotTest}:data
           },
-          enregistrer:async d=>{localStorage.setItem('mock-drive',JSON.stringify(d));return data=d},partage:async()=>({lecteurs:['b@example.org'],versions:[],
+          enregistrer:async (d,medias=[])=>{if(window.testIA)window.medias=medias.map(m=>[m.etape,m.blob.type]);localStorage.setItem('mock-drive',JSON.stringify(d));return data=d},partage:async()=>({lecteurs:['b@example.org'],versions:[],
             chemins:await cheminsPartages(data.classement,data.recettes)}),actualiserAcces:async()=>{},async inviter(email){this.lecteurs=[{id:'b',email}]},
           async retirer(){this.lecteurs=[]},recus:async()=>[{email:'b@example.org',revision:2,lire:async()=>'<b>Pommes</b>'},
           {email:'C@example.org',revision:2,lire:async()=>'Ancienne recette supprimée'}]})""")
@@ -257,6 +258,7 @@ with sync_playwright() as pw:
         p.click('#accountButton')
         expect(p.locator('#mainMenu button')).to_have_text(['Créer une recette','Tableau de bord','Partage','Profil','Synchronisation','Déconnexion'])
         p.click('#menuCreer')
+        p.click('#manuel')
         expect(p.locator('#nouveauTitre input')).to_be_visible()
         expect(p.locator('#editionFiche [name=secrete]')).to_be_checked()
         p.click('#ficheLecture [data-fermer]')
@@ -655,6 +657,7 @@ with sync_playwright() as pw:
             p.screenshot(path=Path(os.environ['CAPTURE'])/('vide-'+str(width)+'.png'))
         p.evaluate('delete window.lotTest')
         p.click('#creerAccueil')
+        p.click('#manuel')
         p.fill('#nouveauTitre input','Crumble')
         p.fill('#editionFiche [name=etapes]','Mélanger')
         p.click('#editionFiche button')
@@ -675,6 +678,80 @@ with sync_playwright() as pw:
         p.locator('#autresPlats .ouvrirLigne').last.click()
         expect(p.locator('#contenuLecture')).to_contain_text('Mélanger')
         p.click('#ficheLecture [data-fermer]')
+        if web.name=='webdev':
+            p.evaluate('window.testIA=true')
+            p.click('#creerAccueil')
+            p.click('#avecIA')
+            expect(p.locator('#zipIA')).to_be_enabled()
+            p.click('#importIA summary')
+            p.fill('#promptIA','Mon modèle de recette')
+            p.click('#sauverPrompt')
+            expect(p.locator('#etatPrompt')).to_contain_text('relu dans Drive')
+            p.click('#creation [data-fermer]')
+            p.click('#creerAccueil')
+            p.click('#avecIA')
+            expect(p.locator('#zipIA')).to_be_enabled()
+            expect(p.locator('#promptIA')).to_have_value('Mon modèle de recette')
+            mem=io.BytesIO()
+            with zipfile.ZipFile(mem,'w',zipfile.ZIP_DEFLATED) as z:
+                z.writestr('Recette.json',json.dumps({'titre':'Sorbet IA','etapes':['Mixer','Glacer'],'categorie':'Essai IA','sousCategorie':'Fruits','ustensiles':'Mixeur','mesures':'200 ml'}))
+                for path_img in ['0.1.png','0.2.png','2.1.png']:
+                    z.writestr(path_img,(web/'cuisine/mesrecettes-192.png').read_bytes())
+            p.set_input_files('#zipIA',{'name':'import.zip','mimeType':'application/zip','buffer':mem.getvalue()})
+            expect(p.locator('#etatIA')).to_contain_text('Sorbet IA')
+            p.click('#preparerIA')
+            expect(p.locator('#nouveauTitre input')).to_have_value('Sorbet IA')
+            expect(p.locator('#editionFiche [name=secrete]')).to_be_checked()
+            expect(p.locator('#apercuIA img')).to_have_count(3)
+            p.locator('#apercuIA input').nth(1).uncheck()
+            p.fill('#editionFiche [name=description]','Modifiée avant import')
+            p.click('#editionFiche button')
+            expect(p.locator('#contenuLecture')).to_contain_text('Modifiée avant import')
+            p.click('#ficheLecture [data-fermer]')
+            expect(p.locator('#autresPlats .titreLigne').last).to_have_text('Sorbet IA')
+            assert p.evaluate('window.medias')==[[0,'image/webp'],[2,'image/webp']]
+            assert p.evaluate("JSON.parse(localStorage.getItem('mock-drive')).classement.includes('Fruits')")
+            p.locator('#autresPlats .ouvrirLigne').last.click()
+            expect(p.locator('#contenuLecture')).to_contain_text('Modifiée avant import')
+            p.click('#ficheLecture [data-fermer]')
+            def mode_zip():
+                p.click('#creerAccueil')
+                p.click('#avecIA')
+                expect(p.locator('#zipIA')).to_be_enabled()
+            def envoyer_zip(nom,contenu):
+                mem=io.BytesIO()
+                with zipfile.ZipFile(mem,'w',zipfile.ZIP_DEFLATED) as z:
+                    z.writestr(nom,contenu)
+                p.set_input_files('#zipIA',{'name':'import.zip','mimeType':'application/zip','buffer':mem.getvalue()})
+            mode_zip()
+            precedent=p.evaluate("localStorage.getItem('mock-drive')")
+            envoyer_zip('Recette.json','{')
+            expect(p.locator('#etatIA')).to_contain_text('valide')
+            expect(p.locator('#preparerIA')).to_be_disabled()
+            assert p.evaluate("localStorage.getItem('mock-drive')")==precedent
+            envoyer_zip('Recette.json',json.dumps({'titre':'Sorbet IA','etapes':['Mélanger']}))
+            expect(p.locator('#etatIA')).to_contain_text('Sorbet IA')
+            p.click('#preparerIA')
+            p.click('#editionFiche button')
+            expect(p.locator('#etatFiche')).to_contain_text('existe déjà')
+            assert p.evaluate("localStorage.getItem('mock-drive')")==precedent
+            p.fill('#nouveauTitre input','Sorbet sans photos')
+            p.click('#editionFiche button')
+            expect(p.locator('#contenuLecture')).to_contain_text('Mélanger')
+            assert p.evaluate('window.medias')==[]
+            p.click('#ficheLecture [data-fermer]')
+            mode_zip()
+            envoyer_zip('1.1.png',(web/'cuisine/mesrecettes-192.png').read_bytes())
+            expect(p.locator('#etatIA')).to_contain_text('Photos seules')
+            p.click('#preparerIA')
+            expect(p.locator('#etatIA')).to_contain_text('Choisis la recette')
+            p.select_option('#destinationIA','Sorbet sans photos')
+            p.click('#preparerIA')
+            expect(p.locator('#editionFiche [name=etapes]')).to_have_value('Mélanger')
+            p.click('#editionFiche button')
+            expect(p.locator('#contenuLecture')).to_contain_text('Mélanger')
+            assert p.evaluate('window.medias')==[[1,'image/webp']]
+            p.click('#ficheLecture [data-fermer]')
         p.click('#accountButton')
         p.click('#menuLogout')
         expect(inline).to_have_count(0)

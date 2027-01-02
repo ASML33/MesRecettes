@@ -265,6 +265,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
     const recette=f.discussion||f.contenu||{titre:f.titre}
     const compte=session(),item=f.stockage?.parTitre.get(f.titre)
     const photo=item?p=>f.stockage.photo(item,p):null
+    f.photo=photo
     f.charger=()=>item&&f.leger?f.stockage.fiche(item):recette
     const actions=ligne(f.li,f.titre,async()=>{
      try{

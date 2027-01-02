@@ -468,3 +468,18 @@ test('Photo altérée à la relecture et catalogue à la corbeille',async()=>{
  disques.A.find(f=>f.name==='Catalogue.json').trashed=true
  await assert.rejects(a.lire())
 })
+
+test('Prompts privés indépendants et lisibles après migration',async()=>{
+ const {envoyer}=simulation()
+ const espace=k=>ouvrirDrive({profil:id(k),jeton:k,origine,envoyer,avecPrompts:true,signal:new AbortController().signal})
+ const d=await espaceV2(envoyer)
+ await d.lire()
+ await d.enregistrer(sourceV1)
+ await d.organiser()
+ const a=await espace('A')
+ const prompts=JSON.stringify(['Prépare le ZIP',null,'Photos'])
+ await a.enregistrer({...await a.lire(),prompts})
+ assert.equal((await (await espace('A')).lire()).prompts,prompts)
+ assert.equal((await (await espace('B')).lire()).prompts,'')
+ assert.deepEqual(await selection(await d.lire()),await selection(sourceV1))
+})

@@ -41,6 +41,28 @@
  </section>
  <p role="status" id="etatDiffusion"></p>
 </dialog>
+<dialog class="accountDialog partageUI" id="creation" aria-labelledby="titreCreation">
+ <div class="dlgHead"><h2 id="titreCreation">Créer une recette</h2><button data-fermer aria-label="Fermer">×</button></div>
+ <nav aria-label="Mode de création"><button id="manuel">Manuellement</button><button id="avecIA">Avec IA</button></nav>
+ <p id="aideCreation">Saisis ta recette ou importe le ZIP préparé avec l’IA de ton choix.</p>
+ <div id="importIA" hidden>
+  <h3>1. Préparer avec ton IA</h3>
+  <p>Copie le prompt et joins ta recette dans ton outil habituel. MesRecettes ne transmet rien à une IA.</p>
+  <label>Modèle<select id="typePrompt"></select></label>
+  <details><summary>Modifier le prompt</summary>
+   <textarea aria-label="Prompt" id="promptIA" maxlength="4200" rows="9"></textarea>
+   <button id="sauverPrompt">Enregistrer dans Drive</button>
+   <button id="retablirPrompt">Rétablir le modèle</button>
+  </details>
+  <button class="primary" id="copierPrompt">Copier le prompt</button>
+  <p role="status" id="etatPrompt"></p>
+  <h3>2. Importer le résultat</h3>
+  <label>ZIP de ton IA · 50 Mo maximum<input type="file" id="zipIA" accept=".zip,application/zip"></label>
+  <label id="cibleIA" hidden>Ajouter les photos à<select id="destinationIA"></select></label>
+  <button id="preparerIA" class="primary" disabled>Vérifier la recette</button>
+ </div>
+ <p role="status" id="etatIA"></p>
+</dialog>
 <dialog class="accountDialog partageUI" id="ficheLecture" aria-labelledby="titreLecture">
  <div class="dlgHead"><h2 id="titreLecture">Recette</h2><button data-fermer aria-label="Fermer">×</button></div>
  <section id="contenuLecture"></section>
@@ -52,7 +74,14 @@
    <label>Durée (min)<input type="number" name="minutes" min="1" max="99999"></label>
    <label>Difficulté<select name="difficulte"><option value="">—</option><option>Facile</option><option>Moyenne</option><option>Technique</option></select></label>
   </div>
+  <div id="classementCreation">
+   <label>Catégorie<input name="categorie" maxlength="40" list="suggestionsCat"></label><datalist id="suggestionsCat"></datalist>
+   <label>Sous-catégorie (facultative)<input name="sousCategorie" maxlength="40" list="suggestionsSousCat"></label><datalist id="suggestionsSousCat"></datalist>
+  </div>
+  <div id="apercuIA" hidden></div>
   <label>Ingrédients<textarea name="ingredients" maxlength="6000" rows="4"></textarea></label>
+  <label>Ustensiles<textarea name="ustensiles" rows="2" maxlength="2500"></textarea></label>
+  <label>Mesures<textarea name="mesures" rows="2" maxlength="2500"></textarea></label>
   <label>Préparation · une étape par ligne<textarea name="etapes" maxlength="12000" rows="6"></textarea></label>
   <fieldset id="photosDrive" hidden><legend>Ajouter des photos privées</legend>
    <label>Emplacement<select id="destinationPhoto"></select></label>

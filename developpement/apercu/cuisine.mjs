@@ -1,5 +1,7 @@
 // Construire l'interface principale DEV sans copier google.json, le service worker ou les secrets.
 import {readFile,writeFile,copyFile,mkdir} from 'node:fs/promises'
+import {build} from 'esbuild'
+import {fileURLToPath} from 'node:url'
 import {progression} from './progression.mjs'
 const site=new URL('../../',import.meta.url), sortie=new URL('../webdev/cuisine/',import.meta.url)
 await mkdir(sortie,{recursive:true})
@@ -31,6 +33,8 @@ change('Créer le dossier</button>','Créer le dossier</button></details>')
 change('<dialog class="accountDialog" id="accountPanel"',(await readFile(new URL('./carnet.html',import.meta.url),'utf8'))+'<dialog class="accountDialog" id="accountPanel"')
 const accueil=process.argv.includes('--accueil')
 if(accueil){
+ await build({stdin:{contents:"export {inflateSync} from 'fflate'",resolveDir:fileURLToPath(site)+'developpement'},format:'esm',bundle:true,minify:true,outfile:fileURLToPath(new URL('zip.js',sortie))})
+ await copyFile(new URL('../node_modules/fflate/LICENSE',import.meta.url),new URL('licence-fflate.txt',sortie))
  const impression=html.match(/<button type="button" class="print".*?<\/button>/)[0]
  change(impression,'<button type="button" id="partageRecette" aria-haspopup="dialog"><span>Partager</span></button>')
  change('</head>','<link rel="stylesheet" href="/impression.css"></head>')
@@ -145,6 +149,11 @@ for(const f of ['favicon.ico','mesrecettes-192.png','confidentialite.html','cond
 if(accueil){
  const url=new URL('confidentialite.html',sortie)
  const texte=await readFile(url,'utf8')
+ const photos=parties[2].match(/data:image\/jpeg;base64,[a-zA-Z0-9+/=]+/g).slice(0,6)
+ const exemples=photos.map(src=>'<img alt="" src="'+src+'">').join('')
+ const tete=html.split('</head>')[0].replace(/<title>.*?<\/title>/,'<title>DEV · Galeries</title>')
+ await writeFile(new URL('galeries.html',sortie),tete+'</head><body><button id="rouvrir">Rouvrir la fiche d’essai</button><div hidden id="exemples">'+exemples+'</div>'+
+  await readFile(new URL('./fiches.html',import.meta.url),'utf8')+'<script type="module" src="/essai-galeries.js"></script></body></html>')
  await writeFile(url,texte.replace('<section id="drive">',`<section><h2>Comptes et partages DEV</h2>
  <p>Ton surnom obligatoire signe tes fiches et tes contributions. Un membre peut te donner accès avec ce surnom. Le registre privé contient ton identifiant Google, ton adresse vérifiée, ton surnom, la date et tes droits.</p>
  <p>Le partage de carnet diffuse les fiches non secrètes et leur classement aux destinataires. Le service Cloudflare DEV conserve une copie des fiches partagées. Un lien de fiche donne à toute personne qui le possède accès au titre, aux ingrédients, aux étapes et au surnom, sans compte. Tu peux révoquer un accès ou un lien depuis Partage. Les copies déjà effectuées ne sont pas effacées.</p>

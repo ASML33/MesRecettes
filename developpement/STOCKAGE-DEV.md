@@ -73,3 +73,47 @@ Limites par fichier de 25 Mo à l’entrée, 50 mégapixels et 20 000 pixels par
 ### Reproduction technique
 
 Dans developpement, exécuter npm ci puis node apercu/cuisine.mjs --accueil. Les dépendances locales omggif 1.0.10 (MIT) et libheif-js 1.23.7 (LGPL) sont copiées au moment de la construction avec les mentions de licence. Les sources sont disponibles dans [omggif](https://github.com/deanm/omggif) et [libheif-js](https://github.com/catdad-experiments/libheif-js). Le décodeur HEIF est chargé uniquement en cas de besoin. Pour les tests, installer Playwright Python, Pillow avec WebP animé et AVIF, et pillow-heif. Définir CHROMIUM sur le chemin du navigateur Chrome. Exécuter npm test, python tests/images.py et python tests/cuisine.py. Pour Firefox, installer le navigateur avec python -m playwright install firefox puis relancer tests/images.py avec TEST_FIREFOX=1. Les tests Python utilisent des données synthétiques sans accès à Google.
+
+## Galeries, impression et création assistée sur DEV
+
+### Lire et imprimer
+
+La présentation et chaque étape illustrée ont une galerie indépendante. Utiliser les vignettes, les flèches ou le balayage, puis toucher la photo pour l’agrandir. Les images du carnet privé sont lues à la demande. Les liens de partage existants restent textuels. Une photo ajoutée au Drive privé ne devient pas publique.
+
+Dans **Partager → Imprimer**, le titre et la préparation sont obligatoires. La description, les ingrédients, les ustensiles, les mesures et la présentation sont cochés quand ils existent. La première photo de présentation est présélectionnée. Cocher « Images des étapes » pour choisir les vues à placer auprès de chaque étape. Les images animées sont figées sur papier. La sélection est propre à cette impression.
+
+### Créer une recette
+
+1. Choisir **Créer une recette → Manuellement** pour saisir la fiche, ou **Avec IA** pour partir d’un document existant.
+2. En mode assisté, choisir « Fiche et photos », « Fiche seule » ou « Photos seules ». Modifier, copier ou rétablir le texte. Enregistrer explicitement les changements pour les retrouver dans le dossier Profil du Drive privé du compte. Les trois modèles personnalisés occupent ensemble au maximum 14 000 caractères de JSON.
+3. Dans une IA externe capable de fournir un ZIP, joindre le document et le prompt. Seul l’utilisateur transmet les éléments qu’il décide de confier à ce service. MesRecettes ne contacte aucun modèle.
+4. Importer le ZIP dans MesRecettes. Pour des photos seules, choisir la fiche à compléter. Le stockage par dossiers doit être actif pour les photos. Si nécessaire, utiliser **Tableau de bord → Stockage Google Drive**.
+5. Relire le brouillon, les étapes et le classement. Décocher les photos inutiles. Le poids estimé des images retenues inclut au plus une nouvelle miniature. Corriger le titre avant enregistrement, car il est ensuite verrouillé comme dans la saisie manuelle. Enregistrer pour créer la fiche personnelle, secrète par défaut. Les catégories manquantes sont créées lors de la validation. Le contenu reste modifiable dans le carnet. Une étape illustrée ne peut pas être supprimée en laissant ses images orphelines.
+
+### Format d’échange
+
+Un ZIP standard sans mot de passe par recette, avec les fichiers à la racine. Recette.json en UTF-8 peut être accompagné de 0.1.jpg, 0.2.jpg pour la présentation, 1.1.jpg pour la première étape, etc. Les photos seules sont ajoutées à la suite des photos existantes. Extensions JPEG, PNG, GIF, WebP, AVIF et HEIC/HEIF. Le contenu réel détermine le décodeur.
+
+```json
+{
+  "titre": "Granité de poire",
+  "description": "Un dessert glacé.",
+  "categorie": "Desserts",
+  "sousCategorie": "Glaces",
+  "ingredients": "2 poires\n1 citron",
+  "ustensiles": "Mixeur",
+  "mesures": "",
+  "infos": {"personnes": 2, "minutes": 180, "difficulte": "Facile"},
+  "etapes": ["Mixer les poires avec le jus du citron.", "Congeler en grattant régulièrement."]
+}
+```
+
+Titre et 1 à 100 étapes requis pour une nouvelle fiche. Catégorie et sous-catégorie facultatives. Difficulté vide, Facile, Moyenne ou Technique. Les identifiants, les droits et la visibilité ne sont jamais repris du JSON. ZIP de 50 Mo maximum, 65 entrées, 80 Mo décompressés, 128 ko de JSON, 25 Mo par image et 32 Mo par lot après conversion. Contrôle du format, des doublons, des tailles et du CRC avant la conversion. Le ZIP et les originaux ne sont pas envoyés à Drive. Les WebP retenus, la miniature et les révisions des données occupent de la place dans Drive. Aucune recette personnelle ne s’ajoute à GitHub. Le décompresseur fflate est généré à partir des dépendances du projet et chargé uniquement à la sélection du ZIP.
+
+### Qualification
+
+Après la construction décrite plus haut, exécuter aussi python tests/galeries.py. Sur PC, Chrome à 320, 390 et 1 366 pixels a vérifié la navigation indépendante, le zoom, les cases et le rendu PDF avec exactement la deuxième photo de présentation et la deuxième photo de l’étape 1. Sur [la démonstration DEV](https://mesrecettes-dev.laurent-068.workers.dev/cuisine/galeries), l’utilisateur a confirmé les galeries et ces deux photos dans l’aperçu Android réel. Aucun compte n’est nécessaire pour la démonstration. La validation Android concerne les galeries et l’impression. Les essais ZIP et prompts utilisent Drive simulé sur PC.
+
+Les 52 tests Node passent. Le parcours du carnet passe aux trois largeurs indiquées avec création manuelle, enregistrement et relecture du prompt, import mixte, correction du brouillon, exclusion d’une image, classement, lecture après validation, fiche seule, ajout de photos seules et refus d’un titre en double ou de JSON invalide sans modification du carnet simulé.
+
+Sur un exemple de six JPEG, Chrome a mesuré 404 036 octets avant conversion, 259 266 pour les WebP et 9 418 pour la miniature. Le total de 268 684 octets exclut le texte et les révisions. Le gain varie selon les images.

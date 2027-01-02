@@ -59,9 +59,9 @@ export async function selection(data,nom,etat){
  if(nom&&!resultat.length)throw Error('Fiche absente ou secrète.')
  return resultat
 }
-export async function ouvrirDrive({jeton,profil,origine,signal,sessionSignal=signal,envoyer=fetch,creer=true,avecClassement=false,avecFiches=false,lectureImmediate=false}){
-  const schema={...limites,...(avecClassement?{classement:14000}:{}),...(avecFiches?{fiches:48000}:{})}
-  const dossierDe=k=>['classement','fiches'].includes(k)?'profil':k
+export async function ouvrirDrive({jeton,profil,origine,signal,sessionSignal=signal,envoyer=fetch,creer=true,avecClassement=false,avecFiches=false,avecPrompts=false,lectureImmediate=false}){
+  const schema={...limites,...(avecPrompts?{prompts:14000}:{}),...(avecClassement?{classement:14000}:{}),...(avecFiches?{fiches:48000}:{})}
+  const dossierDe=k=>['classement','fiches','prompts'].includes(k)?'profil':k
   valider(/^[a-f0-9]{64}$/.test(profil)&&jeton)
   async function appel(path,options={},binaire=false,controle=signal){
     controle.throwIfAborted()
@@ -132,7 +132,7 @@ export async function ouvrirDrive({jeton,profil,origine,signal,sessionSignal=sig
         valider(k==='racine'||f.parents[0]===dossiers.racine)
         continue
       }
-      valider((['classement','fiches'].includes(k)||Object.hasOwn(limites,k))&&f.parents[0]===dossiers[dossierDe(k)]&&f.mimeType==='application/json'&&
+      valider((['classement','fiches','prompts'].includes(k)||Object.hasOwn(limites,k))&&f.parents[0]===dossiers[dossierDe(k)]&&f.mimeType==='application/json'&&
         Number(f.size)<=65536&&/^[1-9]\d{0,8}$/.test(revision)&&f.name===k+'-'+revision+'.json')
       if(k==='recettes'&&lecteurs(f).some(p=>!acces.some(a=>a.id===p.id)))
         throw Object.assign(Error('Un fichier possède un accès distinct. Vérifie son partage dans Drive.'),{accesDistinct:true})
@@ -166,7 +166,7 @@ export async function ouvrirDrive({jeton,profil,origine,signal,sessionSignal=sig
   }
   function texte(k,valeur){
     valider(typeof valeur==='string'&&valeur.length<=schema[k]&&
-      (k!=='fiches'||new TextEncoder().encode(JSON.stringify(valeur)).length<65000)&&
+      (!['fiches','prompts'].includes(k)||new TextEncoder().encode(JSON.stringify(valeur)).length<65000)&&
       (k!=='profil'||!valeur.match(/[\r\n]/)),'Contenu personnel invalide ou trop long.')
     return valeur
   }
