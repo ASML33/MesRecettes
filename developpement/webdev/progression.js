@@ -51,7 +51,14 @@ export function suiviRecettes(suivi){
     else li.removeAttribute('aria-current')
    }
   }
-  conteneur.append(zone)
+  zone.commencer=()=>{
+   const n=suivi.lire(id)
+   if(n===0||n===-1)avancer(1)
+   const cible=instructions.find(li=>li.hasAttribute('aria-current'))||instructions[0]||zone
+   cible.scrollIntoView({block:'start'})
+  }
+  conteneur.querySelector('.signatureFiche')?.before(zone)
+  if(!zone.parentNode)conteneur.append(zone)
   rendus.set(zone,rendre)
   rendre()
  }

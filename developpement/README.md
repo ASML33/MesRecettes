@@ -15,6 +15,12 @@ Contrôles avec Drive simulé après `node apercu/cuisine.mjs --accueil` avec `p
 3. **Préparation** — étapes réordonnables avec photo et minuteur facultatifs. Conserver un identifiant par étape pour rattacher progression et notes au bon texte.
 4. **Aperçu et enregistrement** — conserver automatiquement un brouillon privé, afficher le résultat sur mobile et montrer les destinataires avant de rendre la fiche visible. Prévoir une reprise du brouillon après une interruption réseau.
 
+## Lecture des fiches sur DEV
+
+Les fiches du carnet reprennent la présentation de « Champagne, poire & vanille ». Sur ordinateur, le titre et la description figurent à gauche de la galerie. Sur mobile, la galerie passe au-dessus du titre. Le sommaire affiche uniquement les rubriques renseignées. « Pas à pas » rejoint l’étape en cours. Les calculs de moules et de quantités restent propres à l’entremets.
+
+Vérification en lecture seule sur PC avec le compte B et la fiche secrète « DEV ZIP B - Poires » dans Test / Desserts. Les quatre vignettes de présentation et les accès aux ingrédients, aux ustensiles et à la préparation sont visibles. Les tests automatisés couvrent les largeurs de 320, 390 et 1 366 pixels. La vérification de cette présentation sur Android réel reste à faire.
+
 ## Carnet compact sur DEV
 
 **Synchronisation des photos validée sur DEV avec le compte réel B.** La fiche ouverte s’est actualisée sans intervention dans les deux sens entre PC et Android. Les sept photos ont retrouvé leur ordre initial après l’aller-retour. Voir les [contrôles des révisions 9 à 11](STOCKAGE-DEV.md#actualisation-du-carnet-personnel-et-filtre-des-recettes-secrètes).

@@ -146,7 +146,7 @@ export function installerGaleries(bloc,photos){
  for(const etape of groupes.keys()){
   const place=el('div','placeGalerie')
   place.dataset.etape=etape
-  if(!etape)bloc.prepend(place)
+  if(!etape)(bloc.querySelector('.presentationFiche')||bloc).prepend(place)
   else etapes[etape-1]?.append(place)
   observateur.observe(place)
  }

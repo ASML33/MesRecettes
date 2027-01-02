@@ -1,4 +1,4 @@
-import {initialiserFiches,voir} from './fiches.js'
+import {initialiserFiches,voir,nettoyerLecture} from './fiches.js'
 const sources=[...document.querySelectorAll('#exemples img')]
 await Promise.all(sources.map(img=>img.decode()))
 const images=sources.map(img=>{
@@ -24,7 +24,7 @@ if(new URLSearchParams(location.search).has('edition')){
  const base={...fiche,photos:fiche.photos.map((p,i)=>({...p,id:'demo'+i}))}
  function modifier(){
   titre.textContent='Essai photo · sans Drive'
-  document.getElementById('contenuLecture').replaceChildren()
+  nettoyerLecture()
   form.hidden=false
   for(const enfant of form.children)enfant.hidden=!enfant.matches('#photosDrive,.primary')&&!enfant.querySelector('[name=etapes]')
   form.elements.etapes.value=base.etapes.join('\n')

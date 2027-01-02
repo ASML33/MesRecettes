@@ -49,7 +49,7 @@ export function initialiserFiches(moduleDiscussion){
   form.elements.etapes.onchange=$('fichiersPhoto').onchange=null
   form.reset()
   $('apercuIA').replaceChildren()
-  $('contenuLecture').replaceChildren()
+  nettoyerLecture()
  })
  initialiserImpression()
 }
@@ -82,24 +82,114 @@ export function signature(carte,nom){
  e.className='signatureFiche'
  carte.append(e)
 }
-function rendre(r,nom,photos,proprietaire){
- const bloc=$('contenuLecture')
- bloc.replaceChildren()
- message('titreLecture',r.titre)
- bloc.append(boutonPartage(r.titre,()=>proprietaire&&!r.secrete
-  ?partagerCarnet(proprietaire,r.titre,r,photos)
-  :partageSimple(r,r.code?location.href:r.url,photos)))
- if(r.description)bloc.append(element('p',r.description))
- if(r.ingredients)bloc.append(element('h3','Ingrédients'),element('p',r.ingredients))
- if(r.ustensiles)bloc.append(element('h3','Ustensiles'),element('p',r.ustensiles))
- if(r.mesures)bloc.append(element('h3','Mesures'),element('p',r.mesures))
- if(r.etapes?.length){
-  const liste=document.createElement('ol')
-  for(const t of r.etapes)liste.append(element('li',t))
-  bloc.append(element('h3','Préparation'),liste)
+// La lecture reprend le bandeau, la couverture et les icônes de la recette illustrée.
+export function nettoyerLecture(){
+ $('sommaireFiche')?.remove()
+ lecture.classList.remove('enLecture')
+ lecture.insertBefore($('titreLecture'),$('contenuLecture'))
+ $('contenuLecture').replaceChildren()
+}
+function icone(cible,selecteur){
+ const svg=document.querySelector(selecteur)
+ if(svg)cible.prepend(svg.cloneNode(true))
+}
+function rendre(r,nom,photos,proprietaire,categorie){
+ const bloc=$('contenuLecture'),titre=$('titreLecture')
+ lecture.classList.add('enLecture')
+ const entete=element('div'),intro=element('div'),meta=element('div'),actions=element('div')
+ entete.className='cover'
+ intro.className='intro'
+ meta.className='meta'
+ actions.className='start'
+ const libelle=categorie||(typeof r.categorie==='string'?r.categorie:'')
+ if(libelle){
+  const etiquette=element('header')
+  const [famille,...suite]=libelle.split(' · ')
+  etiquette.append(famille)
+  if(suite.length){
+   const etoile=document.querySelector('#accueil > .cover header svg')
+   etiquette.append(etoile?.cloneNode(true)||'✦',suite.join(' · '))
+  }
+  intro.append(etiquette)
  }
- if(!r.description&&!r.ingredients&&!r.etapes?.length)bloc.append(element('p','Seul le titre est renseigné pour le moment.'))
- if(r.fil)bloc.append(discussion().bouton(r,true))
+ const parties=r.titre.match(/^(.+?(?:,| [–—-]))\s+(.+)$/)
+ if(parties)titre.replaceChildren(parties[1],' ',element('em',parties[2]))
+ else titre.textContent=r.titre
+ intro.append(titre)
+ if(r.description)intro.append(element('p',r.description))
+ function info(texte,source){
+  if(!texte)return
+  const champ=element('span',texte)
+  if(source)icone(champ,source)
+  if(meta.childElementCount)meta.append(element('i'))
+  meta.append(champ)
+ }
+ info(r.temps||(r.infos?.minutes?r.infos.minutes+' min':''),'#accueil > .cover .meta span:first-child svg')
+ const n=r.etapes?.length||0
+ if(n)info(n+' étape'+(n>1?'s':''),'#accueil > .cover .meta > span:last-child svg')
+ if(r.infos?.personnes)info(r.infos.personnes+' pers.','#vedette .metaLigne span:last-child svg')
+ info(r.infos?.difficulte,'#vedette .metaLigne span:nth-child(2) svg')
+ if(meta.childElementCount)intro.append(meta)
+ intro.append(actions)
+ entete.append(intro)
+ if(photos?.some(p=>!p.etape)){
+  const emplacement=element('div')
+  emplacement.className='presentationFiche'
+  entete.append(emplacement)
+ }
+ bloc.append(entete)
+ const nav=element('nav'),liens=element('div')
+ nav.id='sommaireFiche'
+ nav.className='recipeNav'
+ nav.setAttribute('aria-label','Sommaire de la recette')
+ liens.className='sections'
+ nav.append(liens)
+ const partager=boutonPartage(r.titre,()=>proprietaire&&!r.secrete
+  ?partagerCarnet(proprietaire,r.titre,r,photos)
+  :partageSimple(r,r.code?location.href:r.url,photos))
+ const bandeau=document.querySelector('#accueil > .switch')
+ if(bandeau){
+  partager.append(element('span','Partager'))
+  nav.append(partager)
+  bandeau.append(nav)
+ }else bloc.append(partager)
+ function rubrique(ancre,label,titre=label){
+  const section=element('section'),h=element('h2',titre)
+  section.className='block rubriqueFiche'
+  section.append(h)
+  bloc.append(section)
+  const lien=bouton('',()=>section.scrollIntoView({block:'start'}))
+  lien.append(element('span',label))
+  icone(lien,'.switch a[href="#'+ancre+'"] svg')
+  liens.append(lien)
+  return section
+ }
+ for(const [cle,ancre,label] of [['ingredients','liste','Ingrédients'],['ustensiles','materiel','Ustensiles'],['mesures','pesees','Mesures']]){
+  if(!r[cle])continue
+  const section=rubrique(ancre,label)
+  section.append(element('p',r[cle]))
+  if(cle==='ingredients'){
+   const aller=bouton(label,()=>section.scrollIntoView({block:'start'}))
+   icone(aller,'.switch a[href="#liste"] svg')
+   actions.append(aller)
+  }
+ }
+ if(n){
+  const preparation=rubrique('recipe','Préparation',photos?.some(p=>p.etape)?'La recette illustrée':'Préparation')
+  const liste=element('ol')
+  for(const t of r.etapes)liste.append(element('li',t))
+  preparation.append(liste)
+  const pas=bouton('Pas à pas',()=>{
+   const suivre=bloc.querySelector('.suiviPlat')
+   if(suivre?.commencer)suivre.commencer()
+   else preparation.scrollIntoView({block:'start'})
+  })
+  pas.className='primary'
+  icone(pas,'#topGuide svg')
+  actions.prepend(pas)
+ }
+ if(!r.description&&!liens.childElementCount)bloc.append(element('p','Seul le titre est renseigné pour le moment.'))
+ if(r.fil)intro.append(discussion().bouton(r,true))
  signature(bloc,nom)
 }
 function ouvrirLecture(titre){
@@ -109,7 +199,7 @@ function ouvrirLecture(titre){
  message('etatFiche','Chargement…')
  form.hidden=true
  form.onsubmit=null
- $('contenuLecture').replaceChildren()
+ nettoyerLecture()
  if(lecture.hidden){
   retour=scrollY
   origineFiche=document.activeElement
@@ -129,11 +219,11 @@ export function afficherPhoto(img,blob){
  lecteur.onload=()=>{if(img.isConnected)img.src=lecteur.result}
  lecteur.readAsDataURL(blob.slice(0,blob.size,'image/webp'))
 }
-export function voir(r,nom,chargerPhoto,proprietaire){
+export function voir(r,nom,chargerPhoto,proprietaire,categorie){
  ouvrirLecture(r.titre)
  const photos=album(r,chargerPhoto)
- rendre(r,nom,photos,proprietaire)
- message('etatFiche','Lecture seule')
+ rendre(r,nom,photos,proprietaire,categorie)
+ message('etatFiche','')
  installerGaleries($('contenuLecture'),photos)
 }
 function photosPrivees(data,r){

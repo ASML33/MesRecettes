@@ -161,8 +161,8 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    }
   }
  }})
- function lire(r,nom,id,photo,proprietaire){
-  voir(r,nom,photo,proprietaire)
+ function lire(r,nom,id,photo,proprietaire,categorie){
+  voir(r,nom,photo,proprietaire,categorie)
   if(id)installerSuivi($('contenuLecture'),id,r.titre,r.etapes)
  }
  // Mesurer le contenu naturel, indépendamment de la hauteur imposée au bouton.
@@ -254,7 +254,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
  dialogue.addEventListener('close',()=>{if(dialogue.hidden)ouverte=null})
  async function presenter(f,detail,compte,item,photo){
   const position=!dialogue.hidden?scrollY:0
-  lire(detail,f.auteur||compte?.surnom,f.id,photo,f.perso?compte:null)
+  lire(detail,f.auteur||compte?.surnom,f.id,photo,f.perso?compte:null,classement.categorie(f.cle).nom)
   if(position)scrollTo({top:position,behavior:'instant'})
   dialogue.proprietaire=compte?.email
   ouverte=f.perso||f.stockage?{titre:f.titre,tour:dialogue.tour,compte}:null
