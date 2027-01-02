@@ -69,10 +69,49 @@ function ouvrirLecture(titre){
  $('contenuLecture').replaceChildren()
  lecture.showModal()
 }
-export function voir(r,nom){
+async function convertirPhotos(titre){
+ const medias=[]
+ const etape=Number($('destinationPhoto').value)
+ for(const fichier of $('fichiersPhoto').files){
+  if(!['image/jpeg','image/png','image/webp'].includes(fichier.type)||fichier.size>25000000)
+   throw Error('Choisis une image JPEG, PNG ou WebP de 25 Mo maximum.')
+  const source=await createImageBitmap(fichier)
+  async function reduire(taille){
+   const c=document.createElement('canvas'),ratio=Math.min(1,taille/Math.max(source.width,source.height))
+   c.width=Math.max(1,Math.round(source.width*ratio))
+   c.height=Math.max(1,Math.round(source.height*ratio))
+   c.getContext('2d').drawImage(source,0,0,c.width,c.height)
+   const blob=await new Promise(ok=>c.toBlob(ok,'image/webp',0.87))
+   if(blob?.type!=='image/webp'||blob.size>=8000000)throw Error('Conversion WebP impossible.')
+   return blob
+  }
+  try{medias.push({titre,etape,blob:await reduire(1600),mini:etape?null:await reduire(224)})}
+  finally{source.close()}
+ }
+ return medias
+}
+export function voir(r,nom,chargerPhoto){
  ouvrirLecture(r.titre)
  rendre(r,nom)
  message('etatFiche','Lecture seule')
+ if(chargerPhoto){
+  const bloc=$('contenuLecture'),galerie=element('div','')
+  bloc.prepend(galerie)
+  for(const p of r.photos){
+   const i=r.etapeIds.indexOf(p.etape)
+   const cible=p.etape?bloc.querySelectorAll('ol li')[i]:galerie
+   if(!cible)continue
+   const img=new Image()
+   img.alt=p.etape?'Étape '+(i+1):r.titre
+   img.className='photoDrive'
+   cible.append(img)
+   chargerPhoto(p).then(blob=>{
+    if(!img.isConnected||!lecture.open)return
+    img.onload=img.onerror=()=>URL.revokeObjectURL(img.src)
+    img.src=URL.createObjectURL(blob)
+   }).catch(()=>{img.alt='Photo indisponible'})
+  }
+ }
 }
 export function creerFiche(s,apres){
  return editer(s,'',apres)
@@ -101,6 +140,16 @@ async function editer(s,titre,apres){
   f.description.value=r?.description||''
   f.ingredients.value=r?.ingredients||''
   f.etapes.value=(r?.etapes||[]).join('\n')
+  $('photosDrive').hidden=!data.stockage
+  $('fichiersPhoto').value=''
+  const destination=$('destinationPhoto')
+  f.etapes.oninput=()=>{
+   const choix=destination.value
+   destination.replaceChildren(new Option('Présentation','0'),...lignes(f.etapes.value).map((_,i)=>new Option('Étape '+(i+1),String(i+1))))
+   if(choix&&Number(choix)<destination.length)destination.value=choix
+   else if(choix)$('fichiersPhoto').value=''
+  }
+  f.etapes.oninput()
   f.secrete.checked=creation||!!r?.secrete
   message('etatFiche','')
   signature($('contenuLecture'),compte.surnom)
@@ -128,13 +177,14 @@ async function editer(s,titre,apres){
     if(fiche.etapes.length>100)throw Error('100 étapes maximum.')
     if(secrete&&item&&!confirm('Retirer les accès et les liens de cette fiche ? Les copies déjà effectuées restent chez leurs destinataires.'))return
     message('etatFiche','Enregistrement…')
+    const medias=data.stockage?await convertirPhotos(titre):[]
     if(secrete&&item)await diffuser(s,'priver',{titre})
     const fiches=JSON.stringify([...infos.filter(x=>x.titre!==titre),fiche])
     const recettes=creation?[data.recettes,titre].filter(Boolean).join('\n'):data.recettes
     if(recettes.length>limites.recettes)throw Error('Le carnet a atteint sa limite de titres.')
     // Écrire la confidentialité avant que le titre ne soit visible dans le carnet.
-    let relu=await drive.enregistrer({...data,fiches})
-    if(creation)relu=await drive.enregistrer({...relu,recettes})
+    let relu=data.stockage?await drive.enregistrer({...data,fiches,recettes},medias):await drive.enregistrer({...data,fiches})
+    if(creation&&!data.stockage)relu=await drive.enregistrer({...relu,recettes})
     try{if(!creation||!secrete)await actualiser(s,relu)}
     catch{throw Error('Fiche enregistrée dans Drive. Actualise les partages pour mettre les copies à jour.')}
     $('carnet').dispatchEvent(new Event('lectureCarnet'))
@@ -151,7 +201,12 @@ async function editer(s,titre,apres){
 }
 export function commandes(carte,s,f){
  const modifier=bouton(f.secrete?'Fiche secrète':'Ma fiche',()=>editer(s,f.titre))
- const b=boutonPartage(f.titre,()=>f.secrete?partageSimple(f.contenu):partagerCarnet(s,f.titre,f.contenu||{titre:f.titre}))
+ const b=boutonPartage(f.titre,async()=>{
+  try{
+   const r=await f.charger()
+   if(!s.abort.signal.aborted)return f.secrete?partageSimple(r):partagerCarnet(s,f.titre,r)
+  }catch(e){if(!s.abort.signal.aborted)alert(e.message)}
+ })
  carte.append(modifier,b)
 }
 function lien(code,titre){

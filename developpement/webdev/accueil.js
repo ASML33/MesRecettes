@@ -155,8 +155,8 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    }
   }
  }})
- function lire(r,nom,id){
-  voir(r,nom)
+ function lire(r,nom,id,photo){
+  voir(r,nom,photo)
   if(id)installerSuivi($('contenuLecture'),id,r.titre,r.etapes)
  }
  // Mesurer le contenu naturel, indépendamment de la hauteur imposée au bouton.
@@ -263,15 +263,35 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
    if(!f.li){
     f.li=document.createElement('li')
     const recette=f.discussion||f.contenu||{titre:f.titre}
-    const actions=ligne(f.li,f.titre,()=>lire(recette,f.auteur||session()?.surnom,f.id),{
+    const compte=session(),item=f.stockage?.parTitre.get(f.titre)
+    const photo=item?p=>f.stockage.photo(item,p):null
+    f.charger=()=>item&&f.leger?f.stockage.fiche(item):recette
+    const actions=ligne(f.li,f.titre,async()=>{
+     try{
+      const detail=await f.charger()
+      if(f.li?.isConnected&&compte===session())lire(detail,f.auteur||compte?.surnom,f.id,photo)
+     }catch(e){if(compte===session())alert(e.message)}
+    },{
      personnes:recette.infos?.personnes?recette.infos.personnes+' pers.':null,
      temps:recette.infos?.minutes?recette.infos.minutes+' min':null,
      difficulte:recette.infos?.difficulte
     })
+    if(item?.miniature){
+     const cible=f.li.querySelector('.vignette')
+     photo(item.miniature).then(blob=>{
+      if(!cible.isConnected||session()!==compte)return
+      const img=new Image()
+      img.alt=''
+      img.onload=img.onerror=()=>URL.revokeObjectURL(img.src)
+      img.src=URL.createObjectURL(blob)
+      cible.replaceChildren(img)
+      f.li.classList.add('illustree')
+     }).catch(()=>{}) // Conserver le pictogramme de secours.
+    }
     if(f.perso)commandes(actions,session(),f)
     if(f.discussion?.etapes)actions.append(boutonPartage(f.titre,()=>partageSimple(f.discussion)))
     if(f.discussion)actions.append(discussion().bouton(f.discussion,true))
-    if(f.id)installerSuivi(actions,f.id,f.titre,recette.etapes)
+    if(f.id)installerSuivi(actions,f.id,f.titre,item?.nombreEtapes?{length:item.nombreEtapes}:recette.etapes)
    }
    if(!f.li.parentNode)f.liste.insertBefore(f.li,precedent?.parentNode===f.liste?precedent.nextSibling:f.liste.firstChild)
    precedent=f.li
@@ -305,7 +325,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   if(!c.profil||c.email?.toLowerCase()!==s.email.toLowerCase()||!['membre','admin','superadmin'].includes(c.role))
    throw Error('inscription')
   s.surnom=c.surnom
-  const drive=await ouvrirDrive({avecFiches:true,jeton:s.token,profil:c.profil,origine:location.origin,signal,creer,avecClassement:true,lectureImmediate})
+  const drive=await ouvrirDrive({avecFiches:true,jeton:s.token,profil:c.profil,origine:location.origin,signal,sessionSignal:s.abort.signal,creer,avecClassement:true,lectureImmediate})
   return {drive,relais:(action,data={})=>action==='recues'?api('diffusion',{action}):api('partages',{action,...data})}
  }
 
@@ -316,8 +336,8 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   relire.hidden=false
  }
  // Cache limité aux fiches privées de la session. Les partages sont toujours relus.
- function retenir(s,{classement,recettes,favoris,fiches}){
-  cache={s,classement,recettes,favoris,fiches}
+ function retenir(s,{classement,recettes,favoris,fiches,stockage,leger}){
+  cache={s,classement,recettes,favoris,fiches,stockage,leger}
  }
  function remplir(data){
   classement.charger(data.classement)
@@ -332,7 +352,7 @@ export function initialiser({session,reprise,connecter,discussion,expire,saisie,
   const index=new Map(data.classement?JSON.parse(data.classement).choix:[])
   const privees=details(data)
   const lignesPrivees=await Promise.all(titres.map(async titre=>({
-   titre,liste,perso:!favorisSeuls,contenu:privees.find(r=>r.titre===titre),secrete:privees.some(r=>r.titre===titre&&r.secrete),cle:favorisSeuls?await cleRecette('#favoris','Ingrédients',titre):await clePersonnelle(titre,index),
+   titre,liste,stockage:data.stockage,leger:data.leger,perso:!favorisSeuls,contenu:privees.find(r=>r.titre===titre),secrete:privees.some(r=>r.titre===titre&&r.secrete),cle:favorisSeuls?await cleRecette('#favoris','Ingrédients',titre):await clePersonnelle(titre,index),
    id:favorisSeuls?null:await cleRecette('#personnelles',null,titre)
   })))
   signal.throwIfAborted()

@@ -54,6 +54,11 @@
   </div>
   <label>Ingrédients<textarea name="ingredients" maxlength="6000" rows="4"></textarea></label>
   <label>Préparation · une étape par ligne<textarea name="etapes" maxlength="12000" rows="6"></textarea></label>
+  <fieldset id="photosDrive" hidden><legend>Ajouter des photos privées</legend>
+   <label>Emplacement<select id="destinationPhoto"></select></label>
+   <input aria-label="Photos à ajouter" id="fichiersPhoto" type="file" multiple accept="image/jpeg,image/png,image/webp">
+   <small>Les photos restent dans ton Drive et ne sont pas diffusées aux lecteurs.</small>
+  </fieldset>
   <label><input type="checkbox" name="secrete"> Recette secrète</label>
   <small>Une fiche secrète reste dans ton Drive. Si tu décoches cette case, les personnes avec qui tu partages ton carnet pourront lire cette recette.</small>
   <button class="primary">Enregistrer la fiche</button>

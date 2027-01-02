@@ -48,11 +48,18 @@ function simulation(retard=false){
       }
       return resultat?Response.json(resultat):new Response(null,{status:204})
     }
+    if(options.method==='PATCH'){
+      const f=fichiers.find(x=>u.pathname.endsWith('/'+x.id))
+      f.name=JSON.parse(options.body).name
+      return Response.json(f)
+    }
     if(options.method==='POST'){
-      const parties=options.body.split('\r\n').filter(l=>l.startsWith('{')).map(l=>JSON.parse(l))
+      const corps=options.body instanceof Blob?await options.body.text():options.body
+      const parties=corps.split('\r\n').filter(l=>l.startsWith('{')).map(l=>JSON.parse(l))
       const [m,data]=parties
+      if(options.body instanceof Blob)parties.push(corps.split('\r\n\r\n').at(-1).split('\r\n')[0])
       const f={...m,id:crypto.randomUUID(),ownedByMe:true,shared:false,trashed:false,version:'1',
-        size:data?'180':undefined,data}
+        size:parties[1]?'180':undefined,data:parties[1]}
       const parent=fichiers.find(x=>x.id===m.parents[0])
       if(parent?.shared)Object.assign(f,{shared:true,permissions:[...parent.permissions]})
       fichiers.push(f)
@@ -80,7 +87,8 @@ function simulation(retard=false){
       const recu=disques.A.find(f=>u.pathname.endsWith('/'+f.id))
       if(recu)return recu.shared?Response.json(recu.data):new Response(null,{status:403})
     }
-    return Response.json(fichiers.find(f=>u.pathname.endsWith('/'+f.id)).data)
+    const fichier=fichiers.find(f=>u.pathname.endsWith('/'+f.id))
+    return fichier.mimeType==='image/webp'?new Response(fichier.data,{headers:{'Content-Type':'image/webp'}}):Response.json(fichier.data)
   }
   const ouvrir=(k,choix=k,signal=new AbortController().signal)=>ouvrirDrive({profil:id(k),jeton:choix,origine,envoyer,signal})
   return {disques,appels,ouvrir,permissions,envoyer}
@@ -371,4 +379,92 @@ test('Partage, déplacement, corbeille, mauvais propriétaire et contenu croisé
   await a.enregistrer(exemple('A'))
   disques.A.at(-1).data.profil=id('B')
   await assert.rejects(a.lire())
+})
+
+const espaceV2=(envoyer,k='A',lectureImmediate=false)=>ouvrirDrive({profil:id(k),jeton:k,origine,envoyer,avecFiches:true,avecClassement:true,lectureImmediate,signal:new AbortController().signal})
+const sourceV1={...exemple('A'),classement:'',recettes:'Tarte\nSecret\nTitre',fiches:JSON.stringify([
+ {titre:'Tarte',etapes:['Mélanger','Cuire'],ingredients:'Poires',infos:{personnes:4}},
+ {titre:'Secret',etapes:['Verser'],secrete:true}])}
+test('Dossiers privés, migration sans perte, relecture légère et photos liées aux étapes',async()=>{
+ const {envoyer,disques,appels}=simulation()
+ const d=await espaceV2(envoyer)
+ await d.lire()
+ await d.enregistrer(sourceV1)
+ const origine=structuredClone(disques.A)
+ const bilan=await d.organiser()
+ assert.deepEqual(bilan,{revision:1,fiches:3,photos:0,miniatures:0})
+ const n=disques.A.length
+ assert.deepEqual(await d.organiser(),bilan)
+ assert.equal(disques.A.length,n)
+ const data=await d.lire()
+ assert.deepEqual(await selection(data),await selection(sourceV1))
+ for(const k of Object.keys(sourceV1))if(k!=='fiches')assert.equal(data[k],sourceV1[k])
+ const blob=new Blob(['webptest'],{type:'image/webp'})
+ const photos=await d.enregistrer(data,[0,0,1,1].map(etape=>({titre:'Tarte',etape,blob,mini:blob})))
+ assert.deepEqual(await d.organiser(),{revision:2,fiches:3,photos:4,miniatures:1})
+ for(const name of ['0.1.webp','0.2.webp','1.1.webp','1.2.webp','Miniature.webp','Catalogue.json'])
+  assert.equal(disques.A.filter(f=>f.name===name).length,1)
+ const tab=JSON.parse(photos.fiches)
+ tab[0].etapes.reverse()
+ const suite=await d.enregistrer({...photos,fiches:JSON.stringify(tab)})
+ assert.ok(disques.A.some(f=>f.name==='2.1.webp'))
+ assert.equal(JSON.parse(suite.fiches)[0].etapeIds[1],tab[0].etapeIds[0])
+ assert.deepEqual(disques.A.slice(0,origine.length),origine)
+ appels.length=0
+ const rapide=await (await espaceV2(envoyer,'A',true)).premiereLecture
+ assert.ok(!rapide.fiches.includes('Poires'))
+ assert.ok(!appels.some(([,path])=>disques.A.some(f=>['fiche','photo'].includes(f.appProperties.mr2)&&path.endsWith(f.id))))
+ await assert.rejects(selection(rapide))
+ assert.deepEqual((await rapide.stockage.fiche(rapide.stockage.parTitre.get('Tarte'))).etapes,['Cuire','Mélanger'])
+ assert.equal((await (await espaceV2(envoyer,'B')).lire()).recettes,'')
+ assert.ok(!JSON.stringify(await selection(suite)).includes('fichier'))
+})
+test('Interruption avant catalogue, reprise puis refus des écritures périmées',async()=>{
+ const {envoyer,disques}=simulation()
+ let panne=false
+ const d=await espaceV2((url,o)=>panne&&o.body?.includes('Recette.json')?new Response(null,{status:503}):envoyer(url,o))
+ await d.lire()
+ await d.enregistrer(sourceV1)
+ panne=true
+ await assert.rejects(d.organiser(),/503/)
+ assert.deepEqual(await d.lire(),sourceV1)
+ panne=false
+ await d.organiser()
+ const autre=await espaceV2(envoyer)
+ const ancien=await autre.lire()
+ const data=await d.lire()
+ await d.enregistrer({...data,recettes:data.recettes+'\nAjout'})
+ await assert.rejects(autre.enregistrer({...ancien,recettes:'Test'}),/Drive a changé/)
+ assert.equal(disques.A.filter(f=>f.name==='Tarte').length,1)
+})
+
+test('Un partage Drive direct empêche la migration et inversement',async()=>{
+ const {envoyer,disques}=simulation()
+ const a=await espaceV2(envoyer)
+ await a.lire()
+ await a.enregistrer({...sourceV1,fiches:'[]'})
+ const [b]=await a.inviter('b@example.invalid')
+ await assert.rejects(a.organiser(),/accès directs/)
+ assert.equal(disques.A.some(f=>f.appProperties.mr2),false)
+ await a.retirer(b.id)
+ await a.organiser()
+ await assert.rejects(a.inviter('b@example.invalid'),/Partage/)
+})
+test('Photo altérée à la relecture et catalogue à la corbeille',async()=>{
+ const {envoyer,disques}=simulation()
+ const a=await espaceV2(async(url,o)=>{
+  const response=await envoyer(url,o)
+  if(response.headers.get('Content-Type')==='image/webp')return new Response('corruption')
+  return response
+ })
+ await a.lire()
+ await a.enregistrer(sourceV1)
+ await a.organiser()
+ const data=await a.lire()
+ await assert.rejects(a.enregistrer(data,[{titre:'Tarte',etape:0,blob:new Blob(['image'])}]),/Relecture/)
+ assert.deepEqual(await a.lire(),data)
+ const edition=await a.enregistrer({...data,recettes:data.recettes+'\nCrème'})
+ assert.equal(edition.stockage.cat.revision,2)
+ disques.A.find(f=>f.name==='Catalogue.json').trashed=true
+ await assert.rejects(a.lire())
 })

@@ -139,6 +139,8 @@ export function creerCarnet(discussion){
   function remplir(data){
     dialog.dispatchEvent(new CustomEvent('lectureCarnet',{detail:{recettes:data.recettes,favoris:data.favoris}}))
     base=data
+    form.elements.recettes.readOnly=!!data.stockage
+    if(data.stockage)$('formatCarnet').textContent='Utilise « Créer une recette » dans le menu et modifie les fiches depuis l’accueil.'
     conflit=false
     for(const k of champs)form.elements[k].value=data[k]
     lecteurs()
@@ -213,8 +215,8 @@ export function creerCarnet(discussion){
       if(donnees.recettes.split(/\r?\n/).some(t=>t.trim()===titre)||fiches.some(r=>r.titre===titre))throw Error('Choisis un autre titre.')
       const recettes=[donnees.recettes,titre].filter(Boolean).join('\n')
       if(recettes.length>8000||/[\r\n]/.test(titre))throw Error('Titre invalide ou trop long.')
-      const prive=await d.enregistrer({...donnees,fiches:JSON.stringify([...fiches,{titre,etapes:[],ingredients:'',secrete:true}])})
-      await d.enregistrer({...prive,recettes})
+      const prive=await d.enregistrer({...donnees,...(donnees.stockage?{recettes}:{}),fiches:JSON.stringify([...fiches,{titre,etapes:[],ingredients:'',secrete:true}])})
+      if(!donnees.stockage)await d.enregistrer({...prive,recettes})
       remplir(await drive.lire())
       return 'Fiche secrète créée. Complète-la depuis l’accueil.'
     })
@@ -237,6 +239,17 @@ export function creerCarnet(discussion){
         try{await diffuser()}catch{throw Error('Enregistrement vérifié. Dans Partager, actualise les accès pour transmettre la nouvelle version.')}
       }
       return 'Enregistrement vérifié par relecture de Drive.'
+    })
+  }
+  $('organiserDrive').onclick=()=>{
+    if(contientSaisie()){etat('etatDossiers','Enregistre tes saisies avant de continuer.',true);return}
+    agir('etatDossiers','Vérification des dossiers privés et relecture depuis Drive…',async()=>{
+      const c=await verifier()
+      const d=await ouvrirDrive({jeton:session.token,profil:c.profil,origine:location.origin,signal:controle.signal,avecFiches:true})
+      const bilan=await d.organiser()
+      remplir(await drive.lire())
+      dialog.dispatchEvent(new Event('lectureCarnet'))
+      return 'Catalogue '+bilan.revision+' vérifié dans Drive · '+bilan.fiches+' fiche(s) · '+bilan.photos+' photo(s) · '+bilan.miniatures+' miniature(s).'
     })
   }
   $('relireCarnet').onclick=()=>{
