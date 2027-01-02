@@ -17,6 +17,8 @@ Contrôles avec Drive simulé après `node apercu/cuisine.mjs --accueil` avec `p
 
 ## Carnet compact sur DEV
 
+**Synchronisation des photos validée sur DEV avec le compte réel B.** La fiche ouverte s’est actualisée sans intervention dans les deux sens entre PC et Android. Les sept photos ont retrouvé leur ordre initial après l’aller-retour. Voir les [contrôles des révisions 9 à 11](STOCKAGE-DEV.md#actualisation-du-carnet-personnel-et-filtre-des-recettes-secrètes).
+
 Chaque ligne ouvre la recette avec un clic, un toucher ou la touche Entrée. La miniature est suivie du classement personnel, du titre puis de la durée, de la difficulté et du nombre de personnes ou de parts. Un pictogramme remplace la photo absente. Un tiret indique une valeur inconnue. Les lignes visibles ont toutes la même hauteur, ajustée au titre le plus long. Sur mobile, deux lignes de titre sont réservées au minimum. Les actions dépliées restent indépendantes. L’horloge, les barres de difficulté et la cloche restent visibles.
 
 Dans « ⋯ », choisir « Modifier » pour une recette personnelle, secrète ou non. Le cadenas violet signale une recette secrète. Le filtre « Recettes secrètes » regroupe ces fiches. Le partage reste disponible dans le carnet et en lecture. La progression et les boutons de navigation entre étapes sont dans la recette.

@@ -182,7 +182,7 @@ Une actualisation du carnet pouvait interrompre le bilan sur PC et Android. Les 
 
 Après déplacement de la spatule sur Android et enregistrement, la fiche restée ouverte sur PC affichait encore la révision 6. À la réouverture, le bilan a demandé d’actualiser le carnet. Après un clic sur ↻, la lecture Drive sur PC a confirmé la révision 7 et la répartition 3 / 2 / 1. La spatule est visible en troisième position dans la présentation. Le fichier `2.2.webp` est redevenu `0.3.webp` avec la même empreinte abrégée `c7fcb78e00fc`. Les six noms et empreintes correspondent à la révision 5. La fiche est restée secrète dans Test → Desserts.
 
-Le trajet Android vers PC est validé après actualisation manuelle. L’affichage automatique de la nouvelle version sans intervention reste à vérifier.
+Ce premier essai Android vers PC nécessitait une actualisation manuelle. Les essais suivants avec sept photos ont validé l’actualisation automatique.
 
 ### Actualisation du carnet personnel et filtre des recettes secrètes
 
@@ -196,4 +196,6 @@ Un cadenas violet signale les fiches secrètes sur les vignettes du propriétair
 
 **Android vers PC avec sept photos.** Après ajout d’une quatrième présentation sur le PC, le contrôle Drive a établi la révision 9 (4 / 2 / 1). La fiche est restée ouverte sur le PC pendant le déplacement de la spatule sur Android. Au retour de Chrome au premier plan, le bilan est passé à la révision 10 (3 / 2 / 2), sans réouverture de la fiche ni clic sur ↻. Les sept empreintes abrégées sont conservées. La spatule est passée de `0.3.webp` à `2.2.webp` et la nouvelle image de `0.4.webp` à `0.3.webp`. Ce test valide la réception automatique au retour au premier plan, sans isoler le déclenchement par la minuterie.
 
-**PC vers Android avec sept photos.** La fiche était ouverte sur Android sans bilan technique visible. Sur le PC, la spatule a été remise en troisième position et la fiche enregistrée en conservant le statut secret et le classement Test → Desserts. La relecture Drive sur PC a confirmé la révision 11 (4 / 2 / 1). Les sept noms et empreintes abrégées correspondent à la révision 9, y compris la spatule en `0.3.webp` et la nouvelle image en `0.4.webp`. La réception automatique sur Android reste à confirmer visuellement, sans rouvrir ni recharger la page.
+**PC vers Android avec sept photos.** La fiche était ouverte sur Android sans bilan technique visible. Sur le PC, la spatule a été remise en troisième position et la fiche enregistrée en conservant le statut secret et le classement Test → Desserts. La relecture Drive sur PC a confirmé la révision 11 (4 / 2 / 1). Les sept noms et empreintes abrégées correspondent à la révision 9, y compris la spatule en `0.3.webp` et la nouvelle image en `0.4.webp`. Sur Android, l’utilisateur a confirmé que la fiche ouverte est passée automatiquement de 3 / 2 / 2 à 4 / 2 / 1 dans le bon ordre, sans réouverture ni actualisation manuelle. La vérification sur Android était visuelle. Les empreintes de cette dernière révision ont été contrôlées sur PC.
+
+**Qualification DEV clôturée.** Avec le compte Google réel B et une session Drive active, la fiche secrète « DEV ZIP B - Poires » s’est actualisée dans les deux sens. La révision 11 rétablit l’ordre initial des sept photos, nouvelle image comprise. Aucun déploiement en production.
